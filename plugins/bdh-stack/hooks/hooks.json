@@ -1,5 +1,5 @@
 {
-  "description": "Brings back the handoff saved by /bdh-stack:done after /clear",
+  "description": "Brings back the handoff saved by /bdh-stack:done after /clear, and keeps the /bdh-stack:board page current when tasks.md changes",
   "hooks": {
     "SessionStart": [
       {
@@ -8,6 +8,18 @@
           {
             "type": "command",
             "command": "node \"${CLAUDE_PLUGIN_ROOT}/scripts/restore-handoff.js\"",
+            "timeout": 10
+          }
+        ]
+      }
+    ],
+    "PostToolUse": [
+      {
+        "matcher": "Write|Edit|MultiEdit",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"${CLAUDE_PLUGIN_ROOT}/scripts/board.js\" --hook",
             "timeout": 10
           }
         ]
