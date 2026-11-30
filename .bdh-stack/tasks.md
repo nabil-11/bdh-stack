@@ -19,8 +19,8 @@ Ships: `/bdh-stack:board`, a live kanban and table of `.bdh-stack/tasks.md`, in 
 - [ ] Find out why `researcher` ran on Haiku in 2 runs when its file says Sonnet — owner: researcher — evidence: `plugins/bdh-stack/agents/researcher.md`, session transcripts — blocked by: nothing
 - [x] Decide whether to go public — owner: ceo — evidence: CEO says go public by cleaning this repo, after v0.6.0 ships — blocked by: nothing
 - [x] Remove the profile, fix `start/SKILL.md:23`, reword the marketplace description, audit internal strings (incl. `tasks.md`), add a licence and the `license` field — owner: release — evidence: `.claude-plugin/marketplace.json:3`, the bundled profile under `skills/start/profiles/` — blocked by: v0.6.0 committed, and the owner's choices (licence, name, keep profile where)
-- [ ] Rewrite history to drop the profile and personal email, grep the full history, force-push — owner: release — evidence: `git log`, 7 commits — blocked by: the cleanup commit, and the owner accepting a force-push
-- [ ] Flip the repo to public on GitHub — owner: ceo — evidence: owner-only action — blocked by: the history rewrite
+- [x] Rewrite history to drop the profile and personal email, grep the full history, force-push — owner: release — evidence: `git log`, 7 commits — blocked by: the cleanup commit, and the owner accepting a force-push
+- [ ] Flip the repo to public on GitHub — owner: ceo — evidence: owner-only action — blocked by: nothing
 - [ ] Clean install test from the public URL — owner: qa — evidence: `README.md:17` — blocked by: the repo going public
 - [x] Add a `.gitignore` with `.bdh-stack/handoff*.md`, as the README tells users to — owner: release — evidence: no `.gitignore`, `README.md` under Your project's files — blocked by: nothing
 - [ ] Hold the LinkedIn posts with the install link until the repo can be installed by others — owner: commercial — evidence: the repo was private at the last check — blocked by: the clean install test

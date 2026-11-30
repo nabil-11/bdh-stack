@@ -1,7 +1,7 @@
 {
   "name": "bdh-stack",
   "displayName": "BDH-STACK",
-  "version": "0.6.1",
+  "version": "0.7.0",
   "description": "A virtual team built for each project: nine core roles plus the specialists its concept needs, with its own sprints and release, and a devil's advocate for every decision.",
   "license": "MIT",
   "author": {

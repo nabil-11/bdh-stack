@@ -1,5 +1,6 @@
 {
-  "description": "Brings back the handoff saved by /bdh-stack:done after /clear, and keeps the /bdh-stack:board page current when tasks.md changes",
+  "description": "Brings back the handoff saved by /bdh-stack:done after /clear, and shows the team board as a live Team map pane",
+  "modules": ["./register.tsx"],
   "hooks": {
     "SessionStart": [
       {
@@ -8,18 +9,6 @@
           {
             "type": "command",
             "command": "node \"${CLAUDE_PLUGIN_ROOT}/scripts/restore-handoff.js\"",
-            "timeout": 10
-          }
-        ]
-      }
-    ],
-    "PostToolUse": [
-      {
-        "matcher": "Write|Edit|MultiEdit",
-        "hooks": [
-          {
-            "type": "command",
-            "command": "node \"${CLAUDE_PLUGIN_ROOT}/scripts/board.js\" --hook",
             "timeout": 10
           }
         ]

@@ -65,7 +65,7 @@ Launch `bdh-stack:team-lead` once for steps 1 to 3, and ask for the findings as 
    - **Specialists:** what their brief says to check.
 3. Verify each finding before listing it. Do not invent work to fill a role: if a role has nothing, say so. If a finding needs knowledge nobody on the team has, name the gap.
 4. Add the findings to the board's backlog.
-5. Show the board, with the first task to do. The user can run `/bdh-stack:board` for the page view. For any gap, run `/bdh-stack:hire` with that gap.
+5. Show the board, with the first task to do. The Team map pane beside the chat shows the board live (`/team-map` reopens it). For any gap, run `/bdh-stack:hire` with that gap.
 
 ## With a request: route it
 
