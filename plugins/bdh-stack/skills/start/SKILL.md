@@ -20,7 +20,7 @@ Read what exists: manifests, docs, code and `git log`. If the concept is still u
 
 Do not ask what the repo already answers. If an older board exists at `.claude/bdh-stack/tasks.md`, carry its open tasks into `.bdh-stack/tasks.md`.
 
-If this repo has a private profile saved next to this skill, use it as the base for `project.md`, and keep only the parts for this app.
+If `~/.claude/bdh-stack/profiles/` holds a profile whose description matches this repo, or the user names one, use it as the base for `project.md`, and keep only the parts for this repo.
 
 ## 2. Build the necessary team
 

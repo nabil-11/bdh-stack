@@ -168,9 +168,13 @@ Full: npx tsc --noEmit && npx vitest run && npx eslint src
 | Rules for every role | `plugins/bdh-stack/skills/project-context/SKILL.md` |
 | Roles, models and effort | `plugins/bdh-stack/agents/` |
 | Commands | `plugins/bdh-stack/skills/` |
-| Starting facts for your own repos | `plugins/bdh-stack/skills/start/profiles/` |
+| Starting facts for your own repos | `~/.claude/bdh-stack/profiles/` (your own folder, outside the plugin) |
 | Hooks (handoff, board refresh) | `plugins/bdh-stack/hooks/hooks.json` |
 
 To work from a local copy, run `claude plugin marketplace add <path to your copy>`. Edits take effect at the next session, or after `/reload-plugins`.
 
 Check your changes with `claude plugin validate <path to your copy>`. People who install from GitHub get a new release only when `version` in `plugins/bdh-stack/.claude-plugin/plugin.json` changes.
+
+## Licence
+
+MIT. See [LICENSE](LICENSE).

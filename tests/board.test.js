@@ -201,8 +201,8 @@ const hook = (p) => rootFromHookInput(JSON.stringify({ tool_input: { file_path: 
 
 test('rootFromHookInput: POSIX, Windows and worktree paths', () => {
   assert.strictEqual(hook('/home/u/proj/.bdh-stack/tasks.md'), '/home/u/proj');
-  assert.strictEqual(hook('C:\\projects\\proj\\.bdh-stack\\tasks.md'), 'C:/projects/proj');
-  assert.strictEqual(hook('C:/projects/proj/.bdh-stack/tasks.md'), 'C:/projects/proj');
+  assert.strictEqual(hook('C:\\work\\www\\proj\\.bdh-stack\\tasks.md'), 'C:/work/www/proj');
+  assert.strictEqual(hook('C:/work/www/proj/.bdh-stack/tasks.md'), 'C:/work/www/proj');
   assert.strictEqual(hook('/home/u/proj/.claude/worktrees/feat-x/.bdh-stack/tasks.md'), '/home/u/proj/.claude/worktrees/feat-x');
   assert.strictEqual(hook('C:\\p\\.claude\\worktrees\\a b\\.bdh-stack\\tasks.md'), 'C:/p/.claude/worktrees/a b');
   assert.strictEqual(hook('.bdh-stack/tasks.md'), '.');
