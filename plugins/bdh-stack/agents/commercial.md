@@ -1,6 +1,6 @@
 ---
 name: commercial
-description: Commercial lead. Use to judge the business value of a feature: revenue, margin, conversion, adoption, pricing, and how a change is announced to users. Does not decide priorities or write code.
+description: "Commercial lead. Use to judge the business value of a feature: revenue, margin, conversion, adoption, pricing, and how a change is announced to users. Does not decide priorities or write code."
 tools: Read, Grep, Glob, Bash, WebSearch, WebFetch
 model: sonnet
 effort: medium
