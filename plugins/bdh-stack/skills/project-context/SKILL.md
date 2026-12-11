@@ -14,6 +14,8 @@ Read `.bdh-stack/project.md` before you start. It holds this project's concept, 
 - The repo's `CLAUDE.md` is already loaded for the roles that need it. Do not read it again.
 - Search first, then read only the part you need.
 - Run the narrow test first. Show only what failed.
+- Keep tool output small. Pipe tests and builds through `tail -n 60`, or use the project's quiet flags. Read a large file with `grep -n`, `sed -n 'a,bp'` or the Read tool with offset and limit, never `cat`. Never dump a large `git diff`. Summarize long output instead of pasting it.
+- The main session starts your description with your task's label, such as "S4-20 frontend scaffold", or "S4 plan" for a whole sprint. Do not rename it.
 - Keep your report short. Cite `file:line`, and never paste code, diffs or logs. The main session carries your report for the rest of the conversation.
 
 ## Check once

@@ -1,7 +1,7 @@
 # BDH-STACK
 
 [![Licence: MIT](https://img.shields.io/badge/licence-MIT-blue.svg)](LICENSE)
-[![Version 0.11.0](https://img.shields.io/badge/version-0.11.0-informational.svg)](plugins/bdh-stack/.claude-plugin/plugin.json)
+[![Version 0.12.0](https://img.shields.io/badge/version-0.12.0-informational.svg)](plugins/bdh-stack/.claude-plugin/plugin.json)
 [![test](https://github.com/nabil-11/bdh-stack/actions/workflows/test.yml/badge.svg)](https://github.com/nabil-11/bdh-stack/actions/workflows/test.yml)
 
 A [Claude Code](https://code.claude.com) plugin that builds a virtual team for each project, plans its sprints and release, and shows the board live beside your chat.
@@ -25,7 +25,7 @@ Most AI teams are a fixed list of roles. BDH-STACK works in two steps:
 
 ## Install
 
-You need a recent Claude Code, with the `claude` command on your PATH. The Team map pane needs a version that supports plugin hooks modules. The handoff after `/clear` needs Node.
+Requires Claude Code 2.1.299 or later (the plugin's hooks module uses Claude Code's mods API, which first shipped in 2.1.287). Tested on 2.1.314. You need the `claude` command on your PATH. The handoff after `/clear` needs Node.
 
 ```bash
 claude plugin install bdh-stack --marketplace nabil-11/bdh-stack
@@ -118,8 +118,11 @@ For a large request, see [Sprints](#sprints). The team does not commit, push, me
 | `/bdh-stack:done [what comes next]` | Closes a task or sprint, then tells you to run `/clear` or `/compact` |
 | `/team-map` | Opens the Team map pane: one button, **Open planet window** |
 | `/team-planet` | Opens the team planet in a small window, like a call window. `/team-planet full` opens the whole page in your browser |
+| `/team-status` | Prints the board in the chat with no model call: progress, the next ready task, what is blocked, the current sprint's cost, tokens and time, and the git branch |
 
 To call one role directly, use `@agent-bdh-stack:<role>`.
+
+`/team-status` costs no tokens: it reads `.bdh-stack/tasks.md`, the statistics the Team map module collects, Claude Code's own history of past agent runs (read-only, kept for a minute in your temp folder), and `git status`, and prints about ten lines. It is not named `/status` because Claude Code has its own `/status`. It needs a Claude Code version that supports plugin hooks modules, and Node for the sprint cost. Without Node it still prints the board and git.
 
 ## The team
 
@@ -338,7 +341,7 @@ Waiting for checks usually takes longer than the team's planning, so every role 
 - Test other sizes, languages and themes only in that full check, and only on the screens that changed.
 - `qa` starts from the owner's report, and does not repeat what already passed.
 
-`designer`, `backend` and `qa` stop after 60 turns, so a run cannot go on for an hour unseen. The main session resumes the agent once, then shows you what is done and what is left.
+Every agent has a `maxTurns` cap, so a run cannot go on for an hour unseen: 60 for `designer`, `backend`, `qa`, `security` and `maker`, 50 for `team-lead` and `release`, 30 for `researcher` and `advisor`, 15 for `ceo` and `commercial`. A turn is one model response, so a cap of 60 is about 60 tool rounds. When an agent hits its cap, its work comes back partial and the main session resumes it once. A resume starts a fresh count, so one task can use up to twice the cap before it shows you what is done and what is left.
 
 Set your project's two checks under `## Checks` in `.bdh-stack/project.md`:
 

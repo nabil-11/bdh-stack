@@ -118,6 +118,8 @@ for (const file of agents) {
     if (keys.tools && !/^[A-Za-z_][\w:.*-]*(\s*,\s*[A-Za-z_][\w:.*()-]*)*$/.test(keys.tools.value)) {
       out.push(`${rel}:${keys.tools.line} tools must be a comma-separated list`);
     }
+    if (!keys.maxTurns) out.push(`${rel}:1 missing "maxTurns": every agent needs a turn cap`);
+    else if (!/^[1-9]\d*$/.test(keys.maxTurns.value)) out.push(`${rel}:${keys.maxTurns.line} maxTurns must be a positive integer`);
     assert.deepStrictEqual(out, []);
   });
 }

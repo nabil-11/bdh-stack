@@ -12,7 +12,7 @@ export { MAX_BOARD_BYTES }
 
 /**
  * @typedef {{ input: number, output: number, cacheRead: number, cacheWrite: number, total: number }} Tokens
- * @typedef {{ id: string, type: string, role: string, description: string, model: string | null, effort: string | number | null, status: string, startTime: number, endTime: number | null, tokens: Tokens, costUsd: number | null, taskId: number | null, lastSeen: number, source?: 'live' | 'history', full?: string }} Run
+ * @typedef {{ id: string, type: string, role: string, description: string, model: string | null, effort: string | number | null, status: string, startTime: number, endTime: number | null, tokens: Tokens, costUsd: number | null, taskId: number | null, lastSeen: number, source?: 'live' | 'history', costEstimated?: true, costUnpriced?: true, full?: string }} Run
  * @typedef {{ id: number, label: string, title: string, status?: string, group?: string }} BoardTask
  * @typedef {{ sessionId: string, at: number, costUsd: number | null, tokens: Tokens, runs: number, mainTokens?: Tokens }} SessionRecord
  */
@@ -330,6 +330,98 @@ export function mergeSessionRecord(prev, now) {
   }
 }
 
+// ---------- List prices, for pricing past runs ----------
+// A past run has no /cost figure, so it is priced from its tokens at the API's
+// list prices. This is an estimate, not the bill (no discount, batch or fast
+// mode), and this is the ONLY place prices live.
+// USD per million tokens, from https://platform.claude.com/docs/en/about-claude/pricing
+// (Model pricing, base tokens), checked 2026-12-11. Keyed by the model id without
+// its date suffix. A model not listed has no price here: its runs get no cost and
+// `costUnpriced`, never a guess. The page lists older models too (Opus 4.x and 5,
+// Sonnet 4.x and 5, Haiku 4.5, Fable, Mythos): add them here when a project needs them.
+// `long` is Haiku 5.5's price for a request whose prompt (input + cache reads +
+// cache writes) is over `over` tokens; each request is priced on its own.
+export const PRICES_CHECKED = '2026-12-11'
+export const PRICES_SOURCE = 'https://platform.claude.com/docs/en/about-claude/pricing'
+/** @typedef {{ input: number, output: number, write5m: number, write1h: number, read: number }} Rates */
+/** @type {Record<string, Rates & { long?: Rates & { over: number } }>} */
+export const PRICES = {
+  'claude-opus-5-5': { input: 4, output: 20, write5m: 5, write1h: 8, read: 0.2 },
+  'claude-sonnet-5-5': { input: 2, output: 10, write5m: 2.5, write1h: 4, read: 0.1 },
+  'claude-haiku-5-5': {
+    input: 0.1, output: 0.5, write5m: 0.125, write1h: 0.2, read: 0.01,
+    long: { over: 100000, input: 0.5, output: 2.5, write5m: 0.625, write1h: 1, read: 0.05 },
+  },
+}
+
+/** The price entry of a model id (a date suffix, "-latest" and "[1m]" ignored), or null. @param {unknown} model */
+export function priceOf(model) {
+  if (typeof model !== 'string') return null
+  const id = model.toLowerCase().replace(/\[[^\]]*\]$/, '').replace(/-(latest|\d{8})$/, '')
+  return Object.hasOwn(PRICES, id) ? (PRICES[id] ?? null) : null
+}
+
+/**
+ * The list price of one request in USD, or null when its model has no price.
+ * Cache writes split between 5 minutes and 1 hour are priced each at its own
+ * rate (`write1h` of `cacheWrite`); without the split all are 5-minute writes.
+ * @param {unknown} model
+ * @param {{ input?: number, output?: number, cacheRead?: number, cacheWrite?: number, write1h?: number }} t
+ * @returns {number | null}
+ */
+export function priceRequest(model, t) {
+  const p = priceOf(model)
+  if (!p) return null
+  const input = num(t.input)
+  const output = num(t.output)
+  const read = num(t.cacheRead)
+  const write = num(t.cacheWrite)
+  const w1h = Math.min(num(t.write1h), write)
+  const r = p.long && input + read + write > p.long.over ? p.long : p
+  return Math.round(((input * r.input + output * r.output + read * r.read + (write - w1h) * r.write5m + w1h * r.write1h) / 1e6) * 1e9) / 1e9
+}
+
+/**
+ * The list price of a whole scan, request by request (each at its own model and
+ * its own prompt-size tier). `unpriced` is true when a request that used tokens
+ * had no price: then the cost is null, never a part of it.
+ * @param {ReturnType<typeof newScan>} scan
+ * @returns {{ costUsd: number | null, unpriced: boolean }}
+ */
+export function priceScan(scan) {
+  let sum = 0
+  let any = false
+  for (const [key, u] of scan.usage) {
+    if (!USAGE_FIELDS.some(f => (u[f] ?? 0) > 0)) continue
+    const c = priceRequest(scan.models.get(key) ?? scan.model, {
+      input: u.input_tokens,
+      output: u.output_tokens,
+      cacheRead: u.cache_read_input_tokens,
+      cacheWrite: u.cache_creation_input_tokens,
+      write1h: u.cache_write_1h,
+    })
+    if (c === null) return { costUsd: null, unpriced: true }
+    sum += c
+    any = true
+  }
+  return { costUsd: any ? usd(Math.round(sum * 1e9) / 1e9) : null, unpriced: false }
+}
+
+/**
+ * The list price of tokens known only as totals: one request of the given model,
+ * all cache writes at the 5-minute price. A model priced by prompt size cannot be
+ * priced from totals, so it stays unpriced.
+ * @param {string | null} model
+ * @param {Tokens} tokens
+ * @returns {{ costUsd: number | null, unpriced: boolean }}
+ */
+export function priceTotals(model, tokens) {
+  if (!(tokens.total > 0)) return { costUsd: null, unpriced: false }
+  const p = priceOf(model)
+  if (!p || p.long) return { costUsd: null, unpriced: true }
+  return { costUsd: usd(priceRequest(model, tokens)), unpriced: false }
+}
+
 // ---------- Past runs, from Claude Code's own history ----------
 // Claude Code keeps every subagent's transcript on disk
 // (~/.claude/projects/<project>/<session>/subagents/agent-<id>.jsonl, and a
@@ -343,6 +435,8 @@ export const newScan = () => ({
   model: /** @type {string | null} */ (null),
   /** @type {Map<string, Record<string, number>>} */
   usage: new Map(),
+  /** The model of each message, by the same key as `usage`. @type {Map<string, string>} */
+  models: new Map(),
 })
 
 const STAMP = /"timestamp":"([^"\\]{10,40})"/
@@ -379,15 +473,21 @@ export function scanLine(scan, line) {
   const key = String(m.id ?? o.requestId ?? o.uuid ?? scan.usage.size)
   const seen = scan.usage.get(key) ?? {}
   for (const f of USAGE_FIELDS) seen[f] = Math.max(seen[f] ?? 0, num(m.usage[f]))
+  // How much of the cache writes were 1-hour ones (the rest are 5-minute), when the message says.
+  seen.cache_write_1h = Math.max(seen.cache_write_1h ?? 0, num(m.usage.cache_creation?.ephemeral_1h_input_tokens))
   scan.usage.set(key, seen)
+  if (typeof m.model === 'string' && m.model && !m.model.startsWith('<')) scan.models.set(key, m.model.slice(0, 80))
 }
 
 /**
  * The run of one past agent: its meta file (parsed) and what its transcript showed.
- * No price table here, so its cost is unknown (null).
+ * Its cost is the list-price estimate of its tokens (`costEstimated: true`): request
+ * by request when the scan holds them, else from the totals and the scan's model (or
+ * `scan.cost`, a `priceScan` result, when the reader worked it out). A model with
+ * no price gives null and `costUnpriced: true`.
  * @param {string} id the agent's id, "a0434c2b7ed737e67"
  * @param {any} meta the .meta.json
- * @param {ReturnType<typeof newScan> | { first: number | null, last: number | null, model: string | null, tokens: Tokens }} scan
+ * @param {ReturnType<typeof newScan> | { first: number | null, last: number | null, model: string | null, tokens: Tokens, cost?: { costUsd: number | null, unpriced: boolean } }} scan
  * @param {BoardTask[]} tasks
  * @param {number} fallbackTime the time to use when the transcript has none (the file's own)
  * @returns {Run}
@@ -400,18 +500,21 @@ export function historyRun(id, meta, scan, tasks, fallbackTime) {
   const start = scan.first ?? fallbackTime
   const end = scan.last ?? start
   const effort = typeof m.effort === 'string' || typeof m.effort === 'number' ? m.effort : null
+  const modelId = scan.model ?? (typeof m.model === 'string' && m.model ? m.model.slice(0, 80) : null)
+  const price = 'tokens' in scan ? (scan.cost ?? priceTotals(modelId, tokens)) : priceScan(scan)
   return {
     id: String(id),
     type,
     role: roleOf(type),
     description: full.slice(0, MAX_DESCRIPTION),
-    model: scan.model ?? (typeof m.model === 'string' && m.model ? m.model.slice(0, 80) : null),
+    model: modelId,
     effort,
     status: m.stoppedByUser === true ? 'killed' : m.finished === true ? 'completed' : 'unfinished',
     startTime: start,
     endTime: end,
     tokens,
-    costUsd: null,
+    costUsd: price.costUsd,
+    ...(price.costUsd !== null ? { costEstimated: true } : price.unpriced ? { costUnpriced: true } : {}),
     taskId: matchTask(full, tasks)?.id ?? null,
     lastSeen: end,
     source: 'history',

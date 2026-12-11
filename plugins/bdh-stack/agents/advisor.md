@@ -4,6 +4,7 @@ description: A project's read-only specialist, defined by a brief from .bdh-stac
 tools: Read, Grep, Glob, WebSearch, WebFetch
 model: sonnet
 effort: medium
+maxTurns: 30
 omitClaudeMd: true
 skills:
   - bdh-stack:project-context

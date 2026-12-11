@@ -4,6 +4,7 @@ description: Release engineer. Use for CI, deploy and rollback scripts, environm
 tools: Read, Grep, Glob, Edit, Write, Bash
 model: sonnet
 effort: high
+maxTurns: 50
 skills:
   - bdh-stack:project-context
 ---

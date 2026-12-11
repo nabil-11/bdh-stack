@@ -4,6 +4,7 @@ description: Chercheur / researcher. Use to find out how something works today, 
 tools: Read, Grep, Glob, Bash, WebSearch, WebFetch
 model: sonnet
 effort: medium
+maxTurns: 30
 skills:
   - bdh-stack:project-context
 ---

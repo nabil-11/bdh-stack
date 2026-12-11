@@ -14,7 +14,7 @@ import { readdir, readFile, stat } from 'node:fs/promises'
 import { homedir } from 'node:os'
 import { join } from 'node:path'
 import { createInterface } from 'node:readline'
-import { MAX_HISTORY_RUNS, historyRun, newScan, scanLine, tokensOfUsage } from './stats-model.js'
+import { MAX_HISTORY_RUNS, historyRun, newScan, priceScan, scanLine, tokensOfUsage } from './stats-model.js'
 
 // A transcript larger than this is skipped (its run is left out); a meta file larger than 64 KB is not one.
 export const MAX_TRANSCRIPT_BYTES = 50 * 1024 * 1024
@@ -99,7 +99,7 @@ async function scanFile(file) {
     rl.close()
     input.destroy()
   }
-  return { first: scan.first, last: scan.last, model: scan.model, tokens: tokensOfUsage([...scan.usage.values()]) }
+  return { first: scan.first, last: scan.last, model: scan.model, tokens: tokensOfUsage([...scan.usage.values()]), cost: priceScan(scan) }
 }
 
 /**

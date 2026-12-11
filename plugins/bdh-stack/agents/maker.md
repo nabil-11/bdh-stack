@@ -4,6 +4,7 @@ description: A project's specialist who produces work, defined by a brief from .
 tools: Read, Grep, Glob, Edit, Write, WebSearch, WebFetch
 model: sonnet
 effort: high
+maxTurns: 60
 omitClaudeMd: true
 skills:
   - bdh-stack:project-context

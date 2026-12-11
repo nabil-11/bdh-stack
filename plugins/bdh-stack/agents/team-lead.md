@@ -4,6 +4,7 @@ description: Tech lead. Use before any feature that touches more than a couple o
 tools: Read, Grep, Glob, Bash
 model: sonnet
 effort: high
+maxTurns: 50
 skills:
   - bdh-stack:project-context
 ---

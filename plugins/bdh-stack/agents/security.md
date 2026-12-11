@@ -4,6 +4,7 @@ description: Security reviewer. Use for any change to sign-in, OAuth, tokens, se
 tools: Read, Grep, Glob, Bash
 model: opus
 effort: high
+maxTurns: 60
 skills:
   - bdh-stack:project-context
 ---

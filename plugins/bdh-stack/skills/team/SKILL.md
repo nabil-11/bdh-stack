@@ -30,6 +30,8 @@ Specialists run as `bdh-stack:advisor` (read-only) or `bdh-stack:maker` (can edi
 
 Each task has one owner. If two roles seem to share a task, split it.
 
+Label first: when you launch an agent for a board task, its `description` starts with the task label, such as "S4-20 frontend scaffold". A run for a whole sprint starts with "S4 plan" or "S4 review". The board and the stats match runs to tasks by that label.
+
 ## The board
 
 Save it to `.bdh-stack/tasks.md`, keeping tasks already marked done:

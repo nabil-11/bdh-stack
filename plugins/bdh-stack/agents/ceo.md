@@ -4,6 +4,7 @@ description: Product CEO. Use to decide whether something is worth building, wha
 tools: Read, Grep, Glob, Bash
 model: sonnet
 effort: medium
+maxTurns: 15
 omitClaudeMd: true
 skills:
   - bdh-stack:project-context

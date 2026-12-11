@@ -16,12 +16,18 @@ export type Run = {
   taskId: number | null
   lastSeen: number
   source?: 'live' | 'history'
+  /** History runs: the cost is a list-price estimate of the tokens, not Claude Code's /cost. */
+  costEstimated?: true
+  /** History runs: the model has no list price here, so costUsd is null. */
+  costUnpriced?: true
   /** The longer description a history run was matched from; never in /stats.json. */
   full?: string
 }
 export type SessionRecord = { sessionId: string; at: number; costUsd: number | null; tokens: Tokens; runs: number; mainTokens?: Tokens }
 export type Bucket = { runs: number; tokens: Tokens; costUsd: number | null; durationMs: number }
-export type Scan = { first: number | null; last: number | null; model: string | null; usage: Map<string, Record<string, number>> }
+export type Scan = { first: number | null; last: number | null; model: string | null; usage: Map<string, Record<string, number>>; models: Map<string, string> }
+export type Rates = { input: number; output: number; write5m: number; write1h: number; read: number }
+export type PriceResult = { costUsd: number | null; unpriced: boolean }
 export type Classified =
   | { kind: 'task'; task: BoardTask; scope: 'task'; labels: string[] }
   | { kind: 'sprint'; group: string; scope: 'sprint'; labels: string[] }
@@ -46,12 +52,19 @@ export function agentRun(info: unknown, now: number, prev: Run | undefined, task
 export function updateRuns(runs: Record<string, Run>, list: unknown[], now: number, tasks: BoardTask[]): Record<string, Run>
 export function allTimeOf(records: SessionRecord[]): { sessions: number; costUsd: number | null; tokens: Tokens; runs: number }
 export function allTimeMainOf(records: SessionRecord[]): { sessions: number; tokens: Tokens; costUsd: null } | null
+export const PRICES_CHECKED: string
+export const PRICES_SOURCE: string
+export const PRICES: Record<string, Rates & { long?: Rates & { over: number } }>
+export function priceOf(model: unknown): (Rates & { long?: Rates & { over: number } }) | null
+export function priceRequest(model: unknown, t: { input?: number; output?: number; cacheRead?: number; cacheWrite?: number; write1h?: number }): number | null
+export function priceScan(scan: Scan): PriceResult
+export function priceTotals(model: string | null, tokens: Tokens): PriceResult
 export function newScan(): Scan
 export function scanLine(scan: Scan, line: string): void
 export function historyRun(
   id: string,
   meta: unknown,
-  scan: Scan | { first: number | null; last: number | null; model: string | null; tokens: Tokens },
+  scan: Scan | { first: number | null; last: number | null; model: string | null; tokens: Tokens; cost?: PriceResult },
   tasks: BoardTask[],
   fallbackTime: number,
 ): Run

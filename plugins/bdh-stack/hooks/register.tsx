@@ -13,6 +13,7 @@ import {
   type SessionRecord,
   type Tokens,
 } from '../scripts/stats-model.js'
+import { formatStatus } from '../scripts/status-model.js'
 
 // The Team map pane: one button, "Open planet window". The planet and the board
 // live in the window (scripts/planet.js, which parses .bdh-stack/tasks.md with
@@ -265,6 +266,69 @@ async function openPlanetWindow($: any, url: string): Promise<'window' | 'browse
   return (await openInBrowser($, url)) ? 'browser' : 'none'
 }
 
+// ---------- /team-status: the board as text, with no model call ----------
+// `git status` runs here ($.process.run). The board, the sprint's cost from the
+// history and the layout are scripts/status.js, started as a program because the
+// history is a folder of files to read; the live statistics go to it on stdin. If
+// node is missing or the script fails, the same text is made here from the board
+// and git alone (no history), so the command always answers.
+const GIT_STATUS = ['git', 'status', '--porcelain=v1', '-b']
+
+async function gitStatus($: any, root: string): Promise<string | null> {
+  try {
+    const r = await $.process.run(GIT_STATUS, { cwd: root, timeoutMs: 3000 })
+    return r.exitCode === 0 && typeof r.stdout === 'string' ? r.stdout : null
+  } catch {
+    return null
+  }
+}
+
+// The statistics as the module has them now (the session's agents), or null with no board.
+async function liveStats($: any, root: string): Promise<unknown> {
+  try {
+    await checkBoard($, root)
+    if (!hasBoard) return null
+    if (others === null) await collectStats($)
+    if (others === null) return null
+    const [usage, model] = await Promise.all([$.session.usage().catch(() => null), $.session.model().catch(() => null)])
+    return buildStats({
+      now: await $.clock.now(),
+      project: root.split(/[\\/]/).filter(Boolean).pop() ?? '',
+      usage,
+      model: model ?? mainModel,
+      effort: mainEffort,
+      main: mainTokens.total > 0 ? mainTokens : null,
+      runs,
+      tasks: boardTasks,
+      records: [...(others ?? []), ...(myRecord ? [myRecord] : [])],
+    })
+  } catch {
+    return null
+  }
+}
+
+async function statusText($: any): Promise<string> {
+  const root: string = await $.session.root()
+  const [git, stats] = await Promise.all([gitStatus($, root), liveStats($, root)])
+  try {
+    const r = await $.process.run(['node', `${$.plugin.root}/scripts/status.js`, root, '--stdin'], {
+      stdin: JSON.stringify({ git, stats }),
+      timeoutMs: 8000,
+    })
+    if (r.exitCode === 0 && typeof r.stdout === 'string' && r.stdout.trim()) return r.stdout.trimEnd()
+  } catch {
+    // no node: the text is made here
+  }
+  let board: string | null = null
+  try {
+    const t = await $.fs.read(`${root}/${BOARD}`, { offset: 0, length: MAX_BOARD_BYTES })
+    board = typeof t === 'string' ? t : null
+  } catch {
+    board = null
+  }
+  return formatStatus({ board, stats: null, git, project: root.split(/[\\/]/).filter(Boolean).pop() ?? '' })
+}
+
 let opening = false
 let note = '' // what the last press of "Open planet window" did, shown in the pane
 async function openFromPane($: any) {
@@ -293,6 +357,11 @@ export const register: Register = on => {
     await $.command.register({
       name: 'team-planet',
       description: 'Open the team planet in a small window (full: in your browser)',
+    })
+    // Not "status": Claude Code has its own /status.
+    await $.command.register({
+      name: 'team-status',
+      description: 'Print the board: progress, next task, blocked, sprint cost, git. No model call',
     })
     const root = await $.session.root()
     await checkBoard($, root)
@@ -346,6 +415,15 @@ export const register: Register = on => {
       }
     } catch (e) {
       return { text: `Could not start the planet: ${e instanceof Error ? e.message : String(e)}. It needs node on your PATH.` }
+    }
+  })
+
+  // The board as text, from the board file, the statistics and git: no model call.
+  on('command.run', { command: 'team-status' }, async $ => {
+    try {
+      return { text: await statusText($) }
+    } catch (e) {
+      return { text: `Could not read the board: ${e instanceof Error ? e.message : String(e)}` }
     }
   })
 

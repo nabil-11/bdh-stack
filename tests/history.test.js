@@ -54,7 +54,7 @@ test('a transcript line is counted once per message, and only assistant messages
   assert.equal(scan.last - scan.first, 8000);
 });
 
-test('the fixture history becomes runs: tokens, times, model, status, no cost', async () => {
+test('the fixture history becomes runs: tokens, times, model, status, list-price cost', async () => {
   const { createHistory } = await history();
   const h = createHistory(ROOT, { configDir: CONFIG });
   assert.equal(h.count, 0);
@@ -74,12 +74,17 @@ test('the fixture history becomes runs: tokens, times, model, status, no cost', 
   assert.equal(a1.startTime, Date.parse('2026-01-01T10:00:00.000Z'));
   assert.equal(a1.endTime, Date.parse('2026-01-01T10:01:00.000Z'));
   assert.equal(a1.status, 'completed');
-  assert.equal(a1.costUsd, null);
+  assert.equal(a1.costUsd, null); // claude-opus-5 has no list price here
+  assert.equal(a1.costUnpriced, true);
+  assert.equal('costEstimated' in a1, false);
   assert.equal(a1.taskId, 2); // S1-02
   // a2: the team lead's sprint planning
   assert.equal(by.a2.effort, 'high');
   assert.equal(by.a2.role, 'team-lead');
   assert.equal(by.a2.tokens.total, 2310);
+  // 10 in, 300 out, 1000 read, 1000 written at claude-sonnet-5-5's list prices
+  assert.equal(by.a2.costUsd, (10 * 2 + 300 * 10 + 1000 * 0.1 + 1000 * 2.5) / 1e6);
+  assert.equal(by.a2.costEstimated, true);
   assert.equal(by.a2.taskId, null);
   // a3: never finished, nothing counted, the meta's model
   assert.equal(by.a3.status, 'unfinished');
@@ -269,6 +274,9 @@ test('stats with history: more runs, sections worked out again, session parts ke
   assert.equal(s.overhead.bySprint['Sprint 1'].runs, 1);
   assert.equal(s.overhead.bySprint['Sprint 2'].runs, 1); // a2, Plan Sprint 2
   assert.equal(s.overhead.bySprint['Sprint 2'].tokens.total, 2310);
+  assert.equal(s.overhead.bySprint['Sprint 2'].costUsd, 0.00562); // a2's list-price estimate
+  assert.equal(s.byGroup['Sprint 2'].costUsd, 0.00562);
+  assert.equal(s.agents.find(a => a.id === 'a2').costEstimated, true);
   assert.equal(s.overhead.unmatched.runs, 1); // a3
   assert.equal(s.byGroup['Sprint 2'].runs, 1);
   assert.equal(s.byGroup['Sprint 2'].tasksWithUsage, 0);

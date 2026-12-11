@@ -4,6 +4,7 @@ description: "Commercial lead. Use to judge the business value of a feature: rev
 tools: Read, Grep, Glob, Bash, WebSearch, WebFetch
 model: sonnet
 effort: medium
+maxTurns: 15
 omitClaudeMd: true
 skills:
   - bdh-stack:project-context
