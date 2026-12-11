@@ -519,3 +519,11 @@ test('keepNewest holds the newest MAX_RUNS runs of a stored record', async () =>
   assert.ok(kept[`r${MAX_RUNS + 4}`] && !kept.r0);
   assert.deepEqual(keepNewest(null), {});
 });
+
+test('planet.html keeps exactly one inline script and no inline event handlers or javascript: links', () => {
+  const html = require('fs').readFileSync(path.join(__dirname, '..', 'plugins', 'bdh-stack', 'scripts', 'planet.html'), 'utf8');
+  assert.equal((html.match(/<script[\s>]/gi) || []).length, 1);
+  assert.doesNotMatch(html, /<script\s[^>]*src=/i);
+  assert.doesNotMatch(html, /<[a-z][^>]*\son[a-z]+\s*=/i);
+  assert.doesNotMatch(html, /javascript:/i);
+});
