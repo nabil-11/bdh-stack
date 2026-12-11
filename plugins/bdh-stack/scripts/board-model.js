@@ -85,7 +85,7 @@ export function parse(text) {
     /** @type {Task} */
     const task = {
       id: tasks.length + 1,
-      label: (/^T(\d+)\b/i.exec(title)?.[0] ?? '').toLowerCase(),
+      label: labelOf(title),
       title,
       owner,
       blockedBy,
@@ -100,18 +100,90 @@ export function parse(text) {
   return { updated, groups, tasks }
 }
 
-// "blocked by" is free text. Link it to tasks where it names them: "T1 and T2"
-// in the same group, or a phrase that a task's title contains ("the clean
-// install test"). Anything else stays text, with no arc on the planet.
+// ---------- Task labels: "T12", "S4-01", "BE-3", "#12" ----------
+
+// A task's label is the leading token of its title: one to four capital letters
+// with an optional hyphen, then digits, then more digits after a hyphen and a
+// lower-case letter at the end ("T12", "S4-20", "BE-3", "S2-05b"), or "#12". Always
+// at least one digit and at most 8 characters, so an ordinary word is never a
+// label. A lower-case "t12" counts too (older boards).
+const LEAD = /^(?:#\d{1,6}|[A-Z]{1,4}-?\d{1,4}(?:-\d{1,4})?[a-z]?|[Tt]\d{1,6})(?![A-Za-z0-9_]|-\d)/
+export const MAX_LABEL = 8
+
+/** The label a title starts with as written ("S4-20"), or ''. @param {string} title */
+export function leadingLabel(title) {
+  const m = LEAD.exec(String(title ?? ''))
+  return m && m[0].length <= MAX_LABEL ? m[0] : ''
+}
+
+/** The label of a title, lower-case ("s4-20"), or ''. @param {string} title */
+export const labelOf = title => leadingLabel(title).toLowerCase()
+
+// The same shape inside free text (already lower-case), at word bounds.
+const REF = '#\\d{1,6}|[a-z]{1,4}-?\\d{1,4}(?:-\\d{1,4})?[a-z]?'
+const REF_TAIL = '(?![a-z0-9_]|-\\d)'
+const REF_START = '(?<![a-z0-9#_-])'
+
+/**
+ * Every label named in a text, lower-case, each once, in order. "S4-20" in
+ * "start S4-20, then S4-21." gives two; "S4-200" or "xS4-20" give none.
+ * @param {string} text
+ * @returns {string[]}
+ */
+export function labelsIn(text) {
+  const out = new Set()
+  const re = new RegExp(`${REF_START}(${REF})${REF_TAIL}`, 'g')
+  for (const m of String(text ?? '').toLowerCase().matchAll(re)) {
+    const l = m[1] ?? ''
+    if (l.length <= MAX_LABEL) out.add(l)
+  }
+  return [...out]
+}
+
+/** "s4-21" is { prefix: 's4-', n: 21 }; null when it ends in no number. @param {string} label */
+const split = label => {
+  const m = /^(.*?)(\d{1,6})[a-z]?$/.exec(label)
+  return m ? { prefix: m[1] ?? '', n: Number(m[2]) } : null
+}
+
+// "blocked by" is free text. Link it to tasks where it names them: labels
+// ("T1 and T2", "S4-01, S4-02", a range "S4-21..S4-24"), or a phrase that a
+// task's title contains ("the clean install test"). A label is looked up in the
+// task's own group first, then across the board when only one task has it;
+// anything else stays text, with no arc on the planet.
 /** @param {Task[]} tasks */
 export function link(tasks) {
   for (const t of tasks) {
     const by = t.blockedBy.toLowerCase().replace(/`/g, '')
     if (NOT_BLOCKED.has(by.replace(/[.!,;]+$/, '').trim())) continue
     const ids = new Set()
-    for (const ref of by.match(/\bt\d+\b/g) ?? []) {
-      const hit = tasks.find(o => o !== t && o.group === t.group && o.label === ref)
-      if (hit) ids.add(hit.id)
+    /** @param {string} label */
+    const resolve = label => {
+      if (!label) return
+      const same = tasks.filter(o => o !== t && o.label === label && o.group === t.group)
+      if (same.length === 1) return void ids.add(same[0]?.id)
+      if (same.length > 1) return
+      const all = tasks.filter(o => o.label === label)
+      if (all.length === 1 && all[0] !== t) ids.add(all[0]?.id)
+    }
+    const re = new RegExp(
+      `${REF_START}(${REF})(?:\\s*(?:\\.{2,}|…|–|—|\\bto\\b|\\bthrough\\b)\\s*(${REF}|\\d{1,4})|\\s*-\\s*(?=[a-z#])(${REF}))?${REF_TAIL}`,
+      'g',
+    )
+    for (const m of by.matchAll(re)) {
+      const from = m[1] ?? ''
+      const to = m[2] ?? m[3]
+      const a = split(from)
+      const b = to === undefined ? null : /^\d+$/.test(to) ? (a ? { prefix: a.prefix, n: Number(to) } : null) : split(to)
+      if (a && b && a.prefix === b.prefix && a.n <= b.n && b.n - a.n <= 200) {
+        // A range: every label of the board between the two ends, same prefix.
+        const labels = new Set(tasks.map(o => o.label).filter(l => l && split(l)?.prefix === a.prefix && (split(l)?.n ?? -1) >= a.n && (split(l)?.n ?? -1) <= b.n))
+        for (const l of labels) resolve(l)
+        continue
+      }
+      resolve(from)
+      // A second label that does not make a range ("T1 - T9" across prefixes) stands alone.
+      if (to !== undefined && !/^\d+$/.test(to)) resolve(to)
     }
     for (const piece of by.split(/,|;|\band\b/)) {
       const phrase = piece.trim().replace(/^(the|a|an)\s+/, '').replace(/[.!]+$/, '')

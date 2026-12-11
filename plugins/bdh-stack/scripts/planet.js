@@ -25,6 +25,8 @@
 //                { missing: true } when the file is not there
 //   /stats.json  the latest statistics (see stats-model.js), or
 //                { available: false, reason } until some arrive
+//                Per board task: byTask[taskId] = { runs, tokens, costUsd, durationMs,
+//                lastRunAt, label, title }; each agents[] entry has durationMs.
 //                Both JSON files need the run's read key in the x-planet-key
 //                header: $PLANET_READ_KEY, given by the module that started the
 //                server, which puts it in the link it opens (#k=<key>). Without

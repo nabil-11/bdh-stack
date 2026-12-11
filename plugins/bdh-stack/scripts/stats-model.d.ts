@@ -27,6 +27,8 @@ export function emptyTokens(): Tokens
 export function addTokens(a: Tokens | null | undefined, b: Tokens | null | undefined): Tokens
 export function tokensOfUsage(usage: ReadonlyArray<Record<string, unknown>> | null | undefined, fallbackTotal?: number): Tokens
 export function roleOf(type: string): string
+export function durationOf(run: Run, now: number): number
+export function keepNewest(runs: Record<string, Run>): Record<string, Run>
 export function tasksOf(text: string): BoardTask[]
 export function matchTask(description: string, tasks: BoardTask[]): BoardTask | null
 export function agentRun(info: unknown, now: number, prev: Run | undefined, tasks: BoardTask[]): Run

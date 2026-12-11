@@ -18,7 +18,7 @@
   --glass:rgba(10,14,25,.8);
   --font:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
   --mono:ui-monospace,SFMono-Regular,Consolas,Menlo,monospace;
-  --nw:200px;--nh:66px;
+  --nw:200px;--nh:86px;
 }
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:var(--f-md)/1.5 var(--font);overflow-x:clip;-webkit-font-smoothing:antialiased}
@@ -201,6 +201,8 @@ aside{background:var(--panel);border-left:1px solid var(--line);overflow-y:auto;
 .nm .o{overflow:hidden;text-overflow:ellipsis}
 .gc{flex:none;border:1px solid var(--line2);border-radius:20px;padding:0 7px;font-size:11px;line-height:16px;color:var(--ink2);max-width:84px;overflow:hidden;text-overflow:ellipsis;margin-left:auto}
 .gc.bk{border-style:dashed}
+.nu{display:block;color:var(--ink2);font-size:var(--f-xs);line-height:16px;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-variant-numeric:tabular-nums}
+.nu:empty{display:none}
 .nbadge{position:absolute;top:-9px;right:10px;background:var(--ready);color:#04060c;font:700 11px/1 var(--font);letter-spacing:.06em;padding:3px 7px;border-radius:20px}
 .fmsg{position:absolute;inset:0;display:grid;place-items:center;padding:24px;z-index:5;pointer-events:none}
 .fmsg[hidden]{display:none}
@@ -219,6 +221,14 @@ aside{background:var(--panel);border-left:1px solid var(--line);overflow-y:auto;
 .insp h4{margin:0 0 6px;font:600 var(--f-xs) var(--font);letter-spacing:.06em;text-transform:uppercase;color:var(--mute)}
 .insp h4 small{letter-spacing:0;text-transform:none;font-weight:500}
 .insp ul{list-style:none;margin:0;padding:0;display:grid;gap:2px}
+.insp .iu{grid-column:1/-1;display:grid;gap:6px;border-top:1px solid var(--line);padding-top:10px}
+.insp .iu .ks{display:flex;flex-wrap:wrap;gap:4px 18px;font-size:var(--f-sm);font-variant-numeric:tabular-nums}
+.insp .iu .ks span{color:var(--mute);font-size:var(--f-xs)}
+.insp .iu .ks b{font-weight:600;color:var(--ink)}
+.insp .iu ul{gap:4px}
+.insp .iu li{display:flex;flex-wrap:wrap;gap:4px 10px;align-items:center;font-size:var(--f-xs);color:var(--ink2);font-variant-numeric:tabular-nums}
+.insp .iu li strong{font-weight:600;color:var(--ink)}
+.tsort{display:flex;gap:6px;margin:-4px 0 10px;flex-wrap:wrap;align-items:center;font-size:var(--f-xs);color:var(--mute)}
 .insp .more,.insp .none{color:var(--mute);font-size:var(--f-xs);margin:0;padding:2px 8px}
 .rel{display:flex;align-items:center;gap:8px;width:100%;text-align:left;padding:5px 8px;border-radius:var(--r1);font-size:var(--f-sm);min-height:32px}
 .rel:hover{background:var(--card2)}
@@ -647,7 +657,7 @@ function frame(now){
 function taskCard(x){const c=chain(x.id),w=x.deps.map(i=>byId.get(i)).filter(a=>a&&!a.d);
   const waits=w.length?w.map(a=>esc(a.t)).join(', '):(x.st==='blocked'&&x.by?esc(x.by):'');
   return `<b>${esc(x.t)}</b><span class="pill ${x.st}">${x.st}</span> &nbsp;${esc(nameOf(x.o))} · ${STAGES[x.s].n} · ${esc(x.g)}`+
-  (waits?`<div>Waits on: ${waits}</div>`:'')+(c.length&&!x.d?`<div>Unblocks ${c.length} task${c.length>1?'s':''} downstream</div>`:'')}
+  (waits?`<div>Waits on: ${waits}</div>`:'')+(useTxt(U(x.id),1)?`<div>${esc(useTxt(U(x.id),1))}</div>`:'')+(c.length&&!x.d?`<div>Unblocks ${c.length} task${c.length>1?'s':''} downstream</div>`:'')}
 function agentCard(a){return `<b>${esc(a.n)}</b>${STAGES[a.s].n} stage · ${a.mine.filter(x=>x.d).length} done`+
   (a.ready.length?`<div>Ready: ${a.ready.map(x=>esc(x.t)).join('; ')}</div>`:'')+(a.bl.length?`<div>Waiting: ${a.bl.map(x=>esc(x.t)).join('; ')}</div>`:'')}
 function placeTip(){const h=hover||(sel&&{x:sel,q:proj(sel.v)})||(selAg&&selAg.q&&{ag:selAg,q:selAg.q});
@@ -704,7 +714,7 @@ document.addEventListener('keydown',e=>{const b=e.target.closest?.('[role=tab]')
 // Columns are the five stages. Inside a column tasks are ordered by dependency depth,
 // then swept a few times so each sits near the average position of what it is linked
 // to, which keeps the curves from crossing. Nothing is placed twice, so nothing overlaps.
-const NW=200,NH=66,GX=48,GY=12,PX=28,TOP=10;
+const NW=200,NH=86,GX=48,GY=12,PX=28,TOP=10;
 const fs=$('fscroll'),fstage=$('fstage'),fsizer=$('fsizer'),fhead=$('fhead'),fnodes=$('fnodes'),fsvg=$('fsvg'),fbands=$('fbands');
 let FL={cols:[[],[],[],[],[]],stat:[],cw:600,ch:200,el:new Map(),edges:[]},zoom=null,showDone=null,grp='',flowDirty=true,rov=0,curZ=1;
 const doneOn=()=>showDone===null?T.length<=12:showDone;
@@ -757,7 +767,7 @@ function flowBuild(){
   const nodes=[];
   L.cols.forEach(c=>c.forEach(x=>{
     const tt=`${x.t} — ${ST[x.st]}, ${nameOf(x.o)}, ${STAGES[x.s].n}, ${x.g}`;
-    nodes.push(`<button class="node st-${x.st}" type="button" data-n="${x.id}" tabindex="${x.id===rov?0:-1}" aria-pressed="false" title="${esc(tt)}" aria-label="${esc(tt)}" style="--c:${STAGES[x.s].c};left:${x.px}px;top:${x.py}px">${ico(x.st)}<span><span class="nt">${esc(x.t)}</span><span class="nm"><span class="o">${esc(nameOf(x.o))}${x.lab?' · '+esc(x.lab.toUpperCase()):''}</span><span class="gc${isBk(x.g)?' bk':''}">${esc(x.g)}</span></span></span></button>`)}));
+    nodes.push(`<button class="node st-${x.st}" type="button" data-n="${x.id}" tabindex="${x.id===rov?0:-1}" aria-pressed="false" title="${esc(tt)}" aria-label="${esc(tt)}" style="--c:${STAGES[x.s].c};left:${x.px}px;top:${x.py}px">${ico(x.st)}<span><span class="nt">${esc(x.t)}</span><span class="nm"><span class="o">${esc(nameOf(x.o))}${x.lab?' · '+esc(x.lab.toUpperCase()):''}</span><span class="gc${isBk(x.g)?' bk':''}">${esc(x.g)}</span></span><span class="nu">${esc(useTxt(U(x.id),1))}</span></span></button>`)}));
   fnodes.innerHTML=nodes.join('');
   FL.el=new Map([...fnodes.children].map(e=>[+e.dataset.n,e]));
   // message when the filters leave nothing to draw
@@ -821,6 +831,10 @@ fs.addEventListener('pointermove',e=>{if(!pan)return;const dx=e.clientX-pan.x,dy
 fs.addEventListener('pointerup',()=>{const was=pan;pan=null;fs.classList.remove('pan');if(was&&!was.moved&&(sel||selAg)){sel=null;selAg=null;render()}});
 
 function relList(list,none){return list.length?`<ul>${list.slice(0,6).map(a=>`<li><button class="rel" type="button" data-go="${a.id}">${ico(a.st)}<span>${esc(a.t)}</span></button></li>`).join('')}${list.length>6?`<li class="more">+${list.length-6} more</li>`:''}</ul>`:`<p class="none">${none}</p>`}
+function inspUsage(x){const u=U(x.id);if(!u)return'';
+  const runs=agentsOf(x.id).slice(0,8);
+  return `<div class="iu"><h4>Time and tokens</h4><div class="ks"><div><b>${u.ms?dur(u.ms):'—'}</b> <span>time</span></div><div><b>${fmtTok(u.t.total)}</b> <span>tokens (${fmtTok(u.t.output)} out, ${fmtTok(u.t.input)} in)</span></div><div><b>${fmtUsd(u.c)}</b> <span>cost</span></div><div><b>${u.runs}</b> <span>run${u.runs===1?'':'s'}</span></div>${u.last?`<div><b>${esc(ago(u.last))}</b> <span>last run</span></div>`:''}</div>
+  ${runs.length?`<ul>${runs.map(a=>`<li><strong>${esc(nameOf(a.role||a.type||'unknown'))}</strong>${a.model?`<span class="cchip">${esc(prettyModel(a.model))}</span>`:''}${effChip(a.effort)}<span>${esc(runMs(a)!=null?dur(runMs(a)):'—')}</span><span>${fmtTok(tk(a.tokens).total)} tok</span></li>`).join('')}</ul>`:''}</div>`}
 function renderInsp(){const el=$('insp');
   if(!sel||tab!=='workflow'){el.hidden=true;el.innerHTML='';return}
   const x=sel,open=x.deps.map(i=>byId.get(i)).filter(a=>a&&!a.d),free=T.filter(k=>k.deps.includes(x.id)),upN=ups(x.id).size,dnN=chain(x.id).length;
@@ -829,7 +843,7 @@ function renderInsp(){const el=$('insp');
   el.innerHTML=`<div class="ih"><span class="pill ${x.st}">${x.st}</span><span class="kick">${esc(nameOf(x.o))} · ${STAGES[x.s].n} · ${esc(x.g)}${x.lab?' · '+esc(x.lab.toUpperCase()):''}</span><button class="btn sm" type="button" data-planet="${x.id}">Show on planet</button><button class="x" type="button" data-clear aria-label="Clear selection">&times;</button></div>
   <h3>${esc(x.t)}</h3>
   <div><h4>Waits on ${open.length||''} <small>${upN?`${upN} upstream in all`:''}</small></h4>${waits}</div>
-  <div><h4>Frees ${free.length||''} <small>${dnN?`${dnN} downstream in all`:''}</small></h4>${relList(free,'No task waits on it.')}</div>`}
+  <div><h4>Frees ${free.length||''} <small>${dnN?`${dnN} downstream in all`:''}</small></h4>${relList(free,'No task waits on it.')}</div>${inspUsage(x)}`}
 
 // ---------- panel ----------
 const cnt=st=>T.filter(x=>x.st===st).length;
@@ -851,7 +865,7 @@ function render(){
   $('mdone').textContent=down?'Reconnecting…':`${cnt('done')}/${T.length} done`;
   $('mbar').innerHTML=seg(T);
   const nm0=nextMove();
-  $('mnext').innerHTML=nm0?`<button class="mnext" type="button" data-go="${nm0.nx.id}"><small>Next move</small><b>${esc(nm0.nx.t)}</b><span>${esc(nameOf(nm0.nx.o))} · ${STAGES[nm0.nx.s].n}</span></button>`
+  $('mnext').innerHTML=nm0?`<button class="mnext" type="button" data-go="${nm0.nx.id}"><small>Next move</small><b>${esc(nm0.nx.t)}</b><span>${esc(nameOf(nm0.nx.o))} · ${STAGES[nm0.nx.s].n}${useTxt(U(nm0.nx.id))?' · '+esc(useTxt(U(nm0.nx.id))):''}</span></button>`
     :`<div class="mnext none"><small>${T.length?(open?'Nothing ready':'All done'):'No tasks'}</small><b>${T.length?(open?'Everything open is blocked':'Every task is done'):'The board is empty'}</b></div>`;
   $('mchips').innerHTML=STAGES.map((s,k)=>`<button class="mchip${focus===k?' on':''}" type="button" data-k="${k}" style="--c:${s.c}">${s.n}${pbar(T.filter(x=>x.s===k))}</button>`).join('');
   const pct=T.length?Math.round(cnt('done')/T.length*100):0;
@@ -877,10 +891,10 @@ function render(){
     .map(([k,n,v])=>`<button class="chip${filter===k?' on':''}" type="button" data-f="${k}" aria-pressed="${filter===k}">${n} ${v}</button>`).join('');
   const rank={ready:0,blocked:1,done:2},all=T.filter(match).sort((a,b)=>(rank[a.st]-rank[b.st])||a.s-b.s);
   $('list').innerHTML=all.slice(0,listMax)
-    .map(x=>`<button class="row${sel===x?' on':''}" type="button" data-go="${x.id}">${ico(x.st)}<div><b>${esc(x.t)}</b><small>${esc(nameOf(x.o))} · ${STAGES[x.s].n} · ${esc(x.g)}</small></div><span>${esc(x.lab?x.lab.toUpperCase():'#'+x.id)}</span></button>`).join('')
+    .map(x=>`<button class="row${sel===x?' on':''}" type="button" data-go="${x.id}">${ico(x.st)}<div><b>${esc(x.t)}</b><small>${esc(nameOf(x.o))} · ${STAGES[x.s].n}${useTxt(U(x.id))?' · '+esc(useTxt(U(x.id))):''} · ${esc(x.g)}</small></div><span>${esc(x.lab?x.lab.toUpperCase():'#'+x.id)}</span></button>`).join('')
     +(all.length>listMax?`<button class="chip" type="button" data-more>Show ${Math.min(40,all.length-listMax)} more of ${all.length-listMax}</button>`:'')
     ||'<p class="note">Nothing here.</p>';
-  if(flowDirty)flowBuild();else{flowMark()}
+  if(flowDirty)flowBuild();else{usageNodes();flowMark()}
   flowFitHead();
   renderInsp();
 }
@@ -895,6 +909,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)r
   else if(d.f){filter=d.f;listMax=40;render()}
   else if(d.more!=null){listMax+=40;render()}
   else if(d.tab){setTab(d.tab);render()}
+  else if(d.tsort){tsort=d.tsort==='time'||d.tsort==='tokens'?d.tsort:'cost';renderStats()}
   else if(d.gostats!=null){setTab('stats');render()}
   else if(d.k!=null){const k=+d.k;focus=focus===k?-1:k;if(focus>=0){if(tab==='planet')flyTo(CEN[k].v);else flowStage(k)}render()}
   else if(d.grp!=null){grp=d.grp;flowDirty=true;render()}
@@ -929,12 +944,20 @@ const LIMN={five_hour:'5-hour limit',seven_day:'Weekly limit'};
 const limName=n=>(Object.hasOwn(LIMN,n)&&LIMN[n]||String(n).replace(/_/g,' ').replace(/^./,c=>c.toUpperCase()));
 const meter=(p,label)=>`<div class="meter${p>=90?' hot':p>=70?' warn':''}" role="progressbar" aria-label="${esc(label)}" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${Math.round(p)}"><i style="width:${Math.max(0,Math.min(100,p))}%"></i></div>`;
 const roleColor=r=>STAGES[stageOf(r)].c;
+const U=id=>{const m=S&&S.byTask;if(!m||typeof m!=='object'||!Object.hasOwn(m,String(id)))return null;const v=m[String(id)]||{},t=tk(v.tokens),ms=Math.max(0,+v.durationMs||0),runs=+v.runs||0;
+  if(!runs&&!t.total&&!ms)return null;return{runs,t,ms,c:v.costUsd==null||!isFinite(+v.costUsd)?null:+v.costUsd,last:+v.lastRunAt||0}};
+const useTxt=(u,withRuns)=>u?[u.ms?dur(u.ms):'',u.t.total?fmtTok(u.t.total)+' tok':'',withRuns&&u.runs>1?u.runs+' runs':''].filter(Boolean).join(' · '):'';
+const ago=ts=>{const d=Date.now()-ts;return d<6e4?'just now':d>=864e5?Math.floor(d/864e5)+'d ago':dur(d).replace(/ \d+s$/,'')+' ago'};
+const agentsOf=id=>(S&&Array.isArray(S.agents)?S.agents:[]).filter(a=>a&&a.taskId!=null&&+a.taskId===id).sort((a,b)=>(b.startTime||0)-(a.startTime||0));
+const runMs=a=>a.durationMs!=null&&isFinite(+a.durationMs)?+a.durationMs:a.startTime?Math.max(0,(a.endTime||Date.now())-a.startTime):null;
+let tsort='cost',sText='';
+function usageNodes(){FL.el.forEach((el,id)=>{const n=el.querySelector('.nu'),t=useTxt(U(id),1);if(n&&n.textContent!==t)n.textContent=t})}
 function updatePill(){const el=$('spill');if(!S||!S.available){el.classList.remove('on');return}
   const se=S.session||{},c=se.costUsd??S.totals?.costUsd;
   el.textContent=[fmtUsd(c),prettyModel(se.model),effLabel(se.effort)].filter(Boolean).join(' · ');el.classList.add('on')}
 async function fetchStats(){if(sBusy||expired)return;sBusy=true;
-  try{const r=await api('/stats.json');if(denied(r))expire();else if(r.ok)S=await r.json()}catch{}
-  sTried=true;sBusy=false;updatePill();if(tab==='stats')renderStats()}
+  let chg=false;try{const r=await api('/stats.json');if(denied(r))expire();else if(r.ok){const tx=await r.text();if(tx!==sText){sText=tx;S=JSON.parse(tx);chg=true}}}catch{}
+  sTried=true;sBusy=false;updatePill();if(tab==='stats')renderStats();if(chg&&!expired)render()}
 function renderStats(){const el=$('sbody');
   if(expired){el.innerHTML='<div class="sempty">'+EXPIRED+'</div>';return}
   if(!sTried){el.innerHTML='<div class="sempty"><div><div class="spin" style="margin:0 auto 12px;width:28px;height:28px;border-radius:50%;border:3px solid var(--line2);border-top-color:var(--ready);animation:spin 1s linear infinite"></div><b>Reading the statistics…</b></div></div>';return}
@@ -944,7 +967,7 @@ function renderStats(){const el=$('sbody');
   const ctx=se.context,lims=Array.isArray(se.rateLimits)?se.rateLimits:[];
   const roles=Object.entries(S.byRole||{}).map(([k,v])=>({k,runs:+v.runs||0,t:tk(v.tokens),c:v.costUsd})).sort((a,b)=>(b.c||0)-(a.c||0)||b.t.total-a.t.total);
   const rmax=Math.max(1,...roles.map(r=>r.t.total));
-  const tasks=Object.entries(S.byTask||{}).map(([k,v])=>({id:+k,runs:+v.runs||0,t:tk(v.tokens),c:v.costUsd,label:v.label||'',title:v.title||''})).sort((a,b)=>(b.c||0)-(a.c||0)||b.t.total-a.t.total);
+  const tasks=Object.entries(S.byTask||{}).map(([k,v])=>({id:+k,runs:+v.runs||0,t:tk(v.tokens),c:v.costUsd,label:v.label||'',title:v.title||'',ms:Math.max(0,+v.durationMs||0)})).sort((a,b)=>tsort==='time'?b.ms-a.ms||b.t.total-a.t.total:tsort==='tokens'?b.t.total-a.t.total||(b.c||0)-(a.c||0):(b.c||0)-(a.c||0)||b.t.total-a.t.total);
   const upd=S.receivedAt?`Updated ${dur(now-S.receivedAt)} ago`:'';
   let h=`<div class="shead"><h2>Statistics</h2><p>${upd?upd+'. ':''}Costs are estimates from Claude Code, not a bill.</p></div>`;
   h+=`<div class="kpis">
@@ -960,14 +983,14 @@ function renderStats(){const el=$('sbody');
   </section>
   <section class="scard" aria-label="By role"><h3>By role <small>tokens, cost, runs</small></h3>${roles.map(r=>`<div class="rrow" style="--c:${roleColor(r.k)}"><div class="rtop"><b>${esc(nameOf(r.k))}</b><span>${fmtUsd(r.c)}</span></div><div class="rbar"><i style="width:${Math.max(2,r.t.total/rmax*100)}%"></i></div><small>${r.runs} run${r.runs===1?'':'s'} · ${fmtTok(r.t.total)} tokens (${fmtTok(r.t.output)} out)</small></div>`).join('')||'<p class="note">No agent runs yet.</p>'}</section></div>`;
   const tl=tasks.slice(0,10);
-  h+=`<section class="scard s-full" aria-label="By task"><h3>By task <small>${tasks.length} with runs</small></h3>${tl.map(r=>{const x=byId.get(r.id);
-    return `<div class="trow"><button class="go" type="button" ${x?`data-flow="${x.id}"`:'disabled'}>${ico(x?x.st:'done')}<span><b>${esc(x?x.t:r.title||('Task '+r.id))}</b><small>${esc(r.label?r.label.toUpperCase():'#'+r.id)} · ${r.runs} run${r.runs===1?'':'s'} · ${x?'Show in workflow':'not on the board'}</small></span></button>
+  h+=`<section class="scard s-full" aria-label="By task"><h3>By task <small>${tasks.length} with runs</small></h3><div class="tsort" role="group" aria-label="Sort tasks by">Sort by ${[['cost','Cost'],['tokens','Tokens'],['time','Time']].map(([k,n])=>`<button class="chip${tsort===k?' on':''}" type="button" data-tsort="${k}" aria-pressed="${tsort===k}">${n}</button>`).join('')}</div>${tl.map(r=>{const x=byId.get(r.id);
+    return `<div class="trow"><button class="go" type="button" ${x?`data-flow="${x.id}"`:'disabled'}>${ico(x?x.st:'done')}<span><b>${esc(x?x.t:r.title||('Task '+r.id))}</b><small>${esc(r.label?r.label.toUpperCase():'#'+r.id)} ${r.ms?' · '+dur(r.ms):''} · ${r.runs} run${r.runs===1?'':'s'} · ${x?'Show in workflow':'not on the board'}</small></span></button>
      ${x?`<button class="linkb" type="button" data-planet="${x.id}">On planet</button>`:'<span></span>'}<div class="num">${fmtUsd(r.c)}<small>${fmtTok(r.t.total)} tok</small></div></div>`}).join('')||'<p class="note">No run is linked to a task yet.</p>'}${tasks.length>10?`<p class="note">and ${tasks.length-10} more.</p>`:''}</section>`;
   const runs=[...ag].sort((a,b)=>(b.startTime||0)-(a.startTime||0)).slice(0,30);
   h+=`<section class="scard s-full" aria-label="Agent runs"><h3>Agent runs <small>newest first${ag.length>30?', 30 of '+ag.length:''}</small></h3><div class="twrap"><table><thead><tr><th>Role</th><th>Model</th><th>Status</th><th class="n">Time</th><th class="n">Tokens</th><th class="n">Cost</th><th>Task</th></tr></thead><tbody>${runs.map(a=>{const x=a.taskId!=null?byId.get(+a.taskId):null,t=tk(a.tokens);
-    return `<tr><td><b>${esc(nameOf(a.role||a.type||'unknown'))}</b>${a.description?`<small title="${esc(a.description)}">${esc(a.description)}</small>`:''}</td><td>${esc(prettyModel(a.model))} ${effChip(a.effort)}</td><td><span class="stt ${esc(String(a.status).replace(/[^a-z]/gi,''))}">${esc(a.status||'unknown')}</span></td><td class="n">${a.startTime?dur((a.endTime||now)-a.startTime):'—'}</td><td class="n">${fmtTok(t.total)}<small>${fmtTok(t.output)} out</small></td><td class="n">${fmtUsd(a.costUsd)}</td><td>${x?`<button class="linkb" type="button" data-flow="${x.id}">${esc(x.lab?x.lab.toUpperCase():'#'+x.id)}</button>`:'<span style="color:var(--mute)">—</span>'}</td></tr>`}).join('')||'<tr><td colspan="7" class="none" style="color:var(--mute)">No agent runs yet.</td></tr>'}</tbody></table></div></section>`;
+    return `<tr><td><b>${esc(nameOf(a.role||a.type||'unknown'))}</b>${a.description?`<small title="${esc(a.description)}">${esc(a.description)}</small>`:''}</td><td>${esc(prettyModel(a.model))} ${effChip(a.effort)}</td><td><span class="stt ${esc(String(a.status).replace(/[^a-z]/gi,''))}">${esc(a.status||'unknown')}</span></td><td class="n">${runMs(a)!=null?dur(runMs(a)):'—'}</td><td class="n">${fmtTok(t.total)}<small>${fmtTok(t.output)} out</small></td><td class="n">${fmtUsd(a.costUsd)}</td><td>${x?`<button class="linkb" type="button" data-flow="${x.id}">${esc(x.lab?x.lab.toUpperCase():'#'+x.id)}</button>`:'<span style="color:var(--mute)">—</span>'}</td></tr>`}).join('')||'<tr><td colspan="7" class="none" style="color:var(--mute)">No agent runs yet.</td></tr>'}</tbody></table></div></section>`;
   el.innerHTML=h}
-setInterval(()=>{if(tab==='stats'&&!document.hidden)fetchStats()},5000);fetchStats();
+setInterval(()=>{if(!document.hidden)fetchStats()},5000);fetchStats();
 
 // ---------- live board: ask every 2 s, redraw only when it changed ----------
 let lastText=null,busy=false;

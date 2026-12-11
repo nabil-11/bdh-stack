@@ -6,7 +6,7 @@
 // what comes out is the JSON of GET /stats.json. Costs are Claude Code's /cost
 // estimates, not the bill. Times are milliseconds since the epoch.
 
-import { MAX_BOARD_BYTES, parse } from './board-model.js'
+import { MAX_BOARD_BYTES, labelsIn, leadingLabel, parse } from './board-model.js'
 
 export { MAX_BOARD_BYTES }
 
@@ -105,11 +105,8 @@ const words = (/** @type {string} */ s) =>
     .replace(/[̀-ͯ]/g, '')
     .replace(/[^\p{L}\p{N}]+/gu, ' ')
     .trim()
-const phraseOf = (/** @type {string} */ title) => words(title.replace(/^T\d+\b[\s:.\-—–]*/i, ''))
-const labelNo = (/** @type {string} */ label) => {
-  const m = /^t(\d+)$/i.exec(label || '')
-  return m ? Number(m[1]) : -1
-}
+// A title without its leading label ("S4-20 Frontend scaffold" is "frontend scaffold").
+const phraseOf = (/** @type {string} */ title) => words(title.slice(leadingLabel(title).length))
 
 /** One task of the candidates: the only one, else the only one still open, else none. */
 /** @param {BoardTask[]} c @returns {BoardTask | null} */
@@ -121,8 +118,11 @@ function pick(c) {
 
 /**
  * The board task an agent's description clearly names, else null. Never guesses:
- * a T-label counts when the description names exactly one, and it picks one task
- * (labels repeat from sprint to sprint); otherwise a task title's phrase counts
+ * a board label ("T3", "S4-20", "BE-3", "#12", any case, at word bounds, at the
+ * start or inside) counts when the description names exactly one, and it picks one
+ * task (the only one with the label, else the only one still open: labels repeat
+ * from sprint to sprint). A description naming a sprint ("Plan Sprint 4: ...") or
+ * a label no task has links to nothing by label; then a task title's phrase counts
  * when the description holds it whole (two words and 10 characters at least), or
  * the description of three words and 12 characters is a part of the title.
  * @param {string} description
@@ -132,9 +132,10 @@ function pick(c) {
 export function matchTask(description, tasks) {
   const d = String(description || '')
   if (!d.trim() || !tasks?.length) return null
-  const named = [...new Set([...d.matchAll(/\bT(\d+)\b/gi)].map(m => Number(m[1])))]
+  const onBoard = new Set(tasks.map(t => String(t.label || '').toLowerCase()).filter(Boolean))
+  const named = labelsIn(d).filter(l => onBoard.has(l))
   if (named.length > 1) return null
-  if (named.length === 1) return pick(tasks.filter(t => labelNo(t.label) === named[0]))
+  if (named.length === 1) return pick(tasks.filter(t => String(t.label || '').toLowerCase() === named[0]))
   const dn = ` ${words(d)} `
   const dWords = dn.trim().split(' ').length
   const hits = tasks.filter(t => {
@@ -221,6 +222,20 @@ export function updateRuns(runs, list, now, tasks) {
 
 // ---------- Totals ----------
 
+/** How long a run has taken: to its end, else to now; never negative. @param {Run} r @param {number} now */
+export const durationOf = (r, now) => {
+  const end = r.endTime ?? now
+  const d = typeof end === 'number' && typeof r.startTime === 'number' ? end - r.startTime : 0
+  return Number.isFinite(d) && d > 0 ? Math.min(d, CAP_TOKENS) : 0
+}
+
+/** The newest MAX_RUNS runs of a stored record, as they are. @param {Record<string, Run>} runs */
+export function keepNewest(runs) {
+  const all = Object.values(runs && typeof runs === 'object' ? runs : {}).filter(r => r && typeof r === 'object' && r.id != null)
+  all.sort((a, b) => (Number(b.startTime) || 0) - (Number(a.startTime) || 0))
+  return Object.fromEntries(all.slice(0, MAX_RUNS).map(r => [String(r.id), r]))
+}
+
 /** @param {Array<number | null | undefined>} values @returns {number | null} null when none is known */
 const sumCost = values => {
   const known = values.filter(v => typeof v === 'number' && Number.isFinite(v))
@@ -228,21 +243,29 @@ const sumCost = values => {
 }
 
 /**
- * Runs grouped by role and by board task: how many, their tokens and cost.
+ * Runs grouped by role and by board task: how many, their tokens, cost and time
+ * (`durationMs`, the sum of the runs' durations) and when the last run was going
+ * (`lastRunAt`: the end of the latest run, or `now` while one still runs).
+ * `now` defaults to each run's own last sighting, so the result does not depend on the clock.
  * @param {Run[]} runs
  * @param {BoardTask[]} tasks
+ * @param {number} [now]
  */
-export function aggregate(runs, tasks) {
+export function aggregate(runs, tasks, now) {
   // Role names come from agent types: built without a prototype, handed out as plain objects.
-  /** @type {Record<string, { runs: number, tokens: Tokens, costUsd: number | null }>} */
+  /** @type {Record<string, { runs: number, tokens: Tokens, costUsd: number | null, durationMs: number, lastRunAt: number | null }>} */
   const byRole = Object.create(null)
-  /** @type {Record<string, { runs: number, tokens: Tokens, costUsd: number | null, label: string, title: string }>} */
+  /** @type {Record<string, { runs: number, tokens: Tokens, costUsd: number | null, durationMs: number, lastRunAt: number | null, label: string, title: string }>} */
   const byTask = Object.create(null)
   const add = (/** @type {any} */ group, /** @type {string} */ key, /** @type {Run} */ r, /** @type {any} */ extra) => {
-    const g = (group[key] ??= { runs: 0, tokens: emptyTokens(), costUsd: null, ...extra })
+    const at = now ?? r.lastSeen
+    const g = (group[key] ??= { runs: 0, tokens: emptyTokens(), costUsd: null, durationMs: 0, lastRunAt: null, ...extra })
     g.runs += 1
     g.tokens = addTokens(g.tokens, r.tokens)
     g.costUsd = sumCost([g.costUsd, r.costUsd])
+    g.durationMs = Math.min(g.durationMs + durationOf(r, at), CAP_TOKENS)
+    const last = r.endTime ?? at
+    if (typeof last === 'number' && Number.isFinite(last)) g.lastRunAt = g.lastRunAt === null ? last : Math.max(g.lastRunAt, last)
   }
   for (const r of runs) {
     add(byRole, r.role, r, {})
@@ -319,7 +342,7 @@ function usageParts(usage) {
 export function buildStats(input) {
   const { now, project, usage, model, effort, main, runs, tasks, records } = input
   const list = Object.values(runs).sort((a, b) => a.startTime - b.startTime)
-  const { byRole, byTask } = aggregate(list, tasks)
+  const { byRole, byTask } = aggregate(list, tasks, now)
   const agentTokens = list.reduce((t, r) => addTokens(t, r.tokens), emptyTokens())
   const costUsd = usd(usage?.cost?.usd)
   return {
@@ -336,7 +359,10 @@ export function buildStats(input) {
       tokens: main,
     },
     totals: { tokens: addTokens(main, agentTokens), costUsd },
-    agents: list.map(({ lastSeen, ...r }) => r),
+    agents: list.map(r => {
+      const { lastSeen, ...rest } = r
+      return { ...rest, durationMs: durationOf(r, now) }
+    }),
     byRole,
     byTask,
     allTime: allTimeOf(records),

@@ -440,3 +440,82 @@ test('keys named like Object members do not touch the prototype', async () => {
   assert.equal(Object.getOwnPropertyDescriptor(s.byRole, 'hasOwnProperty').value.runs, 1);
   assert.equal(({}).polluted, undefined);
 });
+
+const SPRINT = [
+  { id: 1, label: 's4-01', title: 'S4-01 schema', status: 'ready' },
+  { id: 2, label: 's4-20', title: 'S4-20 frontend scaffold', status: 'ready' },
+  { id: 3, label: 's4-21', title: 'S4-21 login page', status: 'ready' },
+  { id: 4, label: 'be-3', title: 'BE-3 mail jobs', status: 'ready' },
+  { id: 5, label: 't3', title: 'T3 old', status: 'done' },
+  { id: 6, label: 't3', title: 'T3 newer', status: 'ready' },
+  { id: 7, label: 't4', title: 'T4 once', status: 'done' },
+  { id: 8, label: 't4', title: 'T4 twice', status: 'done' },
+];
+
+test('task matching: S4-20 style labels, case-insensitive, at word bounds', async () => {
+  const { matchTask } = await model();
+  assert.equal(matchTask('S4-20 frontend scaffold', SPRINT)?.id, 2);
+  assert.equal(matchTask('s4-01 Schema work', SPRINT)?.id, 1);
+  assert.equal(matchTask('Finish the S4-21: login', SPRINT)?.id, 3);
+  assert.equal(matchTask('BE-3 mail', SPRINT)?.id, 4);
+  // Not a part of a longer token.
+  assert.equal(matchTask('S4-200 big', SPRINT), null);
+  assert.equal(matchTask('xS4-20', SPRINT), null);
+  // Two labels: none. A sprint name, or a label nobody has: none (no label, no phrase).
+  assert.equal(matchTask('S4-20 and S4-21', SPRINT), null);
+  assert.equal(matchTask('Plan Sprint 4: tests + curriculum', SPRINT), null);
+  assert.equal(matchTask('S4-99 mystery', SPRINT), null);
+  // Shared label: the only open task takes it; all done, or all open: none.
+  assert.equal(matchTask('T3 do it', SPRINT)?.id, 6);
+  assert.equal(matchTask('T4 do it', SPRINT), null);
+  // The title phrase still works when no label is named.
+  assert.equal(matchTask('Build the frontend scaffold now', SPRINT)?.id, 2);
+});
+
+test('durations: each run, summed by task and role, and the last run time', async () => {
+  const { updateRuns, aggregate, buildStats, durationOf } = await model();
+  let runs = updateRuns(
+    {},
+    [
+      info({ id: 'a1', description: 'S4-20 frontend scaffold', startTime: 1000 }),
+      info({ id: 'a2', description: 'S4-20 second pass', startTime: 5000 }),
+      info({ id: 'a3', type: 'bdh-stack:qa', description: 'Plan Sprint 4: tests', startTime: 2000 }),
+    ],
+    2000,
+    SPRINT,
+  );
+  // a1 and a2 end (dropped off the list) at their last sighting; a3 keeps running.
+  runs = updateRuns(runs, [info({ id: 'a3', type: 'bdh-stack:qa', description: 'Plan Sprint 4: tests', startTime: 2000 })], 8000, SPRINT);
+  assert.equal(runs.a1.endTime, 2000);
+  assert.equal(durationOf(runs.a1, 9999), 1000);
+  assert.equal(durationOf(runs.a3, 9000), 7000);
+  // Never negative, even for a start in the future or junk.
+  assert.equal(durationOf({ startTime: 5000, endTime: null }, 1000), 0);
+  assert.equal(durationOf({ startTime: 'x', endTime: null }, 1000), 0);
+  const { byTask, byRole } = aggregate(Object.values(runs), SPRINT, 9000);
+  // a1: 1000 -> 2000 = 1000; a2: 5000 -> 2000 is negative, so 0.
+  assert.deepEqual(Object.keys(byTask), ['2']);
+  assert.equal(byTask['2'].runs, 2);
+  assert.equal(byTask['2'].durationMs, 1000);
+  assert.equal(byTask['2'].lastRunAt, 2000);
+  assert.equal(byTask['2'].label, 's4-20');
+  assert.equal(byTask['2'].tokens.total, 270);
+  assert.equal(byRole.backend.durationMs, 1000);
+  assert.equal(byRole.qa.durationMs, 7000);
+  assert.equal(byRole.qa.lastRunAt, 9000);
+
+  const s = buildStats({ now: 9000, project: 'p', usage: null, model: null, effort: null, main: null, runs, tasks: SPRINT, records: [] });
+  assert.deepEqual(s.agents.map(a => [a.id, a.durationMs]), [['a1', 1000], ['a3', 7000], ['a2', 0]]);
+  assert.ok(s.agents.every(a => !('lastSeen' in a)));
+  assert.deepEqual(Object.keys(s.byTask['2']).sort(), ['costUsd', 'durationMs', 'label', 'lastRunAt', 'runs', 'title', 'tokens']);
+  assert.equal(s.byTask['2'].durationMs, 1000);
+});
+
+test('keepNewest holds the newest MAX_RUNS runs of a stored record', async () => {
+  const { keepNewest, MAX_RUNS } = await model();
+  const many = Object.fromEntries(Array.from({ length: MAX_RUNS + 5 }, (_, i) => [`r${i}`, { id: `r${i}`, startTime: i }]));
+  const kept = keepNewest(many);
+  assert.equal(Object.keys(kept).length, MAX_RUNS);
+  assert.ok(kept[`r${MAX_RUNS + 4}`] && !kept.r0);
+  assert.deepEqual(keepNewest(null), {});
+});

@@ -4,6 +4,7 @@ import {
   addTokens,
   buildStats,
   emptyTokens,
+  keepNewest,
   mergeSessionRecord,
   tasksOf,
   tokensOfUsage,
@@ -41,12 +42,15 @@ async function checkBoard($: any, root: string): Promise<boolean> {
 }
 
 // ---------- Statistics: tokens, cost, model and effort, for the session and each agent ----------
-// While the planet server runs, every few seconds the module reads what the API
-// gives (`$.session.usage()`, `$.agent.list()`, `$.session.model()`), turns it
-// into the JSON of scripts/stats-model.js and hands it to the server: a one-shot
+// Whenever the project has a .bdh-stack/tasks.md (the planet window open or not),
+// every few seconds the module reads what the API gives (`$.session.usage()`,
+// `$.agent.list()`, `$.session.model()`, the board) and keeps every agent run by
+// id as last read, here and in `$.store` (the newest 200 runs of the session):
+// agents drop off `$.agent.list()` when they end, and a window opened later still
+// shows what they used. Only while the planet server runs does it turn that into
+// the JSON of scripts/stats-model.js and hand it to the server: a one-shot
 // `planet.js --push <url>` with the JSON on stdin and the run's secret in its
-// environment (not on its command line). Agents drop off `$.agent.list()` when
-// they end, so every run is kept by id as last read, here and in `$.store`.
+// environment (not on its command line). No process is started otherwise.
 // The session's effort is only told on a model request, so a `turn.step` hook
 // notes it, and the main conversation's own tokens, as the steps pass.
 const STATS_EVERY_MS = 5000
@@ -65,6 +69,9 @@ let mainEffort: string | number | null = null
 let others: SessionRecord[] | null = null // the stored records of this project's other sessions
 let myRecord: SessionRecord | null = null
 let storedSig = ''
+let storedAt = 0
+let boardText = '' // the board as last read, and the tasks read from it
+let boardTasks: ReturnType<typeof tasksOf> = []
 let pushedSig = ''
 let pushedAt = 0
 let collecting = false
@@ -79,7 +86,7 @@ async function loadStats($: any, root: string) {
   sessionId = await $.session.id()
   const keys: string[] = await $.store.keys()
   const kept = (await $.store.get(runsKey())) as { runs?: Record<string, Run>; main?: Tokens } | undefined
-  runs = kept?.runs && typeof kept.runs === 'object' ? kept.runs : {}
+  runs = keepNewest(kept?.runs && typeof kept.runs === 'object' ? kept.runs : {})
   // Steps seen since this module loaded stay; a stored reading from before a reload wins when it is larger.
   if (kept?.main && kept.main.total > mainTokens.total) mainTokens = kept.main
   for (const k of keys) if (k.startsWith(`${KEY_RUNS}${root}/`) && k !== runsKey()) await $.store.delete(k)
@@ -94,7 +101,8 @@ async function loadStats($: any, root: string) {
 }
 
 async function collectStats($: any) {
-  if (!planetUrl || collecting) return
+  // Without a board there is nothing to show, so nothing is collected.
+  if (!hasBoard || collecting) return
   collecting = true
   try {
     if (others === null) await loadStats($, await $.session.root())
@@ -105,7 +113,12 @@ async function collectStats($: any) {
       $.session.model().catch(() => null),
       $.fs.read(`${statsRoot}/${BOARD}`, { offset: 0, length: MAX_BOARD_BYTES }).catch(() => ''),
     ])
-    const tasks = tasksOf(typeof board === 'string' ? board : '')
+    const text = typeof board === 'string' ? board : ''
+    if (text !== boardText) {
+      boardText = text
+      boardTasks = tasksOf(text)
+    }
+    const tasks = boardTasks
     runs = updateRuns(runs, list, now, tasks)
     const agentTokens = Object.values(runs).reduce((t, r) => addTokens(t, r.tokens), emptyTokens())
     myRecord = mergeSessionRecord(myRecord, {
@@ -115,6 +128,17 @@ async function collectStats($: any) {
       tokens: addTokens(mainTokens, agentTokens),
       runs: Object.keys(runs).length,
     })
+    // Written when what is kept changes, not with every tick of a run still going,
+    // and, while a run is going, at least every 30 s so its last sighting of a run stays near the truth.
+    const keptSig = JSON.stringify([{ ...myRecord, at: 0 }, Object.values(runs).map(r => ({ ...r, lastSeen: 0 })), mainTokens])
+    if (keptSig !== storedSig || (now - storedAt > PUSH_AGAIN_MS && Object.values(runs).some(r => r.endTime === null))) {
+      storedSig = keptSig
+      storedAt = now
+      await $.store.set(recordKey(), myRecord)
+      await $.store.set(runsKey(), { runs, main: mainTokens })
+    }
+    // Pushed only while the planet server runs.
+    if (!planetUrl) return
     const stats = buildStats({
       now,
       project: statsRoot.split(/[\\/]/).filter(Boolean).pop() ?? '',
@@ -127,11 +151,6 @@ async function collectStats($: any) {
       records: [...(others ?? []), myRecord],
     })
     const sig = JSON.stringify({ ...stats, updatedAt: 0 })
-    if (sig !== storedSig) {
-      storedSig = sig
-      await $.store.set(recordKey(), myRecord)
-      await $.store.set(runsKey(), { runs, main: mainTokens })
-    }
     if (sig !== pushedSig || now - pushedAt > PUSH_AGAIN_MS) {
       const r = await $.process.run(['node', `${$.plugin.root}/scripts/planet.js`, '--push', planetUrl], {
         stdin: JSON.stringify(stats),

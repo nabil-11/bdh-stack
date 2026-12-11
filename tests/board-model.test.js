@@ -191,10 +191,10 @@ test('300 tasks in a chain parse and walk quickly', async () => {
   assert.ok(Date.now() - t0 < 2000);
 });
 
-test('a T-label link does not cross groups; a title phrase may', async () => {
+test('a unique label links across groups, and so does a title phrase', async () => {
   const { parse } = await load();
   const { tasks } = parse('## Backlog\n- [ ] T1 Write the clean install test — owner: qa\n## Sprint 1: A\n- [ ] T2 Ship — owner: release — blocked by: T1\n- [ ] T3 Ship more — owner: release — blocked by: the clean install test\n');
-  assert.deepEqual(tasks[1].deps, []);
+  assert.deepEqual(tasks[1].deps, [1]);
   assert.deepEqual(tasks[2].deps, [1]);
   assert.equal(tasks[1].status, 'blocked');
 });
@@ -204,4 +204,70 @@ test('blocked by naming only unknown things stays blocked with no arcs', async (
   const t = parse('- [ ] X — blocked by: the CEO decision\n').tasks[0];
   assert.equal(t.status, 'blocked');
   assert.deepEqual(t.deps, []);
+});
+
+test('labels: T12, S4-01, BE-3, #12 and S2-05b are read; ordinary words are not', async () => {
+  const { parse, labelOf } = await load();
+  assert.equal(labelOf('T12 Pages'), 't12');
+  assert.equal(labelOf('S4-01 schema'), 's4-01');
+  assert.equal(labelOf('S4-20: frontend scaffold'), 's4-20');
+  assert.equal(labelOf('BE-3 Mail jobs'), 'be-3');
+  assert.equal(labelOf('#12 Fix it'), '#12');
+  assert.equal(labelOf('S2-05b exercises package'), 's2-05b');
+  assert.equal(labelOf('t7 old style'), 't7');
+  for (const none of ['Exercise quality', 'Sprint 4 gate', 'Plan the reset flow', 'Admin', 'S4-0123456 too long', 'S4-01x2', 'TOOLONG1 x', '12 things', '']) assert.equal(labelOf(none), '', none);
+  const { tasks } = parse('## Sprint 4: X\n- [ ] S4-01 schema — owner: backend\n- [ ] Plan the work — owner: team-lead\n');
+  assert.deepEqual(tasks.map(t => t.label), ['s4-01', '']);
+});
+
+test('blocked by links S4-01, S4-02, S4-03 and ranges, in the group and across the board', async () => {
+  const { parse } = await load();
+  const ids = (tasks, label) => tasks.find(t => t.label === label).deps.map(d => tasks[d - 1].label);
+  const { tasks } = parse(
+    [
+      '## Sprint 3: Old',
+      '- [x] S3-01 old — owner: backend — blocked by: nothing',
+      '## Sprint 4: New',
+      '- [ ] S4-01 schema — owner: backend — blocked by: nothing',
+      '- [ ] S4-02 model — owner: backend — blocked by: nothing',
+      '- [ ] S4-03 routes — owner: backend — blocked by: S4-01',
+      '- [ ] S4-04 gate — owner: qa — blocked by: S4-01, S4-02, S4-03',
+      '- [ ] S4-20 scaffold — owner: designer — blocked by: nothing',
+      '- [ ] S4-21 page one — owner: designer — blocked by: S4-20',
+      '- [ ] S4-22 page two — owner: designer — blocked by: S4-20',
+      '- [ ] S4-23 page three — owner: designer — blocked by: S4-20',
+      '- [ ] S4-24 page four — owner: designer — blocked by: S4-20',
+      '- [ ] S4-30 tests — owner: qa — blocked by: S4-21..S4-24',
+      '- [ ] S4-31 more tests — owner: qa — blocked by: S4-21 to S4-23',
+      '- [ ] S4-32 and more — owner: qa — blocked by: S4-21..23, S4-99',
+      '- [ ] S4-33 en dash — owner: qa — blocked by: S4-21–S4-22',
+      '- [ ] S4-40 across — owner: qa — blocked by: S3-01 and the missing one',
+      '- [ ] T3 Legacy — owner: qa — blocked by: T9',
+      '- [ ] BE-3 Mail — owner: backend — blocked by: T3',
+      '- [ ] S4-50 zero — owner: qa — blocked by: Sprint 3',
+    ].join('\n'),
+  );
+  assert.deepEqual(ids(tasks, 's4-04'), ['s4-01', 's4-02', 's4-03']);
+  assert.deepEqual(ids(tasks, 's4-30'), ['s4-21', 's4-22', 's4-23', 's4-24']);
+  assert.deepEqual(ids(tasks, 's4-31'), ['s4-21', 's4-22', 's4-23']);
+  assert.deepEqual(ids(tasks, 's4-32'), ['s4-21', 's4-22', 's4-23']);
+  assert.deepEqual(ids(tasks, 's4-33'), ['s4-21', 's4-22']);
+  // Another group, one task with that label on the board: linked.
+  assert.deepEqual(ids(tasks, 's4-40'), ['s3-01']);
+  // A label nobody has, or a sprint name: no arc, still blocked.
+  assert.deepEqual(ids(tasks, 't3'), []);
+  assert.deepEqual(ids(tasks, 's4-50'), []);
+  assert.equal(tasks.find(t => t.label === 's4-50').status, 'blocked');
+  assert.deepEqual(ids(tasks, 'be-3'), ['t3']);
+});
+
+test('a label that two groups share links in its own group first, and never across when it is ambiguous', async () => {
+  const { parse } = await load();
+  const { tasks } = parse(
+    '## Sprint 1: A\n- [ ] T1 First — owner: backend\n- [ ] T2 Second — owner: qa — blocked by: T1\n## Sprint 2: B\n- [ ] T1 Other — owner: qa\n- [ ] T3 Third — owner: qa — blocked by: T1\n- [ ] T4 Fourth — owner: qa — blocked by: T2\n## Sprint 3: C\n- [ ] T5 Fifth — owner: qa — blocked by: T1\n',
+  );
+  assert.deepEqual(tasks[1].deps, [1]); // T2 -> the T1 of its own group
+  assert.deepEqual(tasks[3].deps, [3]); // T3 -> Sprint 2's T1, not Sprint 1's
+  assert.deepEqual(tasks[4].deps, [2]); // T4 -> T2, found across groups (unique)
+  assert.deepEqual(tasks[5].deps, []); // T5 -> T1 exists twice, in neither is its own: no guess
 });
