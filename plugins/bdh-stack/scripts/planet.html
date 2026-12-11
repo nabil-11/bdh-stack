@@ -519,16 +519,27 @@ const nextMove=()=>{const ord=STAGES.flatMap((_,k)=>T.filter(x=>x.st==='ready'&&
 const D=Math.PI/180;
 const vec=(la,lo)=>[Math.cos(la)*Math.sin(lo),Math.sin(la),Math.cos(la)*Math.cos(lo)];
 const dot=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2];
-const CEN=STAGES.map((s,i)=>{const la=[16,-12,12,-16,10][i]*D,lo=(-144+72*i)*D;return{la,lo,v:vec(la,lo),lab:vec(la+24*D,lo)}});
-const P=[],N=4200;
-for(let i=0;i<N;i++){
-  const y=1-2*(i+.5)/N,r=Math.sqrt(1-y*y),th=i*2.399963,v=[Math.cos(th)*r,y,Math.sin(th)*r];
-  const la=Math.asin(y),lo=Math.atan2(v[0],v[2]);let land=-1,best=0;
-  CEN.forEach((c,k)=>{const d=Math.acos(Math.min(1,dot(v,c.v)))/D;
-    const n=Math.sin(la*4+k*1.7)*Math.cos(lo*3-k)*.6+Math.sin(la*9+lo*7+k)*.4;
-    const m=d-(26+9*n);if(m<best){best=m;land=k}});
-  P.push({v,land});
-}
+const CEN=STAGES.map((s,i)=>{const la=[16,-12,12,-16,10][i]*D,lo=(-144+72*i)*D;return{la,lo,v:vec(la,lo),lab:vec(la+18*D,lo)}});
+// Land: each stage is a continent with an organic coastline (deterministic noise around its centre, sized by task
+// count in build()). Rings are sphere vectors: coast, hills and peaks, plus two islands. Nothing is random, so the planet
+// looks the same on every load.
+const norm=v=>{const l=Math.hypot(v[0],v[1],v[2])||1;return[v[0]/l,v[1]/l,v[2]/l]};
+const hexRgb=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16));
+const mixC=(a,b,t,al)=>{const p=hexRgb(a),q=hexRgb(b);return `rgba(${p.map((x,i)=>Math.round(x+(q[i]-x)*t)).join(',')},${al==null?1:al})`};
+function ring(c,base,seed,n,amp){const out=[],e=[Math.cos(c.lo),0,-Math.sin(c.lo)],no=[-Math.sin(c.la)*Math.sin(c.lo),Math.cos(c.la),-Math.sin(c.la)*Math.cos(c.lo)];
+  for(let i=0;i<n;i++){const th=i/n*2*Math.PI,nz=(Math.sin(2*th+seed*1.3)*.42+Math.sin(3*th+seed*2.1)*.3+Math.sin(5*th+seed*.7)*.2+Math.sin(9*th+seed*3.3)*.1+Math.sin(17*th+seed)*.05),r=base*(1+amp*nz)*D,
+      k=Math.sin(r),ce=Math.cos(th)*k,cn=Math.sin(th)*k,cc=Math.cos(r);
+    out.push(norm([c.v[0]*cc+e[0]*ce+no[0]*cn,c.v[1]*cc+e[1]*ce+no[1]*cn,c.v[2]*cc+e[2]*ce+no[2]*cn]))}
+  return out}
+const LAND=[];
+function landBuild(cnt){const mx=Math.max(1,...cnt);LAND.length=0;
+  CEN.forEach((c,k)=>{const base=21+4*Math.sqrt(cnt[k]/mx),isl=[0,1].map(j=>{const b=(k*2.1+j*3.3+.6),d=(base*1.12+4.5+j*1.5)*D,e=[Math.cos(c.lo),0,-Math.sin(c.lo)],no=[-Math.sin(c.la)*Math.sin(c.lo),Math.cos(c.la),-Math.sin(c.la)*Math.cos(c.lo)],
+      ic={la:0,lo:0,v:norm([0,1,2].map(i=>c.v[i]*Math.cos(d)+(e[i]*Math.cos(b)+no[i]*Math.sin(b))*Math.sin(d)))};ic.la=Math.asin(ic.v[1]);ic.lo=Math.atan2(ic.v[0],ic.v[2]);return ring(ic,3+j*1.2,k+j*5,18,.3)});
+    LAND[k]={coast:ring(c,base,k,110,.13),hills:ring(c,base*.62,k+7,60,.2),peaks:ring(c,base*.3,k+13,34,.25),isl,base}})}
+landBuild(STAGES.map(()=>1));
+// Clouds: a few soft puffs that drift slowly over the ground (not drawn with reduced motion).
+const CLOUDS=Array.from({length:34},(_,i)=>{const h=Math.sin(i*12.9898)*43758.5453,f=h-Math.floor(h),g=Math.sin(i*78.233)*12543.17,f2=g-Math.floor(g);
+  return{la:(f2-.5)*2.3,lo:f*6.283,r:.05+.07*((i*7)%5)/5,sp:.00002+.00004*((i*3)%4)/4,k:1+i%3}});
 function orb(a,t){const x0=Math.cos(t)*a.r,z0=Math.sin(t)*a.r,y=z0*Math.sin(a.inc),z=z0*Math.cos(a.inc);
   return[x0*Math.cos(a.node)+z*Math.sin(a.node),y,-x0*Math.sin(a.node)+z*Math.cos(a.node)]}
 function slerp(a,b,t,h){const o=Math.acos(Math.max(-1,Math.min(1,dot(a,b)))),s=Math.sin(o)||1,ka=Math.sin((1-t)*o)/s,kb=Math.sin(t*o)/s,l=1+h*Math.sin(Math.PI*t);
@@ -541,7 +552,7 @@ const calm=matchMedia('(prefers-reduced-motion: reduce)').matches,coarse=matchMe
 let mini=false,tab='planet',down=false,W=0,H=0,CX=0,CY=0,R=0,yaw=.6,pitch=.25,ty=null,tp=null,drag=null,hover=null,sel=null,selAg=null,focus=-1,filter='all',listMax=40,hits=[],last=performance.now(),pendingSel=0;
 let cy,sy,cp,sp;
 let BX=0,BY=0,R0=60,Z=1,ZT=1,ox=0,oy=0,oxT=0,oyT=0,stHits=[],dots=[],tl=[];
-const stars=Array.from({length:220},()=>[Math.random(),Math.random(),Math.random()*1.2+.2,Math.random()]);
+const stars=Array.from({length:260},()=>[Math.random(),Math.random(),Math.random()*1.2+.2,Math.random()]);
 function size(){const r=cv.getBoundingClientRect(),dpr=devicePixelRatio||1;W=r.width;H=r.height;cv.width=Math.max(1,W*dpr);cv.height=Math.max(1,H*dpr);ctx.setTransform(dpr,0,0,dpr,0,0);
   if(mini){BX=W/2;BY=H*.5;R0=Math.max(48,Math.min(W*.36,H*.4))}
   else{BX=W/2;BY=H*.47;R0=Math.max(60,Math.min(W,H*.92)*.34)}
@@ -567,6 +578,7 @@ function build(j){
   STAGES.forEach((s,k)=>{const L=T.filter(x=>x.s===k);L.forEach((x,j)=>{
     const rr=15*Math.sqrt((j+.5)/L.length)*D,a=j*2.4+k,la=CEN[k].la+rr*Math.cos(a);
     x.v=vec(la,CEN[k].lo+rr*Math.sin(a)/Math.cos(la))})});
+  landBuild(STAGES.map((_,k)=>T.filter(x=>x.s===k).length));
   // One satellite per owner on the board, in workflow order.
   const owners=[...new Set(T.map(x=>x.o))].sort((a,b)=>stageOf(a)-stageOf(b));
   AG=owners.map((k,i)=>{const mine=T.filter(x=>x.o===k);
@@ -585,13 +597,13 @@ function place(w,h,cands,own,skipDots){for(const[x,y]of cands){if(x<4||y<4||x+w>
 function pill(x,y,w,h,tx,col){ctx.globalAlpha=.8;ctx.fillStyle='rgba(6,10,22,.86)';ctx.fillRect(x,y,w,h);ctx.globalAlpha=1;ctx.fillStyle=col;ctx.fillText(tx,x+4,y+h-5)}
 function orbits(front,now){const sl=[];
   for(const a of AG){const hot=selAg===a||(sel&&sel.o===a.k)||(hover&&hover.ag===a);
-    ctx.strokeStyle=STAGES[a.s].c;ctx.lineWidth=hot?1.6:1;ctx.globalAlpha=hot?.6:.14;
+    ctx.strokeStyle=STAGES[a.s].c;ctx.lineWidth=hot?1.6:front?1.2:1;ctx.globalAlpha=hot?(front?.7:.3):front?.36:.09;
     ctx.beginPath();let pen=false;
     for(let i=0;i<=90;i++){const q=proj(orb(a,i/90*2*Math.PI));if((q[2]>=0)===front){pen?ctx.lineTo(q[0],q[1]):ctx.moveTo(q[0],q[1]);pen=true}else pen=false}
     ctx.stroke();
     const t=a.ph+now*a.sp*(calm?0:1),q=proj(orb(a,t));a.q=q;
     if((q[2]>=0)!==front)continue;
-    const busy=a.ready.length>0,col=STAGES[a.s].c,al=front?1:.45;
+    const busy=a.ready.length>0,col=STAGES[a.s].c,al=front?1:.38;
     if(busy){ctx.globalAlpha=.25*al;ctx.fillStyle=col;ctx.beginPath();ctx.arc(q[0],q[1],11,0,7);ctx.fill()}
     ctx.globalAlpha=al;ctx.fillStyle=col;ctx.beginPath();ctx.arc(q[0],q[1],5,0,7);ctx.fill();
     ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(q[0],q[1],1.8,0,7);ctx.fill();
@@ -617,6 +629,50 @@ function taskLabels(list){if(Z<1.6)return;const long=Z>=3.2;
     pill(p[0],p[1],w,h,tx,x.d?'#9aa5bd':'#f1f5ff')}
   ctx.globalAlpha=1}
 
+// ---------- the globe: cached shading, land, clouds ----------
+// The light is fixed in view space (upper left, toward the viewer), so the ocean shading and the night/rim overlay look the
+// same at every rotation. They are painted once into two offscreen canvases and only scaled each frame.
+const LT=norm([-.5,.46,.72]),SZ=1024;
+let SH=null;
+function shading(){const mk=()=>{const c=document.createElement('canvas');c.width=c.height=SZ;return c},o=mk(),n=mk(),a=o.getContext('2d'),b=n.getContext('2d'),h=SZ/2,r=h-2,sx=h+LT[0]*r,sy=h-LT[1]*r;let g;
+  g=a.createRadialGradient(sx,sy,r*.04,h,h,r*1.2);g.addColorStop(0,'#3a8bd0');g.addColorStop(.3,'#1d62a8');g.addColorStop(.7,'#0f3470');g.addColorStop(1,'#071333');
+  a.fillStyle=g;a.beginPath();a.arc(h,h,r,0,7);a.fill();
+  g=a.createRadialGradient(h+LT[0]*r*.55,h-LT[1]*r*.55,0,h+LT[0]*r*.55,h-LT[1]*r*.55,r*.3);g.addColorStop(0,'rgba(255,255,255,.3)');g.addColorStop(.4,'rgba(190,225,255,.1)');g.addColorStop(1,'rgba(190,225,255,0)');
+  a.fillStyle=g;a.beginPath();a.arc(h,h,r,0,7);a.fill();
+  g=b.createRadialGradient(h,h,r*.8,h,h,r);g.addColorStop(0,'rgba(110,170,255,0)');g.addColorStop(.75,'rgba(110,170,255,.12)');g.addColorStop(1,'rgba(150,210,255,.6)');
+  b.fillStyle=g;b.beginPath();b.arc(h,h,r,0,7);b.fill();
+  g=b.createRadialGradient(sx,sy,0,sx,sy,r*1.85);g.addColorStop(0,'rgba(2,5,18,0)');g.addColorStop(.42,'rgba(2,5,18,0)');g.addColorStop(.52,'rgba(255,150,90,.06)');g.addColorStop(.64,'rgba(3,6,24,.4)');g.addColorStop(.82,'rgba(3,6,24,.74)');g.addColorStop(1,'rgba(2,4,16,.88)');
+  b.fillStyle=g;b.beginPath();b.arc(h,h,r,0,7);b.fill();
+  g=b.createLinearGradient(h-LT[0]*r,h+LT[1]*r,h+LT[0]*r,h-LT[1]*r);g.addColorStop(0,'rgba(0,0,0,0)');g.addColorStop(.7,'rgba(0,0,0,0)');g.addColorStop(1,'rgba(205,232,255,.55)');
+  b.strokeStyle=g;b.lineWidth=2;b.beginPath();b.arc(h,h,r-1,0,7);b.stroke();
+  return{o,n}}
+const PAL=STAGES.map(s=>({low:mixC(s.c,'#16352a',.52),hill:mixC(s.c,'#e6e0b8',.18,.3),peak:mixC(s.c,'#f4f1dc',.35,.3),shelf:mixC(s.c,'#7fe9f0',.7),line:mixC(s.c,'#ffffff',.55,.4),txt:mixC(s.c,'#ffffff',.5)}));
+// A ring of sphere vectors as one canvas path. Points behind the globe are pushed out to the rim, so a coast that
+// turns the corner stays closed. Returns the largest depth, so callers can skip what is entirely hidden.
+function trace(rg){let mz=-2,first=true;ctx.beginPath();
+  for(const v of rg){const q=proj(v);let x=q[0],y=q[1];if(q[2]<0){const dx=x-CX,dy=y-CY,d=Math.hypot(dx,dy)||1;x=CX+dx/d*R;y=CY+dy/d*R}
+    if(q[2]>mz)mz=q[2];first?ctx.moveTo(x,y):ctx.lineTo(x,y);first=false}
+  ctx.closePath();return mz}
+function drawLand(){
+  ctx.save();ctx.beginPath();ctx.arc(CX,CY,R,0,7);ctx.clip();ctx.lineJoin='round';
+  const lg=ctx.createLinearGradient(CX+LT[0]*R,CY-LT[1]*R,CX-LT[0]*R,CY+LT[1]*R);lg.addColorStop(0,'rgba(255,255,225,.2)');lg.addColorStop(.5,'rgba(255,255,225,0)');lg.addColorStop(1,'rgba(0,0,24,.3)');
+  const sw=Math.max(2.5,R*.05);
+  LAND.forEach((L,k)=>{const P=PAL[k],dim=focus<0||focus===k?1:.3;ctx.globalAlpha=dim;
+    for(const rg of [...L.isl,L.coast]){if(trace(rg)<-.05)continue;const big=rg===L.coast;
+      ctx.strokeStyle=P.shelf;ctx.globalAlpha=dim*.14;ctx.lineWidth=sw*(big?1:.7);ctx.stroke();ctx.globalAlpha=dim*.2;ctx.lineWidth=sw*.45;ctx.stroke();ctx.globalAlpha=dim;
+      ctx.fillStyle=P.low;ctx.fill();
+      ctx.save();ctx.clip();ctx.fillStyle=lg;ctx.fillRect(CX-R,CY-R,R*2,R*2);
+      if(big){if(trace(L.hills)>-.05){ctx.fillStyle=P.hill;ctx.fill();ctx.strokeStyle=P.line;ctx.lineWidth=1;ctx.globalAlpha=dim*.5;ctx.stroke();ctx.globalAlpha=dim}
+        if(trace(L.peaks)>-.05){ctx.fillStyle=P.peak;ctx.fill()}
+        ctx.fillStyle=lg;ctx.fillRect(CX-R,CY-R,R*2,R*2)}
+      ctx.restore();trace(rg);ctx.strokeStyle=P.line;ctx.lineWidth=1.1;ctx.stroke()}});
+  ctx.restore();ctx.globalAlpha=1}
+function drawClouds(now){ctx.fillStyle='#fff';
+  for(const c of CLOUDS){const q=proj(vec(c.la,c.lo+now*c.sp));if(q[2]<.06)continue;const rx=c.r*R,ry=rx*.5,an=Math.atan2(q[1]-CY,q[0]-CX);
+    ctx.globalAlpha=.11*Math.min(1,q[2]*2.2);
+    for(let j=0;j<=c.k;j++){const o=(j-c.k/2)*rx*.7,px=q[0]-Math.sin(an)*o,py=q[1]+Math.cos(an)*o;ctx.beginPath();ctx.ellipse(px,py,rx*q[2]*.8+1,ry*(1-.25*(j%2)),an,0,7);ctx.fill()}}
+  ctx.globalAlpha=1}
+
 function frame(now){
   const dt=Math.min(50,now-last);last=now;
   if(tab!=='planet'||W<10){requestAnimationFrame(frame);return}
@@ -626,24 +682,19 @@ function frame(now){
   else if(!calm&&!drag&&!hover&&!sel&&!selAg&&ZT<1.3)yaw+=dt*.00007;
   cy=Math.cos(yaw);sy=Math.sin(yaw);cp=Math.cos(pitch);sp=Math.sin(pitch);hits=[];stHits=[];lbl=[];tl=[];
   ctx.clearRect(0,0,W,H);
-  for(const s of stars){ctx.globalAlpha=.25+.5*Math.abs(Math.sin(now*.0006+s[3]*9));ctx.fillStyle='#fff';ctx.fillRect(s[0]*W,s[1]*H,s[2],s[2])}
+  // stars, in three depths: nearer (bigger) ones slide a little further when the globe turns
+  ctx.fillStyle='#fff';
+  for(const s of stars){const d=s[2],px=((s[0]*W-yaw*d*26)%W+W)%W,py=((s[1]*H+pitch*d*14)%H+H)%H;
+    ctx.globalAlpha=calm?.5:.28+.5*Math.abs(Math.sin(now*.0006+s[3]*9));ctx.fillStyle=s[3]>.86?'#bcd4ff':s[3]<.1?'#ffe2b8':'#fff';ctx.fillRect(px,py,d,d)}
   ctx.globalAlpha=1;
-  let g=ctx.createRadialGradient(CX,CY,R*.92,CX,CY,R*1.45);g.addColorStop(0,'rgba(100,150,255,.34)');g.addColorStop(.5,'rgba(100,150,255,.1)');g.addColorStop(1,'rgba(100,150,255,0)');
-  ctx.fillStyle=g;ctx.beginPath();ctx.arc(CX,CY,R*1.45,0,7);ctx.fill();
+  if(!SH)SH=shading();
+  let g=ctx.createRadialGradient(CX+LT[0]*R*.1,CY-LT[1]*R*.1,R*.94,CX,CY,R*1.5);g.addColorStop(0,'rgba(110,165,255,.36)');g.addColorStop(.45,'rgba(90,140,255,.1)');g.addColorStop(1,'rgba(90,140,255,0)');
+  ctx.fillStyle=g;ctx.beginPath();ctx.arc(CX,CY,R*1.5,0,7);ctx.fill();
   orbits(false,now);
-  g=ctx.createRadialGradient(CX-R*.4,CY-R*.45,R*.1,CX,CY,R);g.addColorStop(0,'#1a2a5c');g.addColorStop(1,'#050916');
-  ctx.fillStyle=g;ctx.beginPath();ctx.arc(CX,CY,R,0,7);ctx.fill();
-  // land and sea
-  const ds=Math.min(3,Math.max(1.2,R/150));
-  for(const p of P){const q=proj(p.v);if(q[2]<=0||q[0]<-8||q[1]<-8||q[0]>W+8||q[1]>H+8)continue;
-    if(p.land<0){ctx.globalAlpha=.03+.07*q[2];ctx.fillStyle='#7b93d6';ctx.fillRect(q[0],q[1],ds*.7,ds*.7);continue}
-    ctx.globalAlpha=(.12+.34*q[2])*(focus<0||focus===p.land?1:.25);ctx.fillStyle=STAGES[p.land].c;ctx.fillRect(q[0]-ds/2,q[1]-ds/2,ds*1.3,ds*1.3)}
-  ctx.globalAlpha=1;
-  // night side and atmosphere rim, for depth
-  g=ctx.createRadialGradient(CX-R*.45,CY-R*.5,R*.25,CX-R*.1,CY-R*.1,R*1.25);g.addColorStop(0,'rgba(2,4,12,0)');g.addColorStop(.7,'rgba(2,4,12,.16)');g.addColorStop(1,'rgba(2,4,12,.6)');
-  ctx.fillStyle=g;ctx.beginPath();ctx.arc(CX,CY,R,0,7);ctx.fill();
-  g=ctx.createRadialGradient(CX,CY,R*.84,CX,CY,R*1.025);g.addColorStop(0,'rgba(120,170,255,0)');g.addColorStop(.85,'rgba(120,170,255,.16)');g.addColorStop(1,'rgba(170,205,255,.5)');
-  ctx.fillStyle=g;ctx.beginPath();ctx.arc(CX,CY,R*1.025,0,7);ctx.fill();
+  ctx.drawImage(SH.o,CX-R-R*2/SZ,CY-R-R*2/SZ,R*2+R*4/SZ,R*2+R*4/SZ);
+  drawLand();
+  if(!calm)drawClouds(now);
+  ctx.drawImage(SH.n,CX-R-R*2/SZ,CY-R-R*2/SZ,R*2+R*4/SZ,R*2+R*4/SZ);
   // workflow route Decide > Plan > Build > Check > Ship, with an AI run travelling along it
   ctx.setLineDash([2,6]);ctx.strokeStyle='rgba(255,255,255,.28)';ctx.lineWidth=1.2;
   for(let k=0;k<5;k++){const a=CEN[k].v,b=CEN[(k+1)%5].v;line(t=>slerp(a,b,t,.06),40)}
@@ -652,26 +703,30 @@ function frame(now){
   for(let j=14;j>=0;j--){const uu=((u-j*.012)%5+5)%5,k=Math.floor(uu),q=proj(slerp(CEN[k].v,CEN[(k+1)%5].v,uu-k,.06));
     if(!vis(q))continue;ctx.globalAlpha=(1-j/15)*.9;ctx.fillStyle=j?'#bfe9ff':'#fff';ctx.beginPath();ctx.arc(q[0],q[1],j?2.5*(1-j/15)+.6:3.5,0,7);ctx.fill()}
   ctx.globalAlpha=1;
-  // dependencies
-  for(const x of T)for(const i of x.deps){const a=byId.get(i);if(!a)continue;const live=!a.d&&!x.d,hot=sel&&(sel===x||sel===a);
-    const h=.05+.12*Math.acos(Math.min(1,dot(a.v,x.v)));
-    ctx.lineWidth=hot?2:1.4;
-    if(live){ctx.strokeStyle=COL.blocked;ctx.globalAlpha=.9;ctx.setLineDash([5,5]);ctx.lineDashOffset=calm?0:-now/45}
-    else{ctx.strokeStyle=STAGES[x.s].c;ctx.globalAlpha=hot?.8:.18;ctx.setLineDash([])}
+  // dependencies: arcs lifted above the ground; only an edge that is holding a task back is red
+  ctx.lineCap='round';
+  for(const x of T)for(const i of x.deps){const a=byId.get(i);if(!a)continue;const hot=sel&&(sel===x||sel===a),blk=!a.d&&x.st==='blocked';
+    const h=.06+.15*Math.acos(Math.min(1,dot(a.v,x.v)));
+    ctx.lineWidth=hot?2:1.2;
+    if(blk){ctx.strokeStyle=COL.blocked;ctx.globalAlpha=hot?.95:.55;ctx.setLineDash([4,6]);ctx.lineDashOffset=calm?0:-now/60}
+    else{ctx.strokeStyle=STAGES[x.s].c;ctx.globalAlpha=hot?.8:.16;ctx.setLineDash([])}
     line(t=>slerp(a.v,x.v,t,h),36)}
-  ctx.setLineDash([]);ctx.globalAlpha=1;
+  ctx.setLineDash([]);ctx.globalAlpha=1;ctx.lineCap='butt';
   // continent names (also boxes the task labels keep clear of, and targets for double-click)
-  ctx.font=(mini?'700 13px ':'700 16px ')+FONT;ctx.textAlign='center';ctx.shadowColor='rgba(0,0,0,.9)';ctx.shadowBlur=7;
+  ctx.font=(mini?'700 12px ':'700 15px ')+FONT;ctx.textAlign='center';ctx.lineJoin='round';if('letterSpacing' in ctx)ctx.letterSpacing='1.5px';
   const sfade=Math.max(.45,1-Math.max(0,Z-3)*.2);
-  CEN.forEach((c,k)=>{const q=proj(c.lab);if(q[2]<.2)return;const w=ctx.measureText(STAGES[k].n).width;
-    ctx.globalAlpha=Math.min(1,q[2]*1.3)*(focus<0||focus===k?1:.35)*sfade;ctx.fillStyle=STAGES[k].c;ctx.fillText(STAGES[k].n,q[0],q[1]);
+  CEN.forEach((c,k)=>{const q=proj(c.lab);if(q[2]<.2)return;const nm=STAGES[k].n.toUpperCase(),w=ctx.measureText(nm).width;
+    ctx.globalAlpha=Math.min(1,q[2]*1.3)*(focus<0||focus===k?1:.35)*sfade;ctx.lineWidth=4;ctx.strokeStyle='rgba(5,12,24,.62)';ctx.strokeText(nm,q[0],q[1]);ctx.fillStyle=PAL[k].txt;ctx.fillText(nm,q[0],q[1]);
     lbl.push([q[0]-w/2-2,q[1]-16,w+4,20,-1-k]);stHits.push({k,q})});
-  ctx.shadowBlur=0;ctx.textAlign='start';ctx.globalAlpha=1;
+  if('letterSpacing' in ctx)ctx.letterSpacing='0px';
+    ctx.shadowBlur=0;ctx.textAlign='start';ctx.globalAlpha=1;
   // task beacons: bigger with zoom, dark outline for contrast, status shown by colour, size and ring
   const zs=Math.min(2,1+.3*(Z-1)),PRI={ready:2,blocked:3,done:1};
   for(const x of T){const q=proj(x.v);if(q[2]<=.03||q[0]<-20||q[1]<-20||q[0]>W+20||q[1]>H+20)continue;
     const m=match(x),isHot=x===sel||x===hover?.x,rad=(x.st==='done'?3.8:6.2)*zs;hits.push({x,q,r:rad+(coarse?12:7)});
     const a=(.55+.45*q[2])*(m?1:.18),col=COL[x.st];
+    if(x.d&&m){const nl=Math.min(1,Math.max(0,(.12-((q[0]-CX)*LT[0]-(q[1]-CY)*LT[1])/R-q[2]*LT[2])*3));
+      if(nl>.02){ctx.globalCompositeOperation='lighter';ctx.globalAlpha=nl*.4;ctx.fillStyle='#ffc46b';ctx.beginPath();ctx.arc(q[0],q[1],rad*2.8,0,7);ctx.fill();ctx.globalCompositeOperation='source-over'}}
     if(x.st==='ready'){const p=calm?.4:(now/1500+x.id*.17)%1;ctx.fillStyle=col;ctx.globalAlpha=a*.2;ctx.beginPath();ctx.arc(q[0],q[1],rad*2,0,7);ctx.fill();
       ctx.strokeStyle=col;ctx.lineWidth=1.5;ctx.globalAlpha=a*(1-p);ctx.beginPath();ctx.arc(q[0],q[1],rad+p*16*zs,0,7);ctx.stroke()}
     if(x.st==='blocked'){ctx.strokeStyle=col;ctx.lineWidth=1.6;ctx.globalAlpha=a;ctx.beginPath();ctx.arc(q[0],q[1],rad+3.5,0,7);ctx.stroke()}

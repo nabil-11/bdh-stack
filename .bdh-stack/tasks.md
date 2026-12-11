@@ -30,7 +30,7 @@ Ships: a Claude Code toast when a task becomes ready or blocked, an agent run fi
 
 ## Sprint D: Planet design
 Ships: a Planet tab that reads as a real, beautiful planet at any zoom
-- [ ] D-01 Upgrade the globe look: ocean, land stages, atmosphere, day and night, orbits with depth, same data and zoom — owner: designer — evidence: plugins/bdh-stack/scripts/planet.html — blocked by: nothing
+- [x] D-01 Upgrade the globe look: ocean, land stages, atmosphere, day and night, orbits with depth, same data and zoom — owner: designer — evidence: plugins/bdh-stack/scripts/planet.html — blocked by: nothing
 - [ ] D-02 Test the new globe: frame time, zoom, hit targets, mini view, reduced motion, CSP — owner: qa — evidence: tests/ — blocked by: D-01
 
 ## Sprint 3: Leaner runs
