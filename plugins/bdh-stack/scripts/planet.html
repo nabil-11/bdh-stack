@@ -287,64 +287,7 @@ body.cam .tip{z-index:3}
 .sv[hidden]{display:none}
 #sbody{display:grid;gap:16px;width:100%;max-width:1180px;margin-inline:auto}
 .shead{display:flex;justify-content:space-between;align-items:baseline;gap:4px 16px;flex-wrap:wrap}
-.shead h2{font:700 var(--f-xl)/1.2 var(--font);margin:0;letter-spacing:-.01em}
-.shead p{margin:0;color:var(--mute);font-size:var(--f-xs)}
-.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}
-.kpi,.scard{background:var(--card);border:1px solid var(--line);border-radius:var(--r3);padding:16px}
-.kpi small{display:block;font:600 var(--f-xs) var(--font);letter-spacing:.08em;text-transform:uppercase;color:var(--mute)}
-.kpi b{display:block;font:700 28px/1.15 var(--font);letter-spacing:-.02em;margin:6px 0 4px;font-variant-numeric:tabular-nums}
-.kpi span{display:block;color:var(--mute);font-size:var(--f-xs)}
-.kpi .pb{height:6px;margin:8px 0 6px}
-.pb .t-out{background:var(--ready)}.pb .t-in{background:var(--s1)}.pb .t-cache{background:#5b6477}
-.sq{display:inline-block;width:8px;height:8px;border-radius:2px;margin-right:4px}
-.sq.t-out{background:var(--ready)}.sq.t-in{background:var(--s1)}.sq.t-cache{background:#5b6477}
-.sgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(340px,1fr));gap:16px;align-items:start}
-.scard h3{font:600 var(--f-xs) var(--font);letter-spacing:.08em;text-transform:uppercase;color:var(--mute);margin:0 0 14px;display:flex;gap:8px;align-items:center}
-.scard h3 small{letter-spacing:0;text-transform:none;font-weight:500;margin-left:auto}
-.mname2{font:700 var(--f-xl)/1.2 var(--font);letter-spacing:-.01em;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
-.mraw{font:var(--f-xs) var(--mono);color:var(--mute);margin:4px 0 14px;overflow-wrap:anywhere}
 .cchip{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line2);border-radius:20px;padding:0 9px;font:500 var(--f-xs)/20px var(--font);color:var(--ink2);white-space:nowrap}
-.cchip.eff{color:var(--ink);background:var(--card2)}
-.lv{display:inline-flex;gap:2px;align-items:flex-end}
-.lv i{width:3px;height:10px;border-radius:1px;background:var(--line2)}
-.lv i:nth-child(1){height:5px}.lv i:nth-child(2){height:7px}.lv i:nth-child(3){height:9px}.lv i:nth-child(4){height:11px}.lv i:nth-child(5){height:13px}
-.lv i.on{background:var(--ready)}
-.mt{margin-bottom:14px}
-.mt:last-child{margin-bottom:0}
-.mt>div{display:flex;justify-content:space-between;gap:8px;font-size:var(--f-sm);margin-bottom:6px}
-.mt>div span{color:var(--mute);font-size:var(--f-xs);text-align:right}
-.meter{height:8px;border-radius:6px;background:var(--line);overflow:hidden}
-.meter i{display:block;height:100%;border-radius:6px;background:var(--ready)}
-.meter.warn i{background:var(--up)}.meter.hot i{background:var(--blocked)}
-.rrow{margin-bottom:14px}
-.rrow:last-child{margin-bottom:0}
-.rtop{display:flex;justify-content:space-between;gap:8px;font-size:var(--f-sm);margin-bottom:6px}
-.rtop b{font-weight:600;color:var(--c);display:flex;align-items:center;gap:8px}
-.rtop b::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--c)}
-.rrow small{display:block;margin-top:5px;color:var(--mute);font-size:var(--f-xs)}
-.rbar{height:8px;border-radius:6px;background:var(--line);overflow:hidden}
-.rbar i{display:block;height:100%;border-radius:6px;background:var(--c)}
-.trow{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:4px 8px;align-items:center;padding:6px 6px 6px 10px;border-radius:10px;border:1px solid transparent}
-.trow:hover{background:var(--card2);border-color:var(--line2)}
-.trow .go{display:grid;grid-template-columns:16px minmax(0,1fr);gap:10px;align-items:center;text-align:left;min-height:40px;border-radius:var(--r1)}
-.trow .go b{display:block;font-weight:500;font-size:var(--f-sm);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.trow .go small{display:block;color:var(--mute);font-size:var(--f-xs);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.trow .num{text-align:right;font-variant-numeric:tabular-nums;font-size:var(--f-sm);font-weight:600}
-.trow .num small{display:block;color:var(--mute);font-weight:400;font-size:var(--f-xs)}
-.twrap{overflow-x:auto;margin:0 -4px}
-.twrap table{width:100%;border-collapse:collapse;font-size:var(--f-sm);min-width:720px}
-.twrap th{text-align:left;font:600 var(--f-xs) var(--font);letter-spacing:.06em;text-transform:uppercase;color:var(--mute);padding:6px 10px;border-bottom:1px solid var(--line2);white-space:nowrap}
-.twrap td{padding:10px;border-bottom:1px solid var(--line);vertical-align:top}
-.twrap tr:last-child td{border-bottom:0}
-.twrap .n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
-.twrap th.n{text-align:right}
-.twrap td small{display:block;color:var(--mute);font-size:var(--f-xs);max-width:34ch;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.stt{font-weight:600;font-size:var(--f-xs);display:inline-flex;gap:6px;align-items:center;text-transform:capitalize;color:var(--ink2)}
-.stt::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--done)}
-.stt.running{color:var(--ready)}.stt.running::before{background:var(--ready);animation:ping 2s infinite}
-.stt.completed::before{background:var(--ready)}
-.stt.failed{color:var(--blocked)}.stt.failed::before{background:var(--blocked)}
-.stt.killed{color:var(--up)}.stt.killed::before{background:var(--up)}
 .linkb{color:var(--focus);text-decoration:underline;text-underline-offset:2px;font-size:var(--f-xs)}
 .pillstat{display:none;align-items:center;gap:8px;background:var(--card);border:1px solid var(--line2);border-radius:20px;padding:4px 12px;font-size:var(--f-xs);color:var(--ink2);min-height:32px;white-space:nowrap;max-width:300px;overflow:hidden;text-overflow:ellipsis}
 .pillstat:hover{background:var(--card2);color:#fff}
@@ -358,14 +301,6 @@ body.t-stats #state{display:none}
 body.cam.t-stats .mbot{display:none}
 body.cam .sv{padding:12px 10px 16px}
 body.cam #sbody{gap:10px}
-body.cam .kpis{grid-template-columns:1fr 1fr;gap:8px}
-body.cam .kpi{padding:10px 12px}
-body.cam .kpi b{font-size:var(--f-lg);margin:2px 0 0}
-body.cam .kpi>span,body.cam .kpi .pb{display:none}
-body.cam .sgrid{grid-template-columns:1fr;gap:10px}
-body.cam .scard{padding:12px}
-body.cam .s-full,body.cam .shead p{display:none}
-body.cam .shead h2{font-size:var(--f-lg)}
 body.cam .tabs.sm button{padding:4px 6px}
 
 /* ---- usage coverage and sprint totals ---- */
@@ -375,23 +310,56 @@ body.cam .tabs.sm button{padding:4px 6px}
 .fcov:hover{background:var(--card);color:var(--ink2)}
 .cbar{display:inline-block;width:48px;height:4px;border-radius:4px;background:var(--line2);overflow:hidden;flex:none}
 .cbar i{display:block;height:100%;background:var(--ready)}
-.cov{display:flex;flex-wrap:wrap;align-items:center;gap:4px 12px;color:var(--ink2);font-size:var(--f-sm)}
-.cov .cbar{width:96px}
-.cov summary{color:var(--focus);cursor:pointer;font-size:var(--f-xs);text-decoration:underline;text-underline-offset:2px;border-radius:var(--r1)}
-.cov summary:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
-.cov details{flex:1 1 100%}
-.cov ul{margin:6px 0 0;padding-left:18px;color:var(--mute);font-size:var(--f-xs)}
-.twrap.sm table{min-width:560px}
-.twrap tr.oh td{border-bottom:1px solid var(--line);color:var(--ink2)}
-.twrap tr.mu td{color:var(--mute)}
-.twrap tr.mu td b{color:var(--ink2)}
-.twrap.sm td small{max-width:none;white-space:normal}
 .hbadge{display:inline-block;margin-left:6px;border:1px solid var(--line2);border-radius:20px;padding:0 7px;font:500 11px/16px var(--font);color:var(--mute);text-transform:none;vertical-align:middle}
 .noruns{margin:0;font-size:var(--f-sm);color:var(--ink2)}
 .noruns small{display:block;margin-top:2px;color:var(--mute);font-size:var(--f-xs)}
 body.cam .ct,body.cam .fcov{display:none}
-body.cam .cov{font-size:var(--f-xs)}
-body.cam .cov .cbar{width:64px}
+
+/* ---- agents tab: the main session and its agents, as a map ---- */
+.shead{display:flex;justify-content:space-between;align-items:baseline;gap:4px 16px;flex-wrap:wrap;color:var(--mute);font-size:var(--f-xs)}
+.sum{display:flex;flex-wrap:wrap;align-items:center;gap:2px 0;font-size:var(--f-sm);color:var(--ink2)}
+.sum>span+span::before{content:"·";margin:0 8px;color:var(--line2)}
+.sum b{color:var(--ink);font-weight:600;font-variant-numeric:tabular-nums}
+.rolebar{display:flex;height:6px;border-radius:6px;overflow:hidden;background:var(--line);gap:1px}
+.rolebar i{display:block;height:100%;background:var(--c);min-width:2px}
+.rolekey{display:flex;flex-wrap:wrap;gap:2px 14px;margin-top:6px;color:var(--mute);font-size:var(--f-xs)}
+.rolekey span::before{content:"";display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--c);margin-right:5px}
+.covline{margin:0;color:var(--mute);font-size:var(--f-xs)}
+.amap{display:grid;grid-template-columns:minmax(180px,230px) minmax(0,1fr);gap:0 18px;align-items:start}
+.mnode{background:var(--card);border:1px solid var(--line2);border-radius:var(--r2);padding:12px 14px;position:relative;display:grid;gap:4px}
+.mnode::after{content:"";position:absolute;left:100%;top:50%;width:18px;border-top:1px solid var(--line2)}
+.mnode b{font-size:var(--f-md);font-weight:600}
+.mnode small{color:var(--mute);font-size:var(--f-xs)}
+.acol{display:grid;gap:10px;border-left:1px solid var(--line2);padding-left:14px;min-width:0}
+.grp{display:grid;gap:6px;min-width:0}
+.ghead{display:flex;align-items:center;gap:8px;min-height:32px;text-align:left;color:var(--ink2);font-size:var(--f-xs);border-radius:var(--r1);padding:0 4px}
+.ghead:hover{color:var(--ink)}
+.ghead b{font-weight:600;color:var(--ink)}
+.ghead::before{content:"";width:6px;height:6px;border-right:1.5px solid currentColor;border-bottom:1.5px solid currentColor;transform:rotate(-45deg);flex:none;transition:transform .15s}
+.ghead[aria-expanded=true]::before{transform:rotate(45deg)}
+.acard{display:grid;grid-template-columns:10px minmax(0,1fr) auto;gap:2px 10px;align-items:center;width:100%;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:var(--r2);padding:8px 12px;min-height:44px}
+.acard:hover,.acard[aria-expanded=true]{background:var(--card2);border-color:var(--line2)}
+.acard .ad{width:8px;height:8px;border-radius:50%;background:var(--done)}
+.acard.running .ad{background:var(--ready);animation:ping 2s infinite}
+.acard.failed .ad{background:var(--blocked)}.acard.killed .ad{background:var(--up)}
+.acard .at{font-size:var(--f-sm);font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+.acard .at em{font-style:normal;color:var(--mute);font-weight:400;margin-left:8px;font-size:var(--f-xs)}
+.acard .an{grid-column:2/4;color:var(--mute);font-size:var(--f-xs);font-variant-numeric:tabular-nums;display:flex;flex-wrap:wrap;gap:0 6px}
+.acard .an span+span::before{content:"·";margin-right:6px}
+.adet{margin:0 0 4px 20px;background:var(--panel);border:1px solid var(--line2);border-radius:var(--r2);padding:12px 14px;display:grid;gap:8px;font-size:var(--f-sm)}
+.adet h4{margin:0;font-size:var(--f-sm);font-weight:600}
+.adet dl{margin:0;display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 14px}
+.adet dt{color:var(--mute);font-size:var(--f-xs)}
+.adet dd{margin:0;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
+.adet .acts{display:flex;gap:14px;flex-wrap:wrap}
+.gmore{justify-self:start;color:var(--focus);font-size:var(--f-xs);text-decoration:underline;text-underline-offset:2px;min-height:32px;padding:0 4px;border-radius:var(--r1)}
+.nonote{color:var(--mute);font-size:var(--f-sm);margin:0}
+body.cam .amap{display:block}
+body.cam .acol{border-left:0;padding-left:0}
+body.cam .sum{font-size:var(--f-xs);gap:2px 12px}
+body.cam .sum>span+span::before{content:none}
+body.cam .acard{padding:6px 10px;min-height:40px}
+
 
 @media(max-width:900px){
   .app{display:block;height:auto}
@@ -418,10 +386,10 @@ body.cam .cov .cbar{width:64px}
     <div class="tabs" role="tablist" aria-label="View">
       <button type="button" role="tab" id="tab-planet" data-tab="planet" aria-controls="planetView"><svg class="ti" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="4" fill="none" stroke="currentColor" stroke-width="1.5"/><ellipse cx="8" cy="8" rx="7.2" ry="2.5" fill="none" stroke="currentColor" stroke-width="1.2" transform="rotate(-22 8 8)"/></svg>Planet</button>
       <button type="button" role="tab" id="tab-workflow" data-tab="workflow" aria-controls="flowView"><svg class="ti" viewBox="0 0 16 16" aria-hidden="true"><path d="M1.5 6.5h3.4v3H1.5zM11.1 2h3.4v3h-3.4zM11.1 11h3.4v3h-3.4z" fill="currentColor"/><path d="M4.9 8h2.1q1.4 0 1.4-1.4V5.5q0-1.5 1.4-1.5h1.3M4.9 8h2.1q1.4 0 1.4 1.4v1.1q0 1.5 1.4 1.5h1.3" fill="none" stroke="currentColor" stroke-width="1.3"/></svg>Workflow</button>
-      <button type="button" role="tab" id="tab-stats" data-tab="stats" aria-controls="statsView"><svg class="ti" viewBox="0 0 16 16" aria-hidden="true"><path d="M2 14V8.5h3V14zM6.5 14V2.5h3V14zM11 14V6h3v8z" fill="currentColor"/></svg>Stats</button>
+      <button type="button" role="tab" id="tab-stats" data-tab="stats" aria-controls="statsView"><svg class="ti" viewBox="0 0 16 16" aria-hidden="true"><path d="M2 14V8.5h3V14zM6.5 14V2.5h3V14zM11 14V6h3v8z" fill="currentColor"/></svg>Agents</button>
     </div>
     <div class="tools">
-      <button class="pillstat" id="spill" type="button" data-gostats title="Open statistics"></button>
+      <button class="pillstat" id="spill" type="button" data-gostats title="Open agents"></button>
       <span class="live" id="live" role="status"><i class="dot"></i><span id="livet">Live</span></span>
       <button class="modebtn" id="toMini" type="button" title="Open the small window layout">Mini view</button>
     </div>
@@ -433,7 +401,7 @@ body.cam .cov .cbar{width:64px}
       <div class="tabs sm" role="tablist" aria-label="View">
         <button type="button" role="tab" data-tab="planet" aria-controls="planetView">Planet</button>
         <button type="button" role="tab" data-tab="workflow" aria-controls="flowView">Workflow</button>
-        <button type="button" role="tab" data-tab="stats" aria-controls="statsView">Stats</button>
+        <button type="button" role="tab" data-tab="stats" aria-controls="statsView">Agents</button>
       </div>
       <div class="pb" id="mbar"></div>
     </div>
@@ -495,7 +463,7 @@ body.cam .cov .cbar{width:64px}
 {
 /* Views and the address hash (one scheme, read by applyMode / written by setTab):
      #planet   #workflow           the tab, full layout
-     #mini     #mini-workflow      the compact call window; a hash with no tab word
+     #mini     #mini-workflow      the compact call window (#stats and #agents open the Agents tab; a hash with no tab word
                                    uses the tab remembered in localStorage
    Words are joined with "-" or "&". "sel=N" (a task number) also preselects a
    task, for links and tests, e.g. #workflow&sel=3. Below 560 px wide the compact
@@ -785,7 +753,7 @@ function showInFlow(x){sel=x;selAg=null;setTab('workflow');render();flowReveal(x
 // ---------- tabs and the address hash ----------
 const KEY='bdh-planet-tab';
 const readHash=()=>{const w=location.hash.slice(1).toLowerCase().split(/[-&,]+/);
-  return{mini:w.includes('mini'),tab:w.includes('stats')?'stats':w.includes('workflow')?'workflow':w.includes('planet')?'planet':null,sel:+((w.find(s=>/^sel=\d+$/.test(s))||'').slice(4))||0}};
+  return{mini:w.includes('mini'),tab:w.includes('stats')||w.includes('agents')?'stats':w.includes('workflow')?'workflow':w.includes('planet')?'planet':null,sel:+((w.find(s=>/^sel=\d+$/.test(s))||'').slice(4))||0}};
 let wantMini=false;
 function writeHash(){try{history.replaceState(null,'','#'+[wantMini?'mini':'',tab].filter(Boolean).join('-'))}catch{}}
 function setTab(t,fromHash){
@@ -1014,7 +982,9 @@ document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)r
   else if(d.f){filter=d.f;listMax=40;render()}
   else if(d.more!=null){listMax+=40;render()}
   else if(d.tab){setTab(d.tab);render()}
-  else if(d.tsort){tsort=d.tsort==='time'||d.tsort==='tokens'?d.tsort:'cost';renderStats()}
+  else if(d.ac!=null){selRun=selRun===d.ac?'':d.ac;renderStats()}
+  else if(d.gt!=null){const k=d.gt,was=b.getAttribute('aria-expanded')==='true';gOpen.set(k,!was);renderStats()}
+  else if(d.gmore!=null){gCap.set(d.gmore,(gCap.get(d.gmore)||gMax)+gMax);renderStats()}
   else if(d.gostats!=null){setTab('stats');render()}
   else if(d.k!=null){const k=+d.k;focus=focus===k?-1:k;if(focus>=0){if(tab==='planet')flyTo(CEN[k].v);else flowStage(k)}render()}
   else if(d.grp!=null){grp=d.grp;flowDirty=true;render()}
@@ -1042,12 +1012,8 @@ function prettyModel(m){if(!m)return'Unknown model';const s=String(m).replace(/\
 const EFF={low:1,medium:2,high:3,xhigh:4,max:5},EFFN={low:'Low',medium:'Medium',high:'High',xhigh:'xHigh',max:'Max'};
 const effKey=e=>String(e).toLowerCase().replace(/[^a-z]/g,'');
 const effLabel=e=>e==null||e===''?'':(Object.hasOwn(EFFN,effKey(e))&&EFFN[effKey(e)])||('Effort '+e);
-function effChip(e){if(e==null||e==='')return'';const k=effKey(e),lv=Object.hasOwn(EFF,k)?EFF[k]:0;
-  if(!lv)return `<span class="cchip">Effort ${esc(e)}</span>`;
-  return `<span class="cchip eff" title="Effort level ${EFFN[k]}"><span class="lv" aria-hidden="true">${[1,2,3,4,5].map(i=>`<i${i<=lv?' class="on"':''}></i>`).join('')}</span>${EFFN[k]}</span>`}
 const LIMN={five_hour:'5-hour limit',seven_day:'Weekly limit'};
 const limName=n=>(Object.hasOwn(LIMN,n)&&LIMN[n]||String(n).replace(/_/g,' ').replace(/^./,c=>c.toUpperCase()));
-const meter=(p,label)=>`<div class="meter${p>=90?' hot':p>=70?' warn':''}" role="progressbar" aria-label="${esc(label)}" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${Math.round(p)}"><i style="width:${Math.max(0,Math.min(100,p))}%"></i></div>`;
 const roleColor=r=>STAGES[stageOf(r)].c;
 const U=id=>{const m=S&&S.byTask;if(!m||typeof m!=='object'||!Object.hasOwn(m,String(id)))return null;const v=m[String(id)]||{},t=tk(v.tokens),ms=Math.max(0,+v.durationMs||0),runs=+v.runs||0;
   if(!runs&&!t.total&&!ms)return null;return{runs,t,ms,c:v.costUsd==null||!isFinite(+v.costUsd)?null:+v.costUsd,last:+v.lastRunAt||0}};
@@ -1065,62 +1031,69 @@ const covText=c=>`Usage known for ${c.k} of ${c.n} task${c.n===1?'':'s'}`;
 function updateCov(){const el=$('fcov'),c=covOf();if(!c){el.classList.remove('on');return}
   const tx=covText(c);el.innerHTML=`<span>${esc(tx)}</span><span class="cbar" aria-hidden="true"><i style="width:${c.k/c.n*100}%"></i></span>`;
   el.title=tx+'. Not every task has runs: '+WHY.join('; ').toLowerCase()+'. Click for details.';el.setAttribute('aria-label',tx+'. Open statistics for details');el.classList.add('on')}
-function covHtml(){const c=covOf();if(!c)return'';
-  return `<div class="cov"><span>${esc(covText(c))}</span><span class="cbar" role="img" aria-label="${esc(covText(c))}"><i style="width:${c.k/c.n*100}%"></i></span><details><summary>Why not all?</summary><ul>${WHY.map(w=>`<li>${esc(w)}</li>`).join('')}</ul></details></div>`}
-function sprintCard(){const m=S.byGroup;if(!m||typeof m!=='object')return'';
-  const names=[...new Set([...T.map(x=>x.g),...Object.keys(m)])].filter(g=>Object.hasOwn(m,g)),ov=S.overhead&&typeof S.overhead==='object'?S.overhead:{},bs=ov.bySprint&&typeof ov.bySprint==='object'?ov.bySprint:{};
-  const cells=o=>`<td class="n">${o.ms?dur(o.ms):'—'}</td><td class="n">${o.t.total?fmtTok(o.t.total):'—'}</td><td class="n">${fmtUsd(o.c)}</td>`;
-  let rows=names.map(g=>{const o=G(g),b=Object.hasOwn(bs,g)?agg(bs[g]):null;
-    return `<tr><td><b>${esc(g||'No group')}</b></td>${cells(o)}<td class="n">${o.k}/${o.tasks}</td></tr>`+
-    (b&&(b.runs||b.t.total||b.ms)?`<tr class="oh"><td>${esc(g)} overhead<small>planning and review runs not tied to one task, included above · ${b.runs} run${b.runs===1?'':'s'}</small></td>${cells(b)}<td class="n">—</td></tr>`:'')}).join('');
-  const mc=ov.mainChat&&typeof ov.mainChat==='object'?{t:tk(ov.mainChat.tokens),c:ov.mainChat.costUsd==null||!isFinite(+ov.mainChat.costUsd)?null:+ov.mainChat.costUsd,ms:0}:null;
-  const um=ov.unmatched&&typeof ov.unmatched==='object'?agg(ov.unmatched):null;
-  if(mc&&(mc.t.total||mc.c))rows+=`<tr class="mu"><td><b>Main chat (no agent)</b><small>work you did directly with Claude, outside any agent</small></td>${cells(mc)}<td class="n">—</td></tr>`;
-  if(um&&(um.runs||um.t.total||um.ms))rows+=`<tr class="mu"><td><b>Unmatched runs</b><small>${um.runs} run${um.runs===1?'':'s'} that name no task or sprint</small></td>${cells(um)}<td class="n">—</td></tr>`;
-  if(!rows)return'';
-  return `<section class="scard s-full" aria-label="By sprint"><h3>By sprint <small>time, tokens, cost</small></h3><div class="twrap sm"><table><thead><tr><th>Sprint</th><th class="n">Time</th><th class="n">Tokens</th><th class="n">Cost</th><th class="n">Tasks with usage</th></tr></thead><tbody>${rows}</tbody></table></div></section>`}
-let tsort='cost',sText='';
+let sText='',sRend=false;
 function usageNodes(){FL.el.forEach((el,id)=>{const n=el.querySelector('.nu'),t=useTxt(U(id),1);if(n&&n.textContent!==t)n.textContent=t})}
 function updatePill(){const el=$('spill');if(!S||!S.available){el.classList.remove('on');return}
   const se=S.session||{},c=se.costUsd??S.totals?.costUsd;
-  el.textContent=[fmtUsd(c),prettyModel(se.model),effLabel(se.effort)].filter(Boolean).join(' · ');el.classList.add('on')}
+  el.textContent=[c>0?fmtUsd(c):'',prettyModel(se.model),effLabel(se.effort)].filter(Boolean).join(' · ');el.classList.add('on')}
 async function fetchStats(){if(sBusy||expired)return;sBusy=true;
   let chg=false;try{const r=await api('/stats.json');if(denied(r))expire();else if(r.ok){const tx=await r.text();if(tx!==sText){sText=tx;S=JSON.parse(tx);chg=true}}}catch{}
-  sTried=true;sBusy=false;updatePill();updateCov();if(tab==='stats')renderStats();if(chg&&!expired)render()}
-function renderStats(){const el=$('sbody');
+  sTried=true;sBusy=false;updatePill();updateCov();if(tab==='stats'&&(chg||!sRend)){sRend=true;renderStats()}if(chg&&!expired)render()}
+// The Agents tab: the main session on the left, its agent runs on the right, grouped by sprint.
+let gOpen=new Map(),gCap=new Map(),selRun='',sumNow=0;
+const runNow=a=>a.status==='running'&&a.startTime?Math.max(0,Date.now()-a.startTime):runMs(a);
+const gMax=50,OTHER='\u0000other';
+function groupOf(a){let x=a.taskId!=null?byId.get(+a.taskId):null;
+  if(!x&&Array.isArray(a.labels)&&a.labels.length)x=T.find(t=>t.lab&&a.labels.some(l=>String(l).toLowerCase()===t.lab.toLowerCase()))||null;
+  return x&&x.g?x.g:OTHER}
+function cardTxt(a,x){const d=String(a.description||'').trim(),lab=x&&x.lab?x.lab.toUpperCase():'';
+  if(d)return lab&&!d.toUpperCase().startsWith(lab)?lab+' · '+d:d;return x?(lab?lab+' · ':'')+x.t:nameOf(a.role||a.type||'agent')}
+const usd2=a=>a.costUsd!=null&&isFinite(+a.costUsd)&&!a.costUnpriced?(a.costEstimated||a.source==='history'?'≈':'')+fmtUsd(a.costUsd):'';
+function cardHtml(a,mini){const x=a.taskId!=null?byId.get(+a.taskId):null,t=tk(a.tokens),st=String(a.status||'').replace(/[^a-z]/gi,''),on=!mini&&selRun===String(a.id),ms=runNow(a);
+  const parts=[ms!=null&&(ms>0||a.status==='running')?`<span class="rt"${a.status==='running'&&a.startTime?` data-st="${+a.startTime}"`:''}>${dur(ms)}</span>`:'',t.total?`<span>${fmtTok(t.total)} tokens</span>`:''].filter(Boolean).join('');
+  const role=a.role||a.type;
+  return `<button type="button" class="acard ${esc(st)}"${mini?'':` data-ac="${esc(a.id)}" aria-expanded="${on}"`}><i class="ad" title="${esc(a.status||'')}"></i><span class="at" title="${esc(cardTxt(a,x))}">${esc(cardTxt(a,x))}${role?`<em>${esc(nameOf(role))}</em>`:''}</span><span></span>${parts?`<span class="an">${parts}</span>`:''}</button>`}
+function detHtml(a){const x=a.taskId!=null?byId.get(+a.taskId):null,t=tk(a.tokens),at=v=>v&&isFinite(+v)?new Date(+v).toLocaleString():'';
+  const rows=[['Task',x?`${x.lab?esc(x.lab.toUpperCase())+' · ':''}${esc(x.t)}`:''],['Role',esc(nameOf(a.role||a.type||''))],['Status',esc(a.status||'')],['Model',a.model?esc(prettyModel(a.model)):''],['Effort',a.effort!=null&&a.effort!==''?esc(effLabel(a.effort)):''],
+    ['Started',esc(at(a.startTime))],['Ended',a.status==='running'?'':esc(at(a.endTime))],
+    ['Tokens',t.total?`${fmtTok(t.input)} in · ${fmtTok(t.output)} out · ${fmtTok(t.cacheRead)} cache read · ${fmtTok(t.cacheWrite)} cache write`:''],['Cost',esc(usd2(a))]].filter(r=>r[1]);
+  return `<div class="adet" role="group" aria-label="Agent details"><dl>${rows.map(r=>`<dt>${r[0]}</dt><dd>${r[1]}</dd>`).join('')}</dl>${x?`<div class="acts"><button class="linkb" type="button" data-flow="${x.id}">Show in workflow</button><button class="linkb" type="button" data-planet="${x.id}">Show on planet</button></div>`:''}</div>`}
+function renderStats(){const el=$('sbody'),act=document.activeElement,ak=act&&act.closest&&act.closest('#sbody')?(act.dataset.ac?'[data-ac="'+CSS.escape(act.dataset.ac)+'"]':act.dataset.gt?'[data-gt="'+CSS.escape(act.dataset.gt)+'"]':''):'';
   if(expired){el.innerHTML='<div class="sempty">'+EXPIRED+'</div>';return}
   if(!sTried){el.innerHTML='<div class="sempty"><div><div class="spin" style="margin:0 auto 12px;width:28px;height:28px;border-radius:50%;border:3px solid var(--line2);border-top-color:var(--ready);animation:spin 1s linear infinite"></div><b>Reading the statistics…</b></div></div>';return}
-  if(!S||!S.available){el.innerHTML=`<div class="sempty"><div><b>No statistics yet</b><p>Statistics appear while Claude Code runs this project; open the planet with <code>/team-planet</code>.</p>${S&&S.reason?`<small>${esc(S.reason)}</small>`:''}</div></div>`;return}
-  const now=Date.now(),se=S.session||{},tot=S.totals||{},tt=tk(tot.tokens||se.tokens),cost=se.costUsd??tot.costUsd,ag=Array.isArray(S.agents)?S.agents:[],all=S.allTime||{};
-  const running=ag.filter(a=>a.status==='running').length,tp=tt.total||1,cache=tt.cacheRead+tt.cacheWrite;
-  const ctx=se.context,lims=Array.isArray(se.rateLimits)?se.rateLimits:[];
-  const roles=Object.entries(S.byRole||{}).map(([k,v])=>({k,runs:+v.runs||0,t:tk(v.tokens),c:v.costUsd})).sort((a,b)=>(b.c||0)-(a.c||0)||b.t.total-a.t.total);
-  const rmax=Math.max(1,...roles.map(r=>r.t.total));
-  const tasks=Object.entries(S.byTask||{}).map(([k,v])=>({id:+k,runs:+v.runs||0,t:tk(v.tokens),c:v.costUsd,label:v.label||'',title:v.title||'',ms:Math.max(0,+v.durationMs||0)})).sort((a,b)=>tsort==='time'?b.ms-a.ms||b.t.total-a.t.total:tsort==='tokens'?b.t.total-a.t.total||(b.c||0)-(a.c||0):(b.c||0)-(a.c||0)||b.t.total-a.t.total);
-  const upd=S.receivedAt?`Updated ${dur(now-S.receivedAt)} ago`:'';
-  let h=`<div class="shead"><h2>Statistics</h2><p>${upd?upd+'. ':''}Costs are estimates from Claude Code, not a bill.</p></div>`;
-  h+=covHtml();
-  h+=`<div class="kpis">
-   <div class="kpi"><small>Session cost</small><b>${fmtUsd(cost)}</b><span>${se.hasUnknownPrice?'Some models have no known price, so this is low':'Estimate for this session'}</span></div>
-   <div class="kpi"><small>Total tokens</small><b>${fmtTok(tt.total)}</b><div class="pb" role="img" aria-label="Output ${fmtTok(tt.output)}, input ${fmtTok(tt.input)}, cache ${fmtTok(cache)}"><i class="t-out" style="width:${tt.output/tp*100}%"></i><i class="t-in" style="width:${tt.input/tp*100}%"></i><i class="t-cache" style="width:${cache/tp*100}%"></i></div><span><i class="sq t-out"></i>out ${fmtTok(tt.output)} <i class="sq t-in"></i>in ${fmtTok(tt.input)} <i class="sq t-cache"></i>cache ${fmtTok(cache)}</span></div>
-   <div class="kpi"><small>Agent runs</small><b>${ag.length}</b><span>${running?running+' running · ':''}${ag.filter(a=>a.status==='completed').length} completed${ag.some(a=>a.status==='failed'||a.status==='killed')?' · '+ag.filter(a=>a.status==='failed'||a.status==='killed').length+' stopped':''}</span></div>
-   <div class="kpi"><small>All-time cost</small><b>${fmtUsd(all.costUsd)}</b><span>${+all.sessions||0} session${+all.sessions===1?'':'s'} · ${fmtTok(tk(all.tokens).total)} tokens</span></div></div>`;
-  h+=`<div class="sgrid"><section class="scard" aria-label="Model"><h3>Model</h3>
-   <div class="mname2">${esc(prettyModel(se.model))}${effChip(se.effort)}</div>
-   <div class="mraw">${esc(se.model||'')}${se.startedAt?` · running for ${dur(now-se.startedAt)}`:''}</div>
-   ${ctx?`<div class="mt"><div>Context window <span>${ctx.usedTokens!=null?fmtTok(ctx.usedTokens):'—'}${ctx.windowSize?' of '+fmtTok(ctx.windowSize):''}${ctx.percent!=null?' · '+Math.round(ctx.percent)+'%':''}</span></div>${ctx.percent!=null?meter(ctx.percent,'Context window used'):''}</div>`:''}
-   ${lims.map(l=>{const t=Date.parse(l.resetsAt),d=t-now,ok=l.usedPercent!=null&&isFinite(+l.usedPercent),p=ok?+l.usedPercent:0;return `<div class="mt"><div>${esc(limName(l.name))} <span title="${isNaN(t)?'':esc(new Date(t).toLocaleString())}">${ok?Math.round(p)+'% used':'usage unknown'}${isNaN(t)?'':d>0?' · resets in '+dur(Math.max(60000,d)).replace(/ \d+s$/,''):' · reset due'}</span></div>${ok?meter(p,limName(l.name)+' used'):''}</div>`}).join('')}
-  </section>
-  <section class="scard" aria-label="By role"><h3>By role <small>tokens, cost, runs</small></h3>${roles.map(r=>`<div class="rrow" style="--c:${roleColor(r.k)}"><div class="rtop"><b>${esc(nameOf(r.k))}</b><span>${fmtUsd(r.c)}</span></div><div class="rbar"><i style="width:${Math.max(2,r.t.total/rmax*100)}%"></i></div><small>${r.runs} run${r.runs===1?'':'s'} · ${fmtTok(r.t.total)} tokens (${fmtTok(r.t.output)} out)</small></div>`).join('')||'<p class="note">No agent runs yet.</p>'}</section></div>`;
-  h+=sprintCard();
-  const tl=tasks.slice(0,10);
-  h+=`<section class="scard s-full" aria-label="By task"><h3>By task <small>${tasks.length} with runs</small></h3><div class="tsort" role="group" aria-label="Sort tasks by">Sort by ${[['cost','Cost'],['tokens','Tokens'],['time','Time']].map(([k,n])=>`<button class="chip${tsort===k?' on':''}" type="button" data-tsort="${k}" aria-pressed="${tsort===k}">${n}</button>`).join('')}</div>${tl.map(r=>{const x=byId.get(r.id);
-    return `<div class="trow"><button class="go" type="button" ${x?`data-flow="${x.id}"`:'disabled'}>${ico(x?x.st:'done')}<span><b>${esc(x?x.t:r.title||('Task '+r.id))}</b><small>${esc(r.label?r.label.toUpperCase():'#'+r.id)} ${r.ms?' · '+dur(r.ms):''} · ${r.runs} run${r.runs===1?'':'s'} · ${x?'Show in workflow':'not on the board'}</small></span></button>
-     ${x?`<button class="linkb" type="button" data-planet="${x.id}">On planet</button>`:'<span></span>'}<div class="num">${fmtUsd(r.c)}<small>${fmtTok(r.t.total)} tok</small></div></div>`}).join('')||'<p class="note">No run is linked to a task yet.</p>'}${tasks.length>10?`<p class="note">and ${tasks.length-10} more.</p>`:''}</section>`;
-  const runs=[...ag].sort((a,b)=>(b.startTime||0)-(a.startTime||0)).slice(0,30);
-  h+=`<section class="scard s-full" aria-label="Agent runs"><h3>Agent runs <small>newest first${ag.length>30?', 30 of '+ag.length:''}</small></h3><div class="twrap"><table><thead><tr><th>Role</th><th>Model</th><th>Status</th><th class="n">Time</th><th class="n">Tokens</th><th class="n">Cost</th><th>Task</th></tr></thead><tbody>${runs.map(a=>{const x=a.taskId!=null?byId.get(+a.taskId):null,t=tk(a.tokens);
-    return `<tr><td><b>${esc(nameOf(a.role||a.type||'unknown'))}</b>${a.description?`<small title="${esc(a.description)}">${esc(a.description)}</small>`:''}</td><td>${esc(prettyModel(a.model))} ${effChip(a.effort)}</td><td><span class="stt ${esc(String(a.status).replace(/[^a-z]/gi,''))}">${esc(a.status||'unknown')}</span>${a.source==='history'?'<span class="hbadge" title="Imported from Claude Code\'s record of past agents">history</span>':''}</td><td class="n">${runMs(a)!=null?dur(runMs(a)):'—'}</td><td class="n">${fmtTok(t.total)}<small>${fmtTok(t.output)} out</small></td><td class="n"${a.source==='history'?' title="unknown for imported runs"':''}>${fmtUsd(a.source==='history'?null:a.costUsd)}</td><td>${x?`<button class="linkb" type="button" data-flow="${x.id}">${esc(x.lab?x.lab.toUpperCase():'#'+x.id)}</button>`:'<span style="color:var(--mute)">—</span>'}</td></tr>`}).join('')||'<tr><td colspan="7" class="none" style="color:var(--mute)">No agent runs yet.</td></tr>'}</tbody></table></div></section>`;
-  el.innerHTML=h}
+  if(!S||!S.available){el.innerHTML=`<div class="sempty"><div><b>No agents yet</b><p>They appear while Claude Code runs this project; open the planet with <code>/team-planet</code>.</p>${S&&S.reason?`<small>${esc(S.reason)}</small>`:''}</div></div>`;return}
+  const now=Date.now(),se=S.session||{},tot=S.totals||{},tt=tk(tot.tokens||se.tokens),ag=Array.isArray(S.agents)?S.agents.filter(a=>a&&a.id!=null):[],ctx=se.context,lims=Array.isArray(se.rateLimits)?se.rateLimits:[];
+  const agTok=ag.reduce((n,a)=>n+tk(a.tokens).total,0),totTok=tt.total||agTok,tms=ag.reduce((n,a)=>n+(runNow(a)||0),0);
+  let cost=se.costUsd??tot.costUsd,est=false;
+  if(cost==null||!(cost>0)){const k=ag.filter(a=>a.costUsd!=null&&isFinite(+a.costUsd)&&!a.costUnpriced);cost=k.length?k.reduce((n,a)=>n+ +a.costUsd,0):null;est=k.some(a=>a.costEstimated||a.source==='history')}
+  const mdl=se.model?prettyModel(se.model):'',eff=effLabel(se.effort),running=ag.filter(a=>a.status==='running').length;
+  const sum=[mdl||eff?`<span>${esc([mdl,eff].filter(Boolean).join(' · '))}</span>`:'',ag.length?`<span><b>${ag.length}</b> run${ag.length===1?'':'s'}${running?` (${running} running)`:''}</span>`:'',tms>0?`<span><b id="sumt">${dur(tms)}</b> agent time</span>`:'',totTok>0?`<span><b>${fmtTok(totTok)}</b> tokens</span>`:'',cost>0?`<span><b>${est?'≈':''}${fmtUsd(cost)}</b></span>`:''].filter(Boolean).join('');
+  let h=mini?'':`<div class="shead"><span>${ag.length?'Click an agent for details':'No agent runs yet'}</span>${S.receivedAt?`<span>Updated ${dur(now-S.receivedAt)} ago</span>`:''}</div>`;
+  h+=`<div class="sum" role="group" aria-label="Summary">${sum}</div>`;
+  const roles=Object.entries(S.byRole||{}).map(([k,v])=>({k,runs:+v.runs||0,n:tk(v.tokens).total})).filter(r=>r.n>0).sort((a,b)=>b.n-a.n),rt=roles.reduce((n,r)=>n+r.n,0);
+  if(roles.length>1&&!mini)h+=`<div><div class="rolebar" role="img" aria-label="Tokens by role: ${esc(roles.map(r=>nameOf(r.k)+' '+Math.round(r.n/rt*100)+'%').join(', '))}">${roles.map(r=>`<i style="--c:${roleColor(r.k)};flex:${r.n}"></i>`).join('')}</div><div class="rolekey">${roles.map(r=>`<span style="--c:${roleColor(r.k)}">${esc(nameOf(r.k))} ${fmtTok(r.n)}</span>`).join('')}</div></div>`;
+  const c=covOf();
+  if(c&&c.k<c.n&&!mini)h+=`<p class="covline" title="${esc('Not every task has runs: '+WHY.join('; ').toLowerCase())}">${esc(covText(c))}. Some work has no agent run (older runs, main chat, unlabelled or unstarted tasks).</p>`;
+  const gs=new Map();for(const a of ag){const k=groupOf(a);if(!gs.has(k))gs.set(k,[]);gs.get(k).push(a)}
+  const rank=a=>a.status==='running'?0:1,newest=l=>Math.max(...l.map(a=>a.startTime||0)),
+    keys=[...gs.keys()].sort((a,b)=>(a===OTHER)-(b===OTHER)||newest(gs.get(b))-newest(gs.get(a)));
+  let col='';
+  for(const k of keys){const l=gs.get(k).sort((a,b)=>rank(a)-rank(b)||(b.startTime||0)-(a.startTime||0)),ms=l.reduce((n,a)=>n+(runNow(a)||0),0),tk2=l.reduce((n,a)=>n+tk(a.tokens).total,0);
+    const open=gOpen.has(k)?gOpen.get(k):l.some(a=>a.status==='running')||(k!==OTHER&&k===keys[0]),cap=gCap.get(k)||gMax,name=k===OTHER?'Other runs':k;
+    const meta=[l.length+' run'+(l.length===1?'':'s'),ms>0?dur(ms):'',tk2>0?fmtTok(tk2)+' tokens':''].filter(Boolean).join(' · ');
+    col+=`<div class="grp"><button type="button" class="ghead" data-gt="${esc(k)}" aria-expanded="${open}"><b>${esc(name)}</b><span>· ${esc(meta)}</span></button>`;
+    if(open){col+=l.slice(0,cap).map(a=>cardHtml(a,mini)+(!mini&&selRun===String(a.id)?detHtml(a):'')).join('');
+      if(l.length>cap)col+=`<button type="button" class="gmore" data-gmore="${esc(k)}">Show ${Math.min(gMax,l.length-cap)} more of ${l.length-cap}</button>`}
+    col+='</div>'}
+  if(col){const main=mini?'':`<div class="mnode"><b>Main session</b><small>${esc([mdl,eff].filter(Boolean).join(' · '))||'Claude Code'}</small>${ctx&&ctx.usedTokens!=null?`<small>${fmtTok(ctx.usedTokens)} tokens in context${ctx.percent!=null?' · '+Math.round(ctx.percent)+'%':''}</small>`:''}${lims.filter(l=>l.usedPercent!=null&&isFinite(+l.usedPercent)).map(l=>`<small>${esc(limName(l.name))} ${Math.round(l.usedPercent)}% used</small>`).join('')}${se.startedAt?`<small>Running for ${dur(now-se.startedAt)}</small>`:''}</div>`;
+    h+=`<div class="amap">${main}<div class="acol">${col}</div></div>`}
+  else h+='<p class="nonote">Agent runs show up here as soon as one starts.</p>';
+  el.innerHTML=h;
+  if(ak){const n=el.querySelector(ak);if(n)n.focus({preventScroll:true})}}
+function tickRuns(){if(tab!=='stats'||document.hidden)return;const el=$('sbody');
+  el.querySelectorAll('.rt[data-st]').forEach(n=>{n.textContent=dur(Date.now()-+n.dataset.st)});
+  const s=$('sumt');if(s&&S&&Array.isArray(S.agents))s.textContent=dur(S.agents.reduce((n,a)=>n+(a&&a.id!=null?runNow(a)||0:0),0))}
+setInterval(tickRuns,1000);
 setInterval(()=>{if(!document.hidden)fetchStats()},5000);fetchStats();
 
 // ---------- live board: ask every 2 s, redraw only when it changed ----------
