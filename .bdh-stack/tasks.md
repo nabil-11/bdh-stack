@@ -21,6 +21,18 @@ Ships: a clean install that works, the planet proven in a real chat, a sprint co
 - [x] S2-07 Add the keep-output-small rule and the label-first rule to every agent — owner: backend — evidence: Bash results up to 424k chars per run — blocked by: nothing
 - [x] S2-08 Test the new commands and rules — owner: qa — evidence: `tests/` — blocked by: S2-04, S2-05, S2-06, S2-07
 
+## Sprint N: Notifications
+Ships: a Claude Code toast when a task becomes ready or blocked, an agent run finishes, or a sprint finishes
+- [x] N-01 Pure diffBoard(prev, next) in board-model.js: ready, blocked, run finished, sprint done events, with unit tests — owner: backend — evidence: plugins/bdh-stack/scripts/board-model.js — blocked by: nothing
+- [x] N-02 Toast from register.tsx: snapshot per tick, silent first load, one batched toast, 60 s cooldown, 10 s gap, off switch — owner: backend — evidence: plugins/bdh-stack/hooks/register.tsx — blocked by: N-01
+- [x] N-03 Toast copy under 80 chars with label, time and tokens, and a README line on the off switch — owner: designer — evidence: README.md — blocked by: N-02
+- [x] N-04 Test first-load silence, batching, cooldown and the off switch, then once in a real chat — owner: qa — evidence: tests/ — blocked by: N-03
+
+## Sprint D: Planet design
+Ships: a Planet tab that reads as a real, beautiful planet at any zoom
+- [ ] D-01 Upgrade the globe look: ocean, land stages, atmosphere, day and night, orbits with depth, same data and zoom — owner: designer — evidence: plugins/bdh-stack/scripts/planet.html — blocked by: nothing
+- [ ] D-02 Test the new globe: frame time, zoom, hit targets, mini view, reduced motion, CSP — owner: qa — evidence: tests/ — blocked by: D-01
+
 ## Sprint 3: Leaner runs
 Ships: `/bdh-stack:next`, short task lines, a fix-loop cap and sprint archiving, in 0.13.0
 - [ ] S3-01 Measure a baseline: one identical backend task on the old flow, tokens and cost — owner: researcher — evidence: no measured saving — blocked by: S2-04

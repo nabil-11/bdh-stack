@@ -87,3 +87,16 @@ export function buildStats(input: {
 export function checkToken(provided: unknown, expected: unknown): boolean
 export const MAX_BODY: number
 export function parsePosted(text: string): Record<string, unknown> | null
+
+export type BoardEvent =
+  | { kind: 'ready' | 'blocked'; id: number; label: string; title: string; group: string }
+  | { kind: 'sprint-done'; group: string; total: number }
+export type FinishedRun = { id: string; label: string; description: string; role: string; durationMs: number; tokens: number; status: string }
+type ParsedBoard = { tasks: ReadonlyArray<{ id: number; label: string; title: string; status: string; group: string }>; groups?: ReadonlyArray<{ name: string; kind: string; tasks: ReadonlyArray<{ status: string }> }> }
+export function diffBoard(prev: ParsedBoard | null | undefined, next: ParsedBoard | null | undefined): BoardEvent[]
+export function finishedRuns(prev: Record<string, Run> | Run[] | null | undefined, next: Record<string, Run> | Run[] | null | undefined): FinishedRun[]
+export function toastText(events: ReadonlyArray<BoardEvent>, runs: ReadonlyArray<FinishedRun>): string | null
+export function notificationsOff(text: unknown): boolean
+export function createNotifier(options?: { now?: () => number }): {
+  tick(look: { board?: string | null; runs?: Record<string, Run> | null; on?: boolean; at?: number }): string | null
+}

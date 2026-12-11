@@ -1,7 +1,7 @@
 # BDH-STACK
 
 [![Licence: MIT](https://img.shields.io/badge/licence-MIT-blue.svg)](LICENSE)
-[![Version 0.12.3](https://img.shields.io/badge/version-0.12.3-informational.svg)](plugins/bdh-stack/.claude-plugin/plugin.json)
+[![Version 0.13.0](https://img.shields.io/badge/version-0.13.0-informational.svg)](plugins/bdh-stack/.claude-plugin/plugin.json)
 [![test](https://github.com/nabil-11/bdh-stack/actions/workflows/test.yml/badge.svg)](https://github.com/nabil-11/bdh-stack/actions/workflows/test.yml)
 
 A [Claude Code](https://code.claude.com) plugin that builds a virtual team for each project, plans its sprints and release, and shows the board live beside your chat.
@@ -120,6 +120,8 @@ For a large request, see [Sprints](#sprints). The team does not commit, push, me
 | `/team-planet` | Opens the team planet in a small window, like a call window. `/team-planet full` opens the whole page in your browser |
 | `/team-status` | Prints the board in the chat with no model call: progress, the next ready task, what is blocked, the current sprint's cost, tokens and time, and the git branch |
 
+While the Team map runs, it also shows toasts for ready and blocked tasks, finished runs and finished sprints. See [Team map](#team-map).
+
 To call one role directly, use `@agent-bdh-stack:<role>`.
 
 `/team-status` costs no tokens: it reads `.bdh-stack/tasks.md`, the statistics the Team map module collects, Claude Code's own history of past agent runs (read-only, kept for a minute in your temp folder), and `git status`, and prints about ten lines. It is not named `/status` because Claude Code has its own `/status`. It needs a Claude Code version that supports plugin hooks modules, and Node for the sprint cost. Without Node it still prints the board and git.
@@ -171,6 +173,8 @@ The Team map is a small pane beside the chat with one button, **Open planet wind
 **Past runs and overhead.** The planet server also reads Claude Code's own history of this project, read-only: the transcripts of earlier agents under `~/.claude/projects/<this project's folder>/<session>/subagents/` (or `$CLAUDE_CONFIG_DIR`). It writes nothing there, reads only on this machine, and skips a project with no history. It reads when it starts, at most once a minute after that, and again a few seconds after an agent finishes. For each agent it counts the tokens of its assistant messages (a message that shows up in several lines is counted once), the time from its first to its last line, its last model and whether it finished. The newest 2000 runs are kept, and a transcript over 50 MB is skipped. These runs say `source: "history"` in `/stats.json`, and a run Claude Code has also reported live keeps its live reading. **Their cost is unknown** (there is no price table), so the cost of imported runs is left empty rather than guessed; their tokens and time are counted.
 
 Each run counts in one place: its task, else the sprint its description names with no task label (`Plan Sprint 4: ...`, `S4 planning`), which is that sprint's overhead, else "unmatched". `/stats.json` adds `byGroup` (per board group: tasks, tasks with usage, runs, tokens, cost, time, with the group's sprint overhead included), `coverage` (how many tasks have at least one run), and `overhead` (`bySprint`, `unmatched`, and `mainChat`, the main conversation without its agents). A description naming several tasks ("Build S1-01..S1-05", "Backend S3-02, S3-03, S3-07"; a range names every task in it) is never split between them: when all the tasks are in one group, the run is that group's overhead, and when they are in several groups it is unmatched. Each run in `/stats.json` says `scope` (`task`, `sprint` or `unmatched`) and `labels` (the board labels its description named, at most 10).
+
+**Notifications.** Claude Code shows a short toast (6 seconds) when something changes on the board: a task became ready, a task became blocked, an agent run finished (with its time and tokens), or a sprint finished. Examples: `Ready: S3-02`, `Done: S3-01 backend · 6m 10s · 67k tokens`. The first load is silent, so you only hear about changes after that. Changes are batched into one toast, and there is at most one toast every 10 seconds. To turn it off, add the line `Notifications: off` to `.bdh-stack/project.md`, or set the environment variable `BDH_NOTIFY` to `0`, `false`, `off` or `no` (any case). A `Notifications: off` line inside a fenced code block does not count.
 
 ### Stages
 

@@ -3,9 +3,11 @@ import {
   MAX_BOARD_BYTES,
   addTokens,
   buildStats,
+  createNotifier,
   emptyTokens,
   keepNewest,
   mergeSessionRecord,
+  notificationsOff,
   tasksOf,
   tokensOfUsage,
   updateRuns,
@@ -80,6 +82,30 @@ let pushedSig = ''
 let pushedAt = 0
 let collecting = false
 
+// Notifications: one toast at most every 10 s, batched (the logic is createNotifier in
+// scripts/stats-model.js). Off with a line `Notifications: off` in .bdh-stack/project.md
+// (read again at most every 30 s) or with the environment variable BDH_NOTIFY=0.
+const PROJECT = '.bdh-stack/project.md'
+const NOTIFY_CHECK_MS = 30000
+const notifier = createNotifier()
+let notifyOn = true
+let notifyCheckedAt = -Infinity
+
+async function notify($: any, now: number, text: string, runList: Record<string, Run>) {
+  try {
+    if (now - notifyCheckedAt >= NOTIFY_CHECK_MS) {
+      notifyCheckedAt = now
+      const md = await $.fs.read(`${statsRoot}/${PROJECT}`, { offset: 0, length: 20000 }).catch(() => '')
+      const env = await $.env.get('BDH_NOTIFY').catch(() => undefined)
+      notifyOn = !notificationsOff(md) && !/^(0|false|off|no)$/i.test(String(env ?? '').trim())
+    }
+    const toast = notifier.tick({ board: text, runs: runList, on: notifyOn, at: now })
+    if (toast) $.ui.toast(toast, { timeoutMs: 6000 })
+  } catch {
+    // A notification must never break the collector.
+  }
+}
+
 const recordKey = () => `${KEY_RECORD}${statsRoot}/${sessionId}`
 const runsKey = () => `${KEY_RUNS}${statsRoot}/${sessionId}`
 
@@ -124,6 +150,7 @@ async function collectStats($: any) {
     }
     const tasks = boardTasks
     runs = updateRuns(runs, list, now, tasks)
+    await notify($, now, text, runs)
     const agentTokens = Object.values(runs).reduce((t, r) => addTokens(t, r.tokens), emptyTokens())
     myRecord = mergeSessionRecord(myRecord, {
       sessionId,

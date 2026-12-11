@@ -6,9 +6,9 @@
 // what comes out is the JSON of GET /stats.json. Costs are Claude Code's /cost
 // estimates, not the bill. Times are milliseconds since the epoch.
 
-import { MAX_BOARD_BYTES, labelsIn, labelsNamed, leadingLabel, parse } from './board-model.js'
+import { MAX_BOARD_BYTES, diffBoard, labelsIn, labelsNamed, leadingLabel, parse } from './board-model.js'
 
-export { MAX_BOARD_BYTES }
+export { MAX_BOARD_BYTES, diffBoard }
 
 /**
  * @typedef {{ input: number, output: number, cacheRead: number, cacheWrite: number, total: number }} Tokens
@@ -815,4 +815,192 @@ export function parsePosted(text) {
   } catch {
     return null
   }
+}
+
+// ---------- Notifications (pure: the hooks module shows the toast) ----------
+
+/** @param {Record<string, Run> | Run[] | null | undefined} runs @returns {Run[]} */
+const runList = runs => (Array.isArray(runs) ? runs : runs && typeof runs === 'object' ? Object.values(runs) : [])
+
+/**
+ * The runs that finished between two looks: not finished (or not listed) before,
+ * completed or failed now. History runs never count; `prev` null (the first look)
+ * gives none. Each is `{ id, label, description, role, durationMs, tokens, status }`
+ * with the task label written in the description ('' when none) and the total tokens.
+ * @param {Record<string, Run> | Run[] | null | undefined} prev
+ * @param {Record<string, Run> | Run[] | null | undefined} next
+ */
+export function finishedRuns(prev, next) {
+  if (!prev || !next) return []
+  const before = new Map(runList(prev).map(r => [r.id, r]))
+  return runList(next)
+    .filter(r => r && r.source !== 'history' && (r.status === 'completed' || r.status === 'failed'))
+    .filter(r => {
+      const was = before.get(r.id)
+      return !was || (was.status !== 'completed' && was.status !== 'failed')
+    })
+    .map(r => ({
+      id: r.id,
+      label: leadingLabel(r.description) || (labelsIn(r.description)[0] ?? '').toUpperCase(),
+      description: r.description,
+      role: r.role,
+      durationMs: durationOf(r, r.lastSeen),
+      tokens: r.tokens?.total ?? 0,
+      status: r.status,
+    }))
+}
+
+/** @param {number} ms */
+const clock = ms => {
+  const s = Math.round(ms / 1000)
+  if (s < 60) return `${s}s`
+  if (s < 3600) return `${Math.floor(s / 60)}m ${s % 60}s`
+  return `${Math.floor(s / 3600)}h ${Math.floor((s % 3600) / 60)}m`
+}
+
+/** @param {number} n */
+const short = n => (n >= 1e6 ? `${Math.round(n / 1e5) / 10}M` : n >= 1000 ? `${Math.round(n / 1000)}k` : String(n))
+
+const SHOWN = 2
+const TOAST_MAX = 120
+
+/** One clean line: control characters and line breaks become a space. @param {unknown} v */
+const oneLine = v => (v == null ? '' : String(v)).replace(/[\x00-\x1f\x7f\u2028\u2029]+/g, ' ').replace(/ {2,}/g, ' ').trim()
+
+/** "A, B +1": the first names, then how many more. @param {string[]} names */
+const names = names => (names.length > SHOWN ? `${names.slice(0, SHOWN).join(', ')} +${names.length - SHOWN} more` : names.join(', '))
+
+/**
+ * One batched toast line for the board's events and the finished runs, or null
+ * when there is nothing to say. Order: sprint finished, runs done, ready, blocked.
+ * Names are task labels (else a short title); more than two become "+N more". Under
+ * about 120 characters: the run's time and tokens are dropped first, then the end is cut.
+ * @param {ReadonlyArray<import('./board-model.js').BoardEvent>} events
+ * @param {ReadonlyArray<ReturnType<typeof finishedRuns>[number]>} runs
+ * @returns {string | null}
+ */
+export function toastText(events, runs) {
+  const ev = Array.isArray(events) ? events : []
+  const rs = Array.isArray(runs) ? runs : []
+  /** @param {any} e */
+  const nameOf = e => oneLine(e.label) || oneLine(e.title).slice(0, 24) || 'task'
+  const sprints = ev.filter(e => e.kind === 'sprint-done').map(e => oneLine(/** @type {any} */ (e).group) || 'Sprint')
+  const ready = ev.filter(e => e.kind === 'ready').map(nameOf)
+  const blocked = ev.filter(e => e.kind === 'blocked').map(nameOf)
+  /** @param {boolean} detail */
+  const build = detail => {
+    /** @type {string[]} */
+    const parts = []
+    if (sprints.length) parts.push(`${names(sprints)} finished`)
+    const done = rs.filter(r => r.status !== 'failed')
+    const failed = rs.filter(r => r.status === 'failed')
+    /** @param {typeof rs} list @param {string} word */
+    const runPart = (list, word) => {
+      const one = list[0]
+      if (!one) return
+      if (list.length === 1 && detail) {
+        const who = [oneLine(one.label), oneLine(one.role)].filter(Boolean).join(' ') || oneLine(one.description).slice(0, 24) || 'agent'
+        parts.push(`${word}: ${who} · ${clock(one.durationMs)}${one.tokens > 0 ? ` · ${short(one.tokens)} tokens` : ''}`)
+      } else parts.push(`${word}: ${names(list.map(r => oneLine(r.label) || oneLine(r.role) || oneLine(r.description).slice(0, 24) || 'agent'))}`)
+    }
+    runPart(done, 'Done')
+    runPart(failed, 'Failed')
+    if (ready.length) parts.push(`Ready: ${names(ready)}`)
+    if (blocked.length) parts.push(`Blocked: ${names(blocked)}`)
+    return parts.join(' · ')
+  }
+  const full = build(true)
+  if (!full) return null
+  const text = full.length <= TOAST_MAX ? full : build(false)
+  return text.length <= TOAST_MAX ? text : `${text.slice(0, TOAST_MAX - 1)}…`
+}
+
+// ---------- Notifications: batching, cooldown and the off switch (pure) ----------
+
+const SEEN_MS = 60000 // the same task+kind or run is not told twice within this
+const TOAST_EVERY_MS = 10000 // at most one toast per this
+const PENDING_MAX = 20 // events and runs kept for the next allowed toast
+
+/**
+ * True when project.md has a line `Notifications: off` (any case, an optional list
+ * mark before it). Lines inside a fenced code block and a leading BOM are ignored.
+ * @param {unknown} text
+ */
+export function notificationsOff(text) {
+  if (typeof text !== 'string') return false
+  let fenced = false
+  for (const line of text.replace(/^\uFEFF/, '').split(/\r?\n/)) {
+    if (/^[ \t]*(```|~~~)/.test(line)) fenced = !fenced
+    else if (!fenced && /^[ \t>*-]*notifications[ \t]*:[ \t]*off[ \t\r]*$/i.test(line)) return true
+  }
+  return false
+}
+
+/**
+ * Remembers the last board and runs, and says what to toast on each look. The
+ * first look only stores (silent). `tick` returns the text to show now, or null.
+ * It never throws. Events seen in the last 60 s are dropped; what is not shown
+ * yet (a toast was less than 10 s ago) waits, up to 20 each. With `on` false
+ * nothing waits and nothing is shown, but the looks are still stored.
+ * @param {{ now?: () => number }} [options]
+ */
+export function createNotifier(options = {}) {
+  const clockNow = options.now ?? Date.now
+  /** @type {ReturnType<typeof parse> | null} */
+  let board = null
+  let boardText = ''
+  /** @type {Record<string, Run> | null} */
+  let prevRuns = null
+  /** @type {Map<string, number>} */
+  const seen = new Map()
+  /** @type {import('./board-model.js').BoardEvent[]} */
+  let events = []
+  /** @type {ReturnType<typeof finishedRuns>} */
+  let done = []
+  let lastToast = -Infinity
+
+  /** @param {{ board?: string | null, runs?: Record<string, Run> | null, on?: boolean, at?: number }} look */
+  function tick(look) {
+    try {
+      const at = typeof look.at === 'number' ? look.at : clockNow()
+      // An empty or failed read of the board changes nothing.
+      const text = typeof look.board === 'string' && look.board.trim() ? look.board : null
+      const nextBoard = text === null ? board : text === boardText && board ? board : parse(text)
+      if (text !== null) boardText = text
+      const nextRuns = look.runs && typeof look.runs === 'object' ? Object.fromEntries(Object.entries(look.runs).map(([k, r]) => [k, { ...r }])) : prevRuns
+      const first = board === null && prevRuns === null
+      const newEvents = first || !board || !nextBoard ? [] : diffBoard(board, nextBoard)
+      const newRuns = first ? [] : finishedRuns(prevRuns, nextRuns)
+      board = nextBoard
+      prevRuns = nextRuns
+      // A clock that went back: forget the cooldown and the seen marks from the future.
+      if (at < lastToast) lastToast = -Infinity
+      for (const [k, t] of seen) if (at - t >= SEEN_MS || t > at) seen.delete(k)
+      if (!look.on) {
+        events = []
+        done = []
+        return null
+      }
+      /** @param {string} key */
+      const fresh = key => {
+        if (seen.has(key)) return false
+        seen.set(key, at)
+        return true
+      }
+      for (const e of newEvents) if (fresh(e.kind === 'sprint-done' ? `sprint-done:${e.group}` : `${e.kind}:${e.id}`)) events.push(e)
+      for (const r of newRuns) if (fresh(`run:${r.id}`)) done.push(r)
+      events = events.slice(-PENDING_MAX)
+      done = done.slice(-PENDING_MAX)
+      // A negative time is not a real clock reading: keep what waits for the next look.
+      if ((!events.length && !done.length) || at < 0 || at - lastToast < TOAST_EVERY_MS) return null
+      const shown = toastText(events, done)
+      events = []
+      done = []
+      lastToast = at
+      return shown
+    } catch {
+      return null
+    }
+  }
+  return { tick }
 }

@@ -312,3 +312,85 @@ export const roleName = r =>
 
 /** The stage of an owner; owners not listed build. @param {string} owner */
 export const stageOf = owner => STAGES.find(s => s.roles.includes(owner)) ?? STAGES[2]
+
+// ---------- Changes between two reads of the board ----------
+
+/**
+ * @typedef {{ kind: 'ready' | 'blocked', id: number, label: string, title: string, group: string }
+ *   | { kind: 'sprint-done', group: string, total: number }} BoardEvent
+ */
+
+/**
+ * What changed for the team between two parsed boards (the output of `parse`).
+ * `ready`: a task that was not ready is ready now (a freed one, a reopened one, or
+ * a new one that starts ready). `blocked`: a task that was not blocked now is.
+ * `sprint-done`: every task of a sprint is done and was not before. Done tasks,
+ * edits, and new tasks that are already done or blocked give nothing. No `prev`
+ * (the first read) gives nothing. Tasks are matched by label (as written, kept in
+ * order when it repeats), else by title text; leftover unlabelled tasks of a group
+ * pair by position when both sides have the same number (a rename). Pure: no I/O.
+ * @param {{ tasks: Task[], groups?: Group[] } | null | undefined} prev
+ * @param {{ tasks: Task[], groups?: Group[] } | null | undefined} next
+ * @returns {BoardEvent[]}
+ */
+export function diffBoard(prev, next) {
+  if (!prev || !next || !Array.isArray(prev.tasks) || !Array.isArray(next.tasks)) return []
+  /** @param {string} s */
+  const norm = s => String(s ?? '').trim().toLowerCase().replace(/\s+/g, ' ')
+  /** @param {Map<string, Task[]>} m @param {string} k @param {Task} t */
+  const push = (m, k, t) => {
+    const l = m.get(k)
+    if (l) l.push(t)
+    else m.set(k, [t])
+  }
+  /** @type {Map<string, Task[]>} */
+  const byLabel = new Map()
+  /** @type {Map<string, Task[]>} */
+  const byTitle = new Map()
+  for (const t of prev.tasks) {
+    if (t.label) push(byLabel, t.label, t)
+    push(byTitle, norm(t.title), t)
+  }
+  const used = new Set()
+  /** @param {Map<string, Task[]>} m @param {string} k */
+  const take = (m, k) => {
+    const hit = m.get(k)?.find(t => !used.has(t))
+    if (hit) used.add(hit)
+    return hit
+  }
+  /** @type {BoardEvent[]} */
+  const ready = []
+  /** @type {BoardEvent[]} */
+  const blocked = []
+  /** @type {Map<Task, Task | undefined>} */
+  const match = new Map()
+  for (const t of next.tasks) match.set(t, (t.label ? take(byLabel, t.label) : undefined) ?? take(byTitle, norm(t.title)))
+  // An unlabelled task that was renamed: when a group has as many leftover unlabelled
+  // tasks on each side, pair them by position so the rename is not a new task.
+  /** @type {Map<string, Task[]>} */
+  const lostNext = new Map()
+  /** @type {Map<string, Task[]>} */
+  const lostPrev = new Map()
+  for (const t of next.tasks) if (!t.label && !match.get(t)) push(lostNext, String(t.group), t)
+  for (const t of prev.tasks) if (!t.label && !used.has(t)) push(lostPrev, String(t.group), t)
+  for (const [g, list] of lostNext) {
+    const old = lostPrev.get(g)
+    if (old && old.length === list.length) list.forEach((t, i) => match.set(t, old[i]))
+  }
+  for (const t of next.tasks) {
+    const before = match.get(t)
+    const info = { id: t.id, label: leadingLabel(t.title), title: t.title, group: t.group }
+    if (t.status === 'ready' && before?.status !== 'ready') ready.push({ kind: 'ready', ...info })
+    else if (t.status === 'blocked' && before && before.status !== 'blocked') blocked.push({ kind: 'blocked', ...info })
+  }
+  /** @type {BoardEvent[]} */
+  const sprints = []
+  /** @param {{ tasks: Task[] }} b @param {string} name */
+  const groupTasks = (b, name) => b.tasks.filter(t => t.group === name)
+  for (const g of next.groups ?? []) {
+    if (g.kind !== 'sprint' || g.tasks.length === 0 || !g.tasks.every(t => t.status === 'done')) continue
+    const was = groupTasks(prev, g.name)
+    if (was.length > 0 && !was.every(t => t.status === 'done')) sprints.push({ kind: 'sprint-done', group: g.name, total: g.tasks.length })
+  }
+  return [...sprints, ...ready, ...blocked]
+}
