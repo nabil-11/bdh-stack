@@ -24,6 +24,17 @@ type Board = { updated: string; groups: Group[]; tasks: Task[] }
 
 const NOT_BLOCKED = new Set(['', 'nothing', 'none', 'n/a', 'na', '-', '—', 'no'])
 
+// A task line is "title — owner: x — evidence: y — blocked by: z", and may carry
+// other fields ("— files: ...", "— notes: ..."). Split before any " — name:" (up
+// to three words); only owner, evidence and blocked by are kept.
+const FIELD_SPLIT = /\s(?:—|–|--)\s(?=[a-z][a-z-]*(?: [a-z-]+){0,2}:)/i
+
+// "designer, then qa" is the designer's task: the first role word, hyphens kept.
+function ownerOf(value: string): string {
+  const v = value.toLowerCase().replace(/`/g, '').replace(/^\s*team[\s_]lead\b/, 'team-lead')
+  return /[a-z][a-z0-9_-]*/.exec(v)?.[0].replace(/[-_]+$/, '') || 'unassigned'
+}
+
 function parse(text: string): Board {
   const groups: Group[] = []
   const tasks: Task[] = []
@@ -52,15 +63,15 @@ function parse(text: string): Board {
       current = { name: 'Tasks', goal: '', kind: 'other', tasks: [] }
       groups.push(current)
     }
-    const parts = (item[2] ?? '').split(/\s(?:—|–|--)\s(?=(?:owner|evidence|blocked by):)/i)
+    const parts = (item[2] ?? '').split(FIELD_SPLIT)
     let owner = 'unassigned'
     let blockedBy = ''
     for (const part of parts.slice(1)) {
-      const field = /^(owner|evidence|blocked by):\s*([\s\S]*)$/i.exec(part)
+      const field = /^([a-z][a-z -]*?):\s*([\s\S]*)$/i.exec(part)
       if (!field) continue
       const key = (field[1] ?? '').toLowerCase()
       const value = (field[2] ?? '').trim()
-      if (key === 'owner') owner = value || 'unassigned'
+      if (key === 'owner') owner = ownerOf(value)
       if (key === 'blocked by') blockedBy = value
     }
     const done = item[1] !== ' '
@@ -70,7 +81,7 @@ function parse(text: string): Board {
       id: tasks.length + 1,
       label: (/^T(\d+)\b/i.exec(title)?.[0] ?? '').toLowerCase(),
       title,
-      owner: owner.toLowerCase(),
+      owner,
       blockedBy,
       group: current.name,
       status: done ? 'done' : free ? 'ready' : 'blocked',
@@ -150,6 +161,8 @@ const cut = (s: string, n: number) => (s.length > n ? s.slice(0, Math.max(1, n -
 const stageOf = (owner: string) => STAGES.find(s => s.roles.includes(owner)) ?? STAGES[2]!
 
 let board: Board | null = null
+let planetUrl = '' // the interactive planet's address once its server is up
+let planetStarting: Promise<string> | null = null
 let missing = false
 let seen = -1
 let showDone = false
@@ -216,8 +229,11 @@ const face = (k: number) => {
   pitch = CONTINENT[k]!.la
 }
 
-function planet(tasks: Task[]): string {
+// `size` is the width and height it is drawn at. The picture keeps its own 420
+// units, so a small one gets larger type and only a few short labels.
+function planet(tasks: Task[], size = 420): string {
   const S = 420
+  const small = size < S
   const C = S / 2
   const R = 140
   const cy = Math.cos(yaw), sy = Math.sin(yaw), cp = Math.cos(pitch), sp = Math.sin(pitch)
@@ -242,7 +258,7 @@ function planet(tasks: Task[]): string {
   }
   const out: string[] = []
   out.push(
-    `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${S} ${S}" width="${S}" height="${S}" font-family="Inter,Segoe UI,sans-serif">`,
+    `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${S} ${S}" width="${size}" height="${size}" font-family="Inter,Segoe UI,sans-serif">`,
     `<defs><radialGradient id="a"><stop offset=".7" stop-color="#6496ff" stop-opacity=".3"/><stop offset="1" stop-color="#6496ff" stop-opacity="0"/></radialGradient>`,
     `<radialGradient id="b" cx=".3" cy=".25"><stop offset="0" stop-color="#1a2a5c"/><stop offset="1" stop-color="#050916"/></radialGradient></defs>`,
     `<rect width="${S}" height="${S}" rx="16" fill="#04060c"/>`,
@@ -255,7 +271,11 @@ function planet(tasks: Task[]): string {
   out.push(`<path d="${stars}" fill="#fff" opacity=".5"/>`, `<circle cx="${C}" cy="${C}" r="${R * 1.38}" fill="url(#a)"/>`)
 
   // Satellites: one per owner on the board, on its own tilted orbit.
+  // Busiest first: the six with the most open tasks carry a short label, the
+  // rest are dots.
+  const open = (o: string) => tasks.filter(t => t.owner === o && t.status !== 'done').length
   const owners = [...new Set(tasks.map(t => t.owner))]
+  const named = new Set([...owners].sort((a, b) => open(b) - open(a)).slice(0, 6))
   const orbit = (i: number, t: number): V => {
     const r = 1.27 + i * 0.022
     const inc = (((i * 23) % 60) - 30) * RAD
@@ -274,11 +294,14 @@ function planet(tasks: Task[]): string {
       const busy = tasks.filter(t => t.owner === o && t.status === 'ready').length
       const op = front ? 1 : 0.45
       if (busy) out.push(`<circle cx="${f(q[0])}" cy="${f(q[1])}" r="10" fill="${color}" opacity="${0.25 * op}"/>`)
-      out.push(`<circle cx="${f(q[0])}" cy="${f(q[1])}" r="4.5" fill="${color}" opacity="${op}"/>`)
-      if (front)
+      const label = named.has(o)
+      out.push(`<circle cx="${f(q[0])}" cy="${f(q[1])}" r="${label ? 4.5 : 3}" fill="${color}" opacity="${op}"/>`)
+      if (front && label) {
+        const right = q[0] <= C
         out.push(
-          `<text x="${f(q[0] + 9)}" y="${f(q[1] + 4)}" font-size="11" fill="#aab3c7">${xml(roleName(o))}${busy ? ` · ${busy} ready` : ''}</text>`,
+          `<text x="${f(q[0] + (right ? 9 : -9))}" y="${f(q[1] + 4)}" text-anchor="${right ? 'start' : 'end'}" font-size="${small ? 17 : 12}" fill="#aab3c7">${xml(cut(roleName(o), 14))}</text>`,
         )
+      }
     })
   sats(false)
   out.push(`<circle cx="${C}" cy="${C}" r="${R}" fill="url(#b)"/>`)
@@ -344,7 +367,7 @@ function planet(tasks: Task[]): string {
     if (q[2] < 0.2) return
     const op = Math.min(1, q[2] * 1.3) * (focus < 0 || focus === k ? 1 : 0.35)
     out.push(
-      `<text x="${f(q[0])}" y="${f(q[1])}" text-anchor="middle" font-size="14" font-weight="700" fill="${STAGES[k]!.color}" opacity="${op.toFixed(2)}">${STAGES[k]!.name}</text>`,
+      `<text x="${f(q[0])}" y="${f(q[1])}" text-anchor="middle" font-size="${small ? 20 : 14}" font-weight="700" fill="${STAGES[k]!.color}" opacity="${op.toFixed(2)}">${STAGES[k]!.name}</text>`,
     )
   })
 
@@ -386,11 +409,113 @@ async function load($: any, root: string): Promise<boolean> {
   return true
 }
 
+// ---------- The interactive planet: scripts/planet.js, in the browser ----------
+// A small local server (127.0.0.1 only) that serves the page and the board as
+// JSON. It is started once per session, kept alive by the loop that reads its
+// output, and stopped with the module. It needs `node` on the PATH.
+function startPlanet($: any, root: string): Promise<string> {
+  if (planetUrl) return Promise.resolve(planetUrl)
+  if (planetStarting) return planetStarting
+  const starting = new Promise<string>((resolve, reject) => {
+    void (async () => {
+      let found = false
+      let said = ''
+      let err = ''
+      try {
+        const child = $.process.spawn({ argv: ['node', `${$.plugin.root}/scripts/planet.js`, root, '--no-open'] })
+        for await (const piece of child as AsyncIterable<{ stream?: string; text?: string }>) {
+          if (typeof piece.text !== 'string') continue
+          if (piece.stream === 'stderr') {
+            err = (err + piece.text).slice(-300)
+            continue
+          }
+          if (found) continue
+          said += piece.text
+          const hit = /PLANET_URL (\S+)/.exec(said)
+          if (hit) {
+            found = true
+            planetUrl = hit[1] ?? ''
+            resolve(planetUrl)
+            $.ui.invalidate('ui.render')
+          }
+        }
+        if (!found) reject(new Error(err.trim() || 'the planet server stopped before it was ready'))
+      } catch (e) {
+        if (!found) reject(e instanceof Error ? e : new Error(String(e)))
+      } finally {
+        // The server is gone: the next /team-planet starts a new one.
+        planetUrl = ''
+        planetStarting = null
+        $.ui.invalidate('ui.render')
+      }
+    })()
+  })
+  planetStarting = starting
+  // A server that never says its address must not hold the command forever.
+  return Promise.race([
+    starting,
+    $.clock.sleep(10000).then((): string => {
+      throw new Error('the planet server did not start in 10 s')
+    }),
+  ])
+}
+
+async function openInBrowser($: any, url: string) {
+  let platform: string = (await $.session.info().catch(() => ({})))?.platform ?? 'unknown'
+  if (platform === 'unknown') {
+    const r = await $.process.run(['node', '-p', 'process.platform']).catch(() => null)
+    const p = r?.stdout?.trim()
+    platform = p === 'win32' ? 'windows' : p === 'darwin' ? 'macos' : 'linux'
+  }
+  const argv = platform === 'windows' ? ['cmd', '/c', 'start', '', url] : platform === 'macos' ? ['open', url] : ['xdg-open', url]
+  try {
+    await $.process.run(argv, { timeoutMs: 10000 })
+  } catch {
+    // No browser to open: the address is in the reply, the person can open it.
+  }
+}
+
+// The call-style window: a small chromeless app window with the compact planet
+// (`#mini`), opened by `planet.js --open-window`. If that fails, the old way:
+// the full page in the default browser. Says which one it was.
+async function openPlanetWindow($: any, url: string): Promise<'window' | 'browser'> {
+  try {
+    const r = await $.process.run(['node', `${$.plugin.root}/scripts/planet.js`, '--open-window', `${url}#mini`], { timeoutMs: 10000 })
+    if (r.exitCode === 0) return 'window'
+  } catch {
+    // Fall back to the browser below.
+  }
+  await openInBrowser($, url)
+  return 'browser'
+}
+
+let opening = false
+let note = '' // what the last press of "Open planet window" did, shown in the pane
+async function openFromPane($: any) {
+  if (opening) return
+  opening = true
+  note = 'Opening the planet window…'
+  $.ui.invalidate('ui.render')
+  try {
+    const url = await startPlanet($, await $.session.root())
+    note = (await openPlanetWindow($, url)) === 'window' ? '' : `Opened in your browser: ${url}`
+  } catch (e) {
+    note = `Could not start the planet: ${e instanceof Error ? e.message : String(e)}`
+  } finally {
+    opening = false
+    $.ui.invalidate('ui.render')
+  }
+}
+
 export const register: Register = on => {
   on('session.start', async ($, e, next) => {
     await $.command.register({
       name: 'team-map',
       description: 'Show the team board as a workflow beside the chat',
+    })
+    await $.command.register({
+      name: 'team-planet',
+      description: 'Open the team planet in a small window (full: in your browser)',
     })
     const root = await $.session.root()
     await load($, root)
@@ -414,6 +539,22 @@ export const register: Register = on => {
     const t = board.tasks
     const done = t.filter(x => x.status === 'done').length
     return { text: `Team map opened: ${done}/${t.length} done, ${t.filter(x => x.status === 'blocked').length} blocked.` }
+  })
+
+  on('command.run', { command: 'team-planet' }, async ($, e) => {
+    try {
+      const url = await startPlanet($, await $.session.root())
+      if (/^\s*full\b/i.test(e.args ?? '')) {
+        await openInBrowser($, url)
+        return { text: `Planet opened in your browser: ${url}` }
+      }
+      const how = await openPlanetWindow($, url)
+      return {
+        text: how === 'window' ? `Planet window opened: ${url} (/team-planet full for the whole page)` : `Planet opened in your browser: ${url}`,
+      }
+    } catch (e) {
+      return { text: `Could not start the planet: ${e instanceof Error ? e.message : String(e)}. It needs node on your PATH.` }
+    }
   })
 
   on('ui.render', { component: 'Pane', requestId: PANE }, async ($, e) => {
@@ -510,26 +651,27 @@ export const register: Register = on => {
         {Svg && (
           <Box flexDirection="column" marginTop={1}>
             <Svg
-              source={planet(pool)}
+              width={260}
+              height={260}
+              source={planet(pool, 260)}
               alt={`The board as a planet: ${STAGES.map(s => s.name).join(', ')} as continents, ${done} tasks done, ${open - blocked} ready, ${blocked} blocked`}
             />
             <Box flexDirection="row" gap={1} flexWrap="wrap" marginTop={1}>
               <Button label="◀" variant="secondary" onPress={() => { yaw += 40 * RAD; focus = -1; redraw() }} />
               <Button label="▶" variant="secondary" onPress={() => { yaw -= 40 * RAD; focus = -1; redraw() }} />
-              {STAGES.map((s, k) => (
-                <Button
-                  key={s.key}
-                  label={s.name}
-                  variant={focus === k ? 'primary' : 'secondary'}
-                  onPress={() => {
-                    focus = focus === k ? -1 : k
-                    if (focus >= 0) face(k)
-                    redraw()
-                  }}
-                />
-              ))}
               <Button label={spin ? 'Stop' : 'Spin'} variant={spin ? 'primary' : 'secondary'} onPress={() => { spin = !spin; redraw() }} />
             </Box>
+            {/* The window is the main interactive view: stages, tasks and details are there. */}
+            <Box marginTop={1}>
+              <Button
+                label={opening ? 'Opening…' : 'Open planet window'}
+                variant="primary"
+                onPress={() => {
+                  void openFromPane($)
+                }}
+              />
+            </Box>
+            {note && <Text dimColor>{note}</Text>}
           </Box>
         )}
         <Box flexDirection="row" gap={1}>
@@ -608,6 +750,9 @@ export const register: Register = on => {
         <Box marginTop={1}>
           <Text dimColor>○ to do  ⏸ blocked  ✓ done · live from {BOARD}</Text>
         </Box>
+        <Text dimColor wrap="truncate-end">
+          {`Planet window: /team-planet (full: /team-planet full)${planetUrl ? ` · ${planetUrl}` : ''}`}
+        </Text>
       </Box>
     )
   })

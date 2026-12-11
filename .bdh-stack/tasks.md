@@ -1,6 +1,6 @@
 # Team board
 
-Updated: 2026-11-30
+Updated: 2026-12-11
 
 ## Sprint 1: See the board as a page
 Ships: `/bdh-stack:board`, a live kanban and table of `.bdh-stack/tasks.md`, in v0.6.0
@@ -13,8 +13,8 @@ Ships: `/bdh-stack:board`, a live kanban and table of `.bdh-stack/tasks.md`, in 
 ## Backlog
 - [x] Quote the `description` value in `commercial.md`, so its frontmatter parses and it runs read-only on Sonnet — owner: backend — evidence: `plugins/bdh-stack/agents/commercial.md:3`, 3 real runs on Opus with Write and Edit — blocked by: nothing
 - [x] Add a frontmatter check that parses every agent and skill file as YAML — owner: qa — evidence: `claude plugin validate` passed with `commercial.md:3` broken — blocked by: nothing
-- [ ] Run the check on every push — owner: release — evidence: no CI files in the repo — blocked by: nothing
-- [ ] Test the paths no run has covered: a private starting-facts profile, a sprint closing through `/bdh-stack:done`, `hire` step 6, and Claude acting on the note restored after `/clear` — owner: qa — evidence: no test files in the repo, 0 real runs of `start` or `hire` — blocked by: nothing
+- [x] Run the check on every push — owner: release — evidence: `.github/workflows/test.yml` runs `node --test` on push and pull request — blocked by: nothing
+- [ ] Test the paths no run has covered: a private starting-facts profile, a sprint closing through `/bdh-stack:done`, `hire` step 6, and Claude acting on the note restored after `/clear` — owner: qa — evidence: one test file (`tests/frontmatter.test.js`), no parser, planet or handoff tests, 0 real runs of `start` or `hire` — blocked by: nothing
 - [ ] Check whether `qa` edits only test files, because that limit is only an instruction — owner: security — evidence: `plugins/bdh-stack/agents/qa.md:4` allows Edit and Write — blocked by: nothing
 - [ ] Find out why `researcher` ran on Haiku in 2 runs when its file says Sonnet — owner: researcher — evidence: `plugins/bdh-stack/agents/researcher.md`, session transcripts — blocked by: nothing
 - [x] Decide whether to go public — owner: ceo — evidence: CEO says go public by cleaning this repo, after v0.6.0 ships — blocked by: nothing
@@ -24,3 +24,15 @@ Ships: `/bdh-stack:board`, a live kanban and table of `.bdh-stack/tasks.md`, in 
 - [ ] Clean install test from the public URL — owner: qa — evidence: `README.md:17` — blocked by: the repo going public
 - [x] Add a `.gitignore` with `.bdh-stack/handoff*.md`, as the README tells users to — owner: release — evidence: no `.gitignore`, `README.md` under Your project's files — blocked by: nothing
 - [ ] Hold the LinkedIn posts with the install link until the repo can be installed by others — owner: commercial — evidence: the repo was private at the last check — blocked by: the clean install test
+- [ ] Fix the crash in Sprint only mode when a sprint task is blocked by a task outside the sprint: skip dependencies not in the pool — owner: backend — evidence: `plugins/bdh-stack/hooks/register.tsx:325-331` builds `byId` and `at` from `pool` only — blocked by: nothing
+- [ ] Confirm the hooks-module facts: minimum Claude Code version for modules and `Svg`, whether a module may import a sibling file, and the plugin directory's rules for modules; put the minimum version in the README — owner: researcher — evidence: `README.md:31`, `claude plugin validate` warning on `hooks/hooks.json` modules — blocked by: nothing
+- [ ] Move `parse()` and `link()` into a plain module that `node --test` can load — owner: backend — evidence: `register.tsx:27-106`, no tests for them — blocked by: Confirm the hooks-module facts
+- [ ] Add `tests/board.test.js`: CRLF, sprint headings, BOM, not-blocked words, T-id and phrase links, Next up picking the task that frees the most, the Sprint only crash — owner: qa — evidence: `tests/` holds only `frontmatter.test.js` — blocked by: Move `parse()` and `link()`
+- [ ] Unblock a task by itself when every linked blocker is done, instead of only by its `blocked by` text — owner: backend — evidence: `register.tsx:67,76`, `README.md:208` — blocked by: Add `tests/board.test.js`
+- [ ] Redraw `docs/team-map.svg` to match the pane, fix its `/bdh-stack:team-map` to `/team-map`, and add an illustration of the planet — owner: designer — evidence: `docs/team-map.svg:10`, `README.md:22` — blocked by: nothing
+- [ ] Fix the README where it contradicts the code: Next up at line 187, task lookup at line 208, and the `Frees N` line in the What you see table — owner: release — evidence: `README.md:162` vs `:187`, `:208` — blocked by: Unblock a task by itself
+- [ ] Run `claude plugin validate` in CI, or say in the README that it is a local check — owner: release — evidence: `.github/workflows/test.yml:15`, `.bdh-stack/project.md` Full check — blocked by: nothing
+- [ ] Test that the `plugin.json` version equals the README badge, that every command the README names exists, and that the README role table matches each agent's `model:` — owner: qa — evidence: `tests/frontmatter.test.js:147` checks only semver — blocked by: nothing
+- [ ] Bring the board up to date: a done Sprint 2 for the Team map pane and planet, and a note that Sprint 1's board page was replaced — owner: team-lead — evidence: `.bdh-stack/tasks.md:5-11`, `git show --stat 09fceeb` — blocked by: nothing
+- [ ] Make `restore-handoff.js` safe to fail, and test it with a temp project folder — owner: backend — evidence: `plugins/bdh-stack/scripts/restore-handoff.js:7-10` has no try/catch — blocked by: nothing
+- [ ] Keep, label or remove `docs/prototypes/team-planet.html` before the repo goes public — owner: release — evidence: `docs/prototypes/team-planet.html:7` loads Google Fonts, nothing links to it — blocked by: nothing

@@ -1,7 +1,7 @@
 # BDH-STACK
 
 [![Licence: MIT](https://img.shields.io/badge/licence-MIT-blue.svg)](LICENSE)
-[![Version 0.8.0](https://img.shields.io/badge/version-0.8.0-informational.svg)](plugins/bdh-stack/.claude-plugin/plugin.json)
+[![Version 0.9.0](https://img.shields.io/badge/version-0.9.0-informational.svg)](plugins/bdh-stack/.claude-plugin/plugin.json)
 [![test](https://github.com/nabil-11/bdh-stack/actions/workflows/test.yml/badge.svg)](https://github.com/nabil-11/bdh-stack/actions/workflows/test.yml)
 
 A [Claude Code](https://code.claude.com) plugin that builds a virtual team for each project, plans its sprints and release, and shows the board live beside your chat.
@@ -120,6 +120,7 @@ For a large request, see [Sprints](#sprints). The team does not commit, push, me
 | `/bdh-stack:devil <choice>` | Argues the opposite side, finds bugs, and gives the best solution |
 | `/bdh-stack:done [what comes next]` | Closes a task or sprint, then tells you to run `/clear` or `/compact` |
 | `/team-map` | Reopens the Team map pane |
+| `/team-planet` | Opens the team planet in a small window, like a call window. `/team-planet full` opens the whole page in your browser |
 
 To call one role directly, use `@agent-bdh-stack:<role>`.
 
@@ -157,7 +158,9 @@ The Team map draws the board (`.bdh-stack/tasks.md`) as a workflow in a pane bes
 
 **When it opens.** At the start of a session, if the project already has a board, the pane opens by itself. If the board is created later in the session, or you closed the pane, run `/team-map`. Without a board the pane says so and points you to `/bdh-stack:start` and `/bdh-stack:team`. Close it with the pane's own close control in Claude Code.
 
-**The planet.** In the VS Code extension and the desktop app, the pane opens with the board drawn as a planet. Each stage is a continent in its colour, each task a light on it (green and pulsing when ready, red ringed when blocked, small when done), and each owner a satellite. A red moving arc joins a blocked task to the task it waits on, when its `blocked by` names one (`T2`, or words from that task's title). Turn it with ◀ ▶, press a stage to face that continent and list only its tasks, or press Spin. The terminal draws no pictures, so there the pane stays text.
+**The planet.** In the VS Code extension and the desktop app, the pane opens with the board drawn as a planet. Each stage is a continent in its colour, each task a light on it (green and pulsing when ready, red ringed when blocked, small when done), and each owner a satellite. A red moving arc joins a blocked task to the task it waits on, when its `blocked by` names one (`T2`, or words from that task's title). Turn it with ◀ ▶ or press Spin. The terminal draws no pictures, so there the pane stays text.
+
+**The planet window.** The planet in the pane is a small picture: the six busiest agents are named, the rest are dots. For the full view, press **Open planet window** in the pane or run `/team-planet`: a small window with no browser bars opens, like a call window, with the planet and the board in it. In it you can drag the planet to turn it and hover or click a task or an agent for its details. It uses Edge or Chrome (Chromium on Linux) when you have one, and your default browser otherwise. `/team-planet full` opens the whole page, with the side panel for progress, the next move and the crew and a filter for the task list, in your normal browser. Both follow `tasks.md` every 2 seconds, so they stay live while the team works. They need `node` on your PATH. The page is served from your own machine (127.0.0.1 only) by a small server that Claude Code starts with the first `/team-planet` and stops when the session ends; the page loads nothing from the internet. Running it again reopens the same address.
 
 **Next up** is the ready task that frees the most blocked tasks after it; on a tie, the first in workflow order.
 
