@@ -1,7 +1,7 @@
 # BDH-STACK
 
 [![Licence: MIT](https://img.shields.io/badge/licence-MIT-blue.svg)](LICENSE)
-[![Version 0.9.0](https://img.shields.io/badge/version-0.9.0-informational.svg)](plugins/bdh-stack/.claude-plugin/plugin.json)
+[![Version 0.10.0](https://img.shields.io/badge/version-0.10.0-informational.svg)](plugins/bdh-stack/.claude-plugin/plugin.json)
 [![test](https://github.com/nabil-11/bdh-stack/actions/workflows/test.yml/badge.svg)](https://github.com/nabil-11/bdh-stack/actions/workflows/test.yml)
 
 A [Claude Code](https://code.claude.com) plugin that builds a virtual team for each project, plans its sprints and release, and shows the board live beside your chat.
@@ -16,11 +16,8 @@ Most AI teams are a fixed list of roles. BDH-STACK works in two steps:
 - A team picked for your project: only the core roles it needs, plus specialists hired from the web.
 - One owner per task, and a board of sprints in `.bdh-stack/tasks.md`.
 - A devil's advocate for any choice: `/bdh-stack:devil`.
-- A live Team map pane beside the chat: workflow, next task, what is blocked.
+- A Team map pane beside the chat with one button that opens the planet window: the board drawn live as a planet.
 - Fewer tokens: each request runs only the roles it needs, and `/bdh-stack:done` cleans up between tasks.
-
-<p align="center"><img src="docs/team-map.svg" alt="The Team map pane beside the chat: the workflow Decide, Plan, Build, Check and Ship, a Next up box with the first ready task, and a blocked task that shows what it waits on" width="760"></p>
-<p align="center"><em>The Team map pane. An illustration of the real output.</em></p>
 
 ## Contents
 
@@ -65,9 +62,9 @@ You can skip `start`. If a project has no `.bdh-stack/project.md`, `team` writes
 <p align="center"><img src="docs/team-run.svg" alt="A chat running /bdh-stack:team add password reset, followed by the team's report by role: what each role did, the test results, what is still open and what the user must decide" width="760"></p>
 <p align="center"><em>A request and its report. An illustration of the real output.</em></p>
 
-1. **Start.** `/bdh-stack:start` builds the team, you OK it, and Sprint 1 is written to `.bdh-stack/tasks.md`. `/team-map` opens the Team map beside the chat. In later sessions it opens by itself.
+1. **Start.** `/bdh-stack:start` builds the team, you OK it, and Sprint 1 is written to `.bdh-stack/tasks.md`. `/team-map` opens the Team map pane beside the chat. In later sessions it opens by itself.
 2. **Ask.** `/bdh-stack:team add password reset` picks a size, then runs only the roles the request needs. Owners build, `qa` checks, and `security` joins because sign-in is sensitive.
-3. **Watch the map.** Tasks move from to do to done as the team works, and Next up shows the first ready task.
+3. **Watch the planet.** Press **Open planet window** in the pane. Tasks move from to do to done as the team works.
 4. **Read the report.** The main session answers by role: what each did, the test results, what is open, and what you must decide. Nothing is committed or pushed.
 5. **Close.** `/bdh-stack:done` ticks the board, reports uncommitted work, and gives you one line to run: `/clear` or `/compact`. After `/clear`, a short handoff comes back on its own.
 
@@ -119,7 +116,7 @@ For a large request, see [Sprints](#sprints). The team does not commit, push, me
 | `/bdh-stack:hire <concept, theme or task>` | Searches for an agent the work needs, then adds it to the team |
 | `/bdh-stack:devil <choice>` | Argues the opposite side, finds bugs, and gives the best solution |
 | `/bdh-stack:done [what comes next]` | Closes a task or sprint, then tells you to run `/clear` or `/compact` |
-| `/team-map` | Reopens the Team map pane |
+| `/team-map` | Opens the Team map pane: one button, **Open planet window** |
 | `/team-planet` | Opens the team planet in a small window, like a call window. `/team-planet full` opens the whole page in your browser |
 
 To call one role directly, use `@agent-bdh-stack:<role>`.
@@ -154,17 +151,19 @@ If the team already covers the work, it stops without searching. A new agent joi
 
 ## Team map
 
-The Team map draws the board (`.bdh-stack/tasks.md`) as a workflow in a pane beside the chat. It is the one place to see what is done, what is next and what is stuck.
+The Team map is a small pane beside the chat with one button, **Open planet window**. The planet window is where you see the board (`.bdh-stack/tasks.md`): what is done, what is next and what is stuck.
 
-**When it opens.** At the start of a session, if the project already has a board, the pane opens by itself. If the board is created later in the session, or you closed the pane, run `/team-map`. Without a board the pane says so and points you to `/bdh-stack:start` and `/bdh-stack:team`. Close it with the pane's own close control in Claude Code.
+**The pane.** It holds the button and nothing else, on every surface, the terminal included. A dim line appears under it only when there is something to say: that the window is opening, an error, or that the project has no `.bdh-stack/tasks.md` yet (run `/bdh-stack:start`). Minimised to a widget, it is the same button.
 
-**The planet.** In the VS Code extension and the desktop app, the pane opens with the board drawn as a planet. Each stage is a continent in its colour, each task a light on it (green and pulsing when ready, red ringed when blocked, small when done), and each owner a satellite. A red moving arc joins a blocked task to the task it waits on, when its `blocked by` names one (`T2`, or words from that task's title). Turn it with ◀ ▶ or press Spin. The terminal draws no pictures, so there the pane stays text.
+**When it opens.** At the start of a session, if the project already has a board, the pane opens by itself. If the board is created later in the session, or you closed the pane, run `/team-map`. Close it with the pane's own close control in Claude Code.
 
-**The planet window.** The planet in the pane is a small picture: the six busiest agents are named, the rest are dots. For the full view, press **Open planet window** in the pane or run `/team-planet`: a small window with no browser bars opens, like a call window, with the planet and the board in it. In it you can drag the planet to turn it and hover or click a task or an agent for its details. It uses Edge or Chrome (Chromium on Linux) when you have one, and your default browser otherwise. `/team-planet full` opens the whole page, with the side panel for progress, the next move and the crew and a filter for the task list, in your normal browser. Both follow `tasks.md` every 2 seconds, so they stay live while the team works. They need `node` on your PATH. The page is served from your own machine (127.0.0.1 only) by a small server that Claude Code starts with the first `/team-planet` and stops when the session ends; the page loads nothing from the internet. Running it again reopens the same address.
+**The planet window.** Press **Open planet window**, or run `/team-planet`: a small window with no browser bars opens, like a call window, with the planet in it. It uses Edge or Chrome (Chromium on Linux) when you have one, and your default browser otherwise. `/team-planet full` opens the whole page in your normal browser. The window follows `tasks.md` every 2 seconds, so it stays live while the team works, and you can edit the board by hand and it follows. It needs `node` on your PATH. The page is served from your own machine (127.0.0.1 only) by a small server that Claude Code starts with the first press of the button or `/team-planet`, and stops when the session ends; the page loads nothing from the internet. Opening it again reuses the same address.
 
-**Next up** is the ready task that frees the most blocked tasks after it; on a tie, the first in workflow order.
+**Three tabs.** The window has three views, and the page remembers the last one you used. **Planet** draws the board as a planet: each workflow stage is a continent, each task a light (green ready, red blocked, grey done) and each running agent a satellite; click a light for details. **Workflow** lays the same tasks out as a tree in the order the team works (Decide, Plan, Build, Check, Ship), with lines for what blocks what, so you can follow what finishing one task frees. **Stats** shows the numbers described next.
 
-**Live.** It checks `tasks.md` every 2 seconds and redraws only when the file changed, so it follows the team while it works. Edit the board by hand and the map follows.
+**The planet link.** The link that Claude Code opens carries a key made for this one session of the server. The page keeps it for its own tab, takes it out of the address bar at once and sends it with every request for the board and the statistics, so another program on your machine that finds the port cannot read them. A link from an earlier session, or one you pasted without its key, shows "This planet link has expired": run `/team-planet` again. The bare address printed in the chat does not carry the key.
+
+**Statistics.** While the planet window is open, the server also serves `/stats.json`: the Claude model and effort level of the session and of each agent run (`bdh-stack:backend`, `bdh-stack:designer`, and so on), tokens used (input, output, cache read and cache write) and cost. Tokens and cost are added up for the session, per agent run, per role and, when an agent's description names a board task (`T3`, or a clear phrase of its title), per task; it never guesses a task. Finished runs are remembered as last read, because Claude Code drops an agent from its list when it ends, and per-project totals are kept across sessions. Costs are the estimate `/cost` shows, priced at list rates, not your bill. Everything stays on this machine: the numbers pass from Claude Code to the local server (127.0.0.1 only, guarded by a secret made for each run) and into Claude Code's own local store, and nothing is sent anywhere. The numbers are collected every 5 seconds while the planet server runs, and the Stats tab refreshes as often while it is open. The costs are `/cost` estimates, never a bill, and a model with no known price makes the total read low (the tab says so). Totals only count while the planet window is open, and the effort level shows once the first request of the session has been made.
 
 ### Stages
 
@@ -180,35 +179,7 @@ Every task sits in the stage of its owner:
 
 An owner not in this table, such as a hired specialist or a missing owner, goes to Build.
 
-### What you see
-
-| Part | Meaning |
-| --- | --- |
-| Header | `Team workflow`, or the sprint name and goal when "Sprint only" is on |
-| Progress bar | Share of tasks done, with a percent |
-| Counts | Done, to do and blocked, plus the board's `Updated` date |
-| Next up | The first ready task: stages are read in order from Decide to Ship, and tasks in board order inside a stage. It shows the task, its owner and its stage. If every open task is blocked it says so, and when nothing is open it says "All done" |
-| Stage rows | Each stage with its owners, its open tasks, and `no tasks`, `N open`, `N blocked` or `N done` on the right |
-| Task rows | The task, its owner on the right, and `waits on ...` under a blocked task |
-
-Glyphs:
-
-| Glyph | On a task | On a stage |
-| --- | --- | --- |
-| `○` | To do, ready to start | |
-| `⏸` | Blocked | Every open task in it is blocked |
-| `✓` | Done | Every task in it is done |
-| `●` | | Work is open and at least one task is ready |
-| `·` | | No tasks |
-
-Two toggles sit under Next up:
-
-- **Sprint only** shows the current sprint: the first sprint with an open task, or the last one if all are done. It appears only when the board has a sprint.
-- **Show done** lists finished tasks too. They are hidden by default, but still counted.
-
-When the pane is minimised to a widget it shows two lines: `done/total done`, and `N blocked` or `nothing blocked`.
-
-The map reads only the board format in [Sprints](#sprints). Any `blocked by` text other than `nothing` (also `none`, `n/a`, `no`, `-`) makes a task blocked. The map does not look up the task it names, so set it to `nothing` when that task is done.
+The planet window reads only the board format in [Sprints](#sprints). Any `blocked by` text other than `nothing` (also `none`, `n/a`, `no`, `-`) makes a task blocked. It does not look up the task it names, so set it to `nothing` when that task is done.
 
 ## Sprints
 
@@ -249,7 +220,7 @@ Ships: a user can reset a forgotten password by email
 
 | Part | Meaning |
 | --- | --- |
-| `## Sprint <n>: <goal>` | A sprint. Its goal shows in the Team map header |
+| `## Sprint <n>: <goal>` | A sprint, with its goal |
 | `Ships:` | What comes out of the sprint. `/bdh-stack:done` compares it with what shipped |
 | `- [ ]` and `- [x]` | To do and done |
 | `owner:` | The one role that does the task. It decides the stage on the map |

@@ -2,6 +2,8 @@
 //
 //   node planet.js [projectRoot] [--port N] [--no-open] [--watch-stdin]
 //   node planet.js --open-window <url>
+//   node planet.js --open-browser <url>
+//   node planet.js --push <url>      (stats JSON on stdin; token in $PLANET_TOKEN)
 //
 // It listens on 127.0.0.1 only (port 0, a free one, unless --port says), prints
 // one line, `PLANET_URL http://127.0.0.1:<port>/`, once it is listening, and
@@ -10,22 +12,36 @@
 // for a parent that holds a pipe open; a parent that starts it with stdin
 // already closed must not pass it.
 //
-// --open-window <url> is a one-shot: it opens a local address (127.0.0.1 or
-// localhost) in a small chromeless app window, like a call window, and exits.
-// It tries Edge, then Chrome (and Chromium on Linux), then the default browser.
-// Exit code 0 if a window or tab was opened, 1 if none could be.
+// --open-window <url> is a one-shot: it opens this machine's own address
+// (http://127.0.0.1:<port>/, see safeLocalUrl) in a small chromeless app window,
+// like a call window, and exits. It tries Edge, then Chrome (and Chromium on
+// Linux), then the default browser. --open-browser <url> opens it in the default
+// browser only. Exit code 0 if a window or tab was opened, 1 if none could be.
+// Programs are started without a shell, so an address can never run a command.
 //
-//   /            the page (planet.html)
+//   /            the page (planet.html); holds no data, so it needs no key
 //   /board.json  { project, updated, groups, tasks } read from
 //                <projectRoot>/.bdh-stack/tasks.md on every request, or
 //                { missing: true } when the file is not there
+//   /stats.json  the latest statistics (see stats-model.js), or
+//                { available: false, reason } until some arrive
+//                Both JSON files need the run's read key in the x-planet-key
+//                header: $PLANET_READ_KEY, given by the module that started the
+//                server, which puts it in the link it opens (#k=<key>). Without
+//                that variable (a dev run) they are open, and a warning is printed.
+//   POST /stats  how they arrive: the hooks module runs `--push` with the JSON on
+//                stdin. It needs the run's secret in the x-planet-token header; the
+//                secret is $PLANET_TOKEN, given to the server by the module that
+//                started it. Without that variable the server takes no statistics.
+import { createHash } from 'node:crypto'
 import { createServer } from 'node:http'
-import { readFile } from 'node:fs/promises'
+import { open, readFile } from 'node:fs/promises'
 import { spawn } from 'node:child_process'
 import { existsSync } from 'node:fs'
 import { basename, join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { parse } from './board-model.js'
+import { MAX_BOARD_BYTES, parse } from './board-model.js'
+import { checkToken, MAX_BODY, parsePosted } from './stats-model.js'
 
 const HERE = fileURLToPath(new URL('.', import.meta.url))
 const BOARD = join('.bdh-stack', 'tasks.md')
@@ -48,20 +64,22 @@ function options(argv) {
   return out
 }
 
-export function openBrowser(url) {
-  const [cmd, args, extra] =
-    process.platform === 'win32'
-      ? ['cmd', ['/c', 'start', '""', url], { windowsVerbatimArguments: true }]
-      : process.platform === 'darwin'
-        ? ['open', [url], {}]
-        : ['xdg-open', [url], {}]
-  try {
-    const child = spawn(cmd, args, { stdio: 'ignore', detached: true, windowsHide: true, ...extra })
-    child.on('error', () => {})
-    child.unref()
-  } catch {
-    // No browser to open: the URL is printed, the person can open it.
-  }
+// The command that opens an address in the default browser, with no shell: on
+// Windows rundll32 hands it to the shell's URL handler, so no `&` or quote in it
+// is ever read by cmd.exe.
+export function browserCommand(url, platform = process.platform) {
+  if (platform === 'win32') return ['rundll32', ['url.dll,FileProtocolHandler', url], { windowsHide: true }]
+  if (platform === 'darwin') return ['open', [url], {}]
+  return ['xdg-open', [url], {}]
+}
+
+// Opens a local address in the default browser; false when it is not one of ours
+// or no browser could be started.
+export async function openBrowser(url) {
+  const safe = safeLocalUrl(url)
+  if (!safe) return false
+  const [cmd, args, extra] = browserCommand(safe)
+  return launch(cmd, args, extra)
 }
 
 // Runs a program detached and says whether it started: false when it cannot be
@@ -105,47 +123,140 @@ export function windowCommands(url, platform = process.platform, env = process.e
   return ['google-chrome', 'google-chrome-stable', 'chromium', 'chromium-browser', 'microsoft-edge'].map(cmd => [cmd, app, {}])
 }
 
-// Only this machine's own address: this is not a general launcher.
-export const isLocalUrl = url => /^http:\/\/(127\.0\.0\.1|localhost)(:\d+)?(\/|$)/.test(url)
-
-export async function openWindow(url) {
-  if (!isLocalUrl(url)) return false
-  for (const [cmd, args, extra] of windowCommands(url)) if (await launch(cmd, args, extra)) return true
-  // No Chromium browser: the default one opens it as a tab.
-  openBrowser(url)
-  return true
+// Only this machine's own address: this is not a general launcher. The address
+// is parsed, then rebuilt from its parts, and only an input equal to the rebuilt
+// string passes: http:, the host exactly 127.0.0.1 (the server binds IPv4 only, so
+// not `localhost`), no user or password, a whole-number port, a plain path, no
+// query, and a hash of letters, digits and = & , - only (the read key rides in it).
+// Returns the rebuilt address, or null.
+export function safeLocalUrl(input) {
+  if (typeof input !== 'string' || input.length > 400) return null
+  let u
+  try {
+    u = new URL(input)
+  } catch {
+    return null
+  }
+  if (u.protocol !== 'http:' || u.hostname !== '127.0.0.1' || u.username || u.password || u.search) return null
+  if (u.port !== '' && !(/^\d{1,5}$/.test(u.port) && Number(u.port) >= 1 && Number(u.port) <= 65535)) return null
+  if (!/^\/[a-z0-9._~/-]*$/i.test(u.pathname)) return null
+  const hash = /^#[a-z0-9=&,-]*$/i.test(u.hash) ? u.hash : ''
+  const rebuilt = `http://127.0.0.1${u.port ? `:${u.port}` : ''}${u.pathname}${hash}`
+  return rebuilt === input ? rebuilt : null
 }
 
-export function makeServer(root) {
+export const isLocalUrl = url => safeLocalUrl(url) !== null
+
+export async function openWindow(url) {
+  const safe = safeLocalUrl(url)
+  if (!safe) return false
+  for (const [cmd, args, extra] of windowCommands(safe)) if (await launch(cmd, args, extra)) return true
+  // No Chromium browser: the default one opens it as a tab.
+  return openBrowser(safe)
+}
+
+// Reads a request's body as text, at most `limit` bytes; null when it is longer.
+function readBody(req, limit) {
+  return new Promise(done => {
+    let size = 0
+    const chunks = []
+    req.on('data', c => {
+      size += c.length
+      if (size > limit) {
+        done(null)
+        req.destroy()
+      } else chunks.push(c)
+    })
+    req.on('end', () => done(Buffer.concat(chunks).toString('utf8')))
+    req.on('error', () => done(null))
+  })
+}
+
+// The board file as text: at most MAX_BOARD_BYTES of it, so a huge file cannot
+// hold the server.
+export async function readBoardText(file) {
+  const fh = await open(file, 'r')
+  try {
+    const buf = Buffer.alloc(MAX_BOARD_BYTES)
+    const { bytesRead } = await fh.read(buf, 0, MAX_BOARD_BYTES, 0)
+    return buf.subarray(0, bytesRead).toString('utf8')
+  } finally {
+    await fh.close()
+  }
+}
+
+// The Content-Security-Policy of a page: its one inline script is allowed by its
+// sha256, not by 'unsafe-inline'. Styles stay 'unsafe-inline': the page sets
+// style="" attributes, which a hash cannot cover. Nothing may frame the page,
+// change its base address or submit a form.
+export function pageCsp(html) {
+  const hashes = [...String(html).matchAll(/<script(?:\s[^>]*)?>([\s\S]*?)<\/script>/gi)]
+    .filter(m => !/\ssrc\s*=/i.test(m[0].slice(0, m[0].indexOf('>'))))
+    .map(m => `'sha256-${createHash('sha256').update(m[1] ?? '', 'utf8').digest('base64')}'`)
+  return [
+    "default-src 'none'",
+    `script-src ${hashes.join(' ') || "'none'"}`,
+    "style-src 'unsafe-inline'",
+    "connect-src 'self'",
+    "frame-ancestors 'none'",
+    "base-uri 'none'",
+    "form-action 'none'",
+  ].join('; ')
+}
+const DATA_CSP = "default-src 'none'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'"
+
+// `token`: the secret a POST /stats must carry; none (or a short one) means
+// statistics are not taken. `readKey`: the key GET /board.json and /stats.json
+// need in x-planet-key; none means they are open (a dev run), a short one means
+// nobody gets in.
+export function makeServer(root, { token = '', readKey = '' } = {}) {
   const project = basename(root)
-  const send = (res, status, type, body) => {
+  let stats = null
+  const send = (res, status, type, body, csp = DATA_CSP) => {
     res.writeHead(status, {
       'content-type': type,
       'cache-control': 'no-store',
       'x-content-type-options': 'nosniff',
-      'content-security-policy': "default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'self'",
+      'referrer-policy': 'no-referrer',
+      'content-security-policy': csp,
     })
     res.end(body)
   }
+  const readAllowed = req => !readKey || checkToken(req.headers['x-planet-key'], readKey)
   return createServer(async (req, res) => {
     try {
       // Only this machine's own address as the Host: other names are refused,
       // so a web page cannot reach the board through DNS rebinding.
       const host = String(req.headers.host || '').toLowerCase()
-      if (!/^(127\.0\.0\.1|localhost)(:\d+)?$/.test(host)) return send(res, 403, 'text/plain; charset=utf-8', 'Forbidden')
-      if (req.method !== 'GET' && req.method !== 'HEAD') return send(res, 405, 'text/plain; charset=utf-8', 'Method not allowed')
+      if (!/^127\.0\.0\.1(:\d+)?$/.test(host)) return send(res, 403, 'text/plain; charset=utf-8', 'Forbidden')
       const path = (req.url || '/').split('?')[0]
-      if (path === '/') {
-        return send(res, 200, 'text/html; charset=utf-8', await readFile(join(HERE, 'planet.html')))
+      if (req.method === 'POST' && path === '/stats') {
+        if (!checkToken(req.headers['x-planet-token'], token)) return send(res, 403, 'text/plain; charset=utf-8', 'Forbidden')
+        const text = await readBody(req, MAX_BODY)
+        if (text === null) return send(res, 413, 'text/plain; charset=utf-8', 'Too large')
+        const posted = parsePosted(text)
+        if (!posted) return send(res, 400, 'text/plain; charset=utf-8', 'Bad statistics')
+        stats = { ...posted, project: posted.project || project, receivedAt: Date.now() }
+        return send(res, 204, 'text/plain; charset=utf-8', '')
       }
+      if (req.method !== 'GET' && req.method !== 'HEAD') return send(res, 405, 'text/plain; charset=utf-8', 'Method not allowed')
+      if (path === '/') {
+        const html = await readFile(join(HERE, 'planet.html'))
+        return send(res, 200, 'text/html; charset=utf-8', html, pageCsp(html.toString('utf8')))
+      }
+      if ((path === '/board.json' || path === '/stats.json') && !readAllowed(req)) return send(res, 401, 'text/plain; charset=utf-8', 'Unauthorized')
       if (path === '/board.json') {
         let body
         try {
-          const model = parse(await readFile(join(root, BOARD), 'utf8'))
+          const model = parse(await readBoardText(join(root, BOARD)))
           body = { project, updated: model.updated, groups: model.groups, tasks: model.tasks }
         } catch {
           body = { missing: true }
         }
+        return send(res, 200, 'application/json; charset=utf-8', JSON.stringify(body))
+      }
+      if (path === '/stats.json') {
+        const body = stats ?? { available: false, reason: token ? 'no statistics yet' : 'statistics are off in this planet' }
         return send(res, 200, 'application/json; charset=utf-8', JSON.stringify(body))
       }
       return send(res, 404, 'text/plain; charset=utf-8', 'Not found')
@@ -155,13 +266,42 @@ export function makeServer(root) {
   })
 }
 
+// --push: sends stdin to POST /stats of a running planet and exits 0 when it took
+// it. The secret is read from the environment, never from the command line.
+export async function push(url, token, text) {
+  const safe = safeLocalUrl(url)
+  if (!safe || !token) return false
+  try {
+    const res = await fetch(new URL('stats', safe), { method: 'POST', headers: { 'x-planet-token': token, 'content-type': 'application/json' }, body: text })
+    return res.ok
+  } catch {
+    return false
+  }
+}
+
+async function readStdin() {
+  let text = ''
+  process.stdin.setEncoding('utf8')
+  for await (const piece of process.stdin) text += piece
+  return text
+}
+
 // Run as a program, not when a test imports it.
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   const at = process.argv.indexOf('--open-window')
-  if (at >= 0) {
+  const pushAt = process.argv.indexOf('--push')
+  const browserAt = process.argv.indexOf('--open-browser')
+  if (pushAt >= 0) {
+    push(process.argv[pushAt + 1] ?? '', process.env.PLANET_TOKEN ?? '', await readStdin()).then(ok => process.exit(ok ? 0 : 1))
+  } else if (browserAt >= 0) {
+    openBrowser(process.argv[browserAt + 1] ?? '').then(ok => {
+      if (!ok) console.error('planet: --open-browser needs a http://127.0.0.1:<port>/ address')
+      setTimeout(() => process.exit(ok ? 0 : 1), 200)
+    })
+  } else if (at >= 0) {
     const url = process.argv[at + 1] ?? ''
     openWindow(url).then(ok => {
-      if (!ok) console.error('planet: --open-window needs a http://127.0.0.1 or http://localhost address')
+      if (!ok) console.error('planet: --open-window needs a http://127.0.0.1:<port>/ address')
       // Give a detached opener a moment to take hold before this process ends.
       setTimeout(() => process.exit(ok ? 0 : 1), 200)
     })
@@ -170,7 +310,13 @@ if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.ur
 
 function main() {
   const opt = options(process.argv.slice(2))
-  const server = makeServer(opt.root)
+  const readKey = process.env.PLANET_READ_KEY ?? ''
+  if (readKey && readKey.length < 16) {
+    console.error('planet: PLANET_READ_KEY must be at least 16 characters')
+    process.exit(2)
+  }
+  if (!readKey) console.error('planet: warning: no PLANET_READ_KEY, so /board.json and /stats.json are open to every program on this machine (fine for development only)')
+  const server = makeServer(opt.root, { token: process.env.PLANET_TOKEN ?? '', readKey })
   server.on('error', err => {
     console.error(`planet: ${err.message}`)
     process.exit(1)
@@ -178,7 +324,7 @@ function main() {
   server.listen(opt.port, '127.0.0.1', () => {
     const url = `http://127.0.0.1:${server.address().port}/`
     console.log(`PLANET_URL ${url}`)
-    if (opt.open) openBrowser(url)
+    if (opt.open) void openBrowser(readKey ? `${url}#k=${readKey}` : url)
   })
   const stop = () => process.exit(0)
   process.on('SIGINT', stop)

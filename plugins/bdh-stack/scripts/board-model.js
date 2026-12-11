@@ -1,14 +1,16 @@
 // The team board (.bdh-stack/tasks.md) as data: a plain ES module with no
 // dependencies, so the planet page, its server and `node --test` can load it.
-//
-// register.tsx holds the same parser for the Team map pane. Keep the two in
-// step: the pane and the page must agree on every task, status and link.
 
 /**
  * @typedef {'ready' | 'blocked' | 'done'} Status
  * @typedef {{ id: number, label: string, title: string, owner: string, blockedBy: string, group: string, status: Status, deps: number[] }} Task
  * @typedef {{ name: string, goal: string, kind: 'sprint' | 'backlog' | 'other', tasks: Task[] }} Group
  */
+
+// Longest line read; the board is a small hand-kept list.
+export const MAX_LINE = 4000
+// Largest board file read, by the planet server and the hooks module.
+export const MAX_BOARD_BYTES = 1024 * 1024
 
 const NOT_BLOCKED = new Set(['', 'nothing', 'none', 'n/a', 'na', '-', '—', 'no'])
 
@@ -37,30 +39,36 @@ export function parse(text) {
   let updated = ''
   /** @type {Group | null} */
   let current = null
-  for (const raw of text.split(/\r\n|\r|\n/)) {
+  // A leading BOM (some editors add one) must not hide the first heading.
+  const body = String(text ?? '').replace(/^\uFEFF/, '')
+  for (const raw of body.split(/\r\n|\r|\n/)) {
+    // A line this long is not a board line; skipping it also keeps every pattern below linear.
+    if (raw.length > MAX_LINE) continue
+    // Captures are greedy on a line already trimmed at its end, then trimmed again:
+    // a lazy capture followed by \s*$ is quadratic on a long run of spaces.
     const line = raw.trimEnd()
-    const heading = /^##\s+([^\r\n]+?)\s*$/.exec(line)
+    const heading = /^##\s+(.+)$/.exec(line)
     if (heading) {
-      const name = heading[1] ?? ''
-      const sprint = /^sprint\s+(\d+)\s*[:\-—–]?\s*([^\r\n]*)$/i.exec(name)
+      const name = (heading[1] ?? '').trim()
+      const sprint = /^sprint\s+(\d+)\s*[:\-—–]?\s*(.*)$/i.exec(name)
       current = sprint
         ? { name: `Sprint ${sprint[1] ?? ''}`, goal: (sprint[2] ?? '').trim(), kind: 'sprint', tasks: [] }
         : { name, goal: '', kind: /^backlog$/i.test(name) ? 'backlog' : 'other', tasks: [] }
       groups.push(current)
       continue
     }
-    const up = /^updated:\s*([^\r\n]*?)\s*$/i.exec(line)
+    const up = /^updated:\s*(.*)$/i.exec(line)
     if (up && !current) {
-      updated = up[1] ?? ''
+      updated = (up[1] ?? '').trim()
       continue
     }
-    const item = /^\s*[-*]\s+\[([ xX])\]\s+([^\r\n]*?)\s*$/.exec(line)
+    const item = /^\s*[-*]\s+\[([ xX])\]\s+(.*)$/.exec(line)
     if (!item) continue
     if (!current) {
       current = { name: 'Tasks', goal: '', kind: 'other', tasks: [] }
       groups.push(current)
     }
-    const parts = (item[2] ?? '').split(FIELD_SPLIT)
+    const parts = (item[2] ?? '').trim().split(FIELD_SPLIT)
     let owner = 'unassigned'
     let blockedBy = ''
     for (const part of parts.slice(1)) {
@@ -127,7 +135,8 @@ export function downstream(tasks, id) {
   /** @param {number} i */
   const walk = i =>
     tasks.forEach(k => {
-      if (k.deps.includes(i) && !out.includes(k)) {
+      // The start task is never its own downstream, even in a cycle.
+      if (k.id !== id && k.deps.includes(i) && !out.includes(k)) {
         out.push(k)
         walk(k.id)
       }
@@ -160,7 +169,7 @@ export const ROLE_NAME = {
 
 /** @param {string} r */
 export const roleName = r =>
-  ROLE_NAME[r] ?? r.replace(/(^|[-_\s])(\w)/g, (_m, s, c) => (s ? ' ' : '') + c.toUpperCase())
+  (Object.hasOwn(ROLE_NAME, r) ? ROLE_NAME[r] : null) ?? r.replace(/(^|[-_\s])(\w)/g, (_m, s, c) => (s ? ' ' : '') + c.toUpperCase())
 
 /** The stage of an owner; owners not listed build. @param {string} owner */
 export const stageOf = owner => STAGES.find(s => s.roles.includes(owner)) ?? STAGES[2]

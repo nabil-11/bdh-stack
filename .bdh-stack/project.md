@@ -1,7 +1,7 @@
 # BDH-STACK
 
-Concept: A Claude Code plugin that builds a virtual team for each project, plans its sprints and release, and shows the board live beside the chat (the Team map pane, with the board drawn as a planet in VS Code and the desktop app).
-Stack: Claude Code plugin: Markdown agents and skills, a TypeScript hooks module (`plugins/bdh-stack/hooks/register.tsx`), Node scripts, `node:test`, GitHub Actions.
+Concept: A Claude Code plugin that builds a virtual team for each project, plans its sprints and release, and shows the board live in a small planet window that a one-button Team map pane opens.
+Stack: Claude Code plugin: Markdown agents and skills, a TypeScript hooks module (`plugins/bdh-stack/hooks/register.tsx`), Node scripts (the planet server `scripts/planet.js` and its page), `node:test`, GitHub Actions.
 
 ## Checks
 Fast: claude plugin validate plugins/bdh-stack
