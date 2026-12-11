@@ -1,6 +1,6 @@
 // Types of stats-model.js for the hooks module (register.tsx).
 export type Tokens = { input: number; output: number; cacheRead: number; cacheWrite: number; total: number }
-export type BoardTask = { id: number; label: string; title: string; status?: string }
+export type BoardTask = { id: number; label: string; title: string; status?: string; group?: string }
 export type Run = {
   id: string
   type: string
@@ -15,10 +15,21 @@ export type Run = {
   costUsd: number | null
   taskId: number | null
   lastSeen: number
+  source?: 'live' | 'history'
+  /** The longer description a history run was matched from; never in /stats.json. */
+  full?: string
 }
-export type SessionRecord = { sessionId: string; at: number; costUsd: number | null; tokens: Tokens; runs: number }
+export type SessionRecord = { sessionId: string; at: number; costUsd: number | null; tokens: Tokens; runs: number; mainTokens?: Tokens }
+export type Bucket = { runs: number; tokens: Tokens; costUsd: number | null; durationMs: number }
+export type Scan = { first: number | null; last: number | null; model: string | null; usage: Map<string, Record<string, number>> }
+export type Classified =
+  | { kind: 'task'; task: BoardTask; scope: 'task'; labels: string[] }
+  | { kind: 'sprint'; group: string; scope: 'sprint'; labels: string[] }
+  | { kind: 'unmatched'; scope: 'unmatched'; labels: string[] }
 
 export const MAX_RUNS: number
+export const MAX_HISTORY_RUNS: number
+export const MAX_LABELS: number
 export const MAX_DESCRIPTION: number
 export const MAX_BOARD_BYTES: number
 export const CAP_TOKENS: number
@@ -28,12 +39,26 @@ export function addTokens(a: Tokens | null | undefined, b: Tokens | null | undef
 export function tokensOfUsage(usage: ReadonlyArray<Record<string, unknown>> | null | undefined, fallbackTotal?: number): Tokens
 export function roleOf(type: string): string
 export function durationOf(run: Run, now: number): number
-export function keepNewest(runs: Record<string, Run>): Record<string, Run>
+export function keepNewest(runs: Record<string, Run>, max?: number): Record<string, Run>
 export function tasksOf(text: string): BoardTask[]
 export function matchTask(description: string, tasks: BoardTask[]): BoardTask | null
 export function agentRun(info: unknown, now: number, prev: Run | undefined, tasks: BoardTask[]): Run
 export function updateRuns(runs: Record<string, Run>, list: unknown[], now: number, tasks: BoardTask[]): Record<string, Run>
 export function allTimeOf(records: SessionRecord[]): { sessions: number; costUsd: number | null; tokens: Tokens; runs: number }
+export function allTimeMainOf(records: SessionRecord[]): { sessions: number; tokens: Tokens; costUsd: null } | null
+export function newScan(): Scan
+export function scanLine(scan: Scan, line: string): void
+export function historyRun(
+  id: string,
+  meta: unknown,
+  scan: Scan | { first: number | null; last: number | null; model: string | null; tokens: Tokens },
+  tasks: BoardTask[],
+  fallbackTime: number,
+): Run
+export function mergeRuns(live: Record<string, Run>, history: Record<string, Run> | Run[]): Record<string, Run>
+export function sprintOf(description: string, tasks: BoardTask[]): string | null
+export function classifyRun(run: Run, tasks: BoardTask[]): Classified
+export function withHistory(stats: any, history: Run[], tasks: BoardTask[]): any
 export function mergeSessionRecord(prev: SessionRecord | null | undefined, now: SessionRecord): SessionRecord
 export function buildStats(input: {
   now: number

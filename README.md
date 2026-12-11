@@ -1,7 +1,7 @@
 # BDH-STACK
 
 [![Licence: MIT](https://img.shields.io/badge/licence-MIT-blue.svg)](LICENSE)
-[![Version 0.10.2](https://img.shields.io/badge/version-0.10.2-informational.svg)](plugins/bdh-stack/.claude-plugin/plugin.json)
+[![Version 0.11.0](https://img.shields.io/badge/version-0.11.0-informational.svg)](plugins/bdh-stack/.claude-plugin/plugin.json)
 [![test](https://github.com/nabil-11/bdh-stack/actions/workflows/test.yml/badge.svg)](https://github.com/nabil-11/bdh-stack/actions/workflows/test.yml)
 
 A [Claude Code](https://code.claude.com) plugin that builds a virtual team for each project, plans its sprints and release, and shows the board live beside your chat.
@@ -165,6 +165,10 @@ The Team map is a small pane beside the chat with one button, **Open planet wind
 
 **Statistics.** While the planet window is open, the server also serves `/stats.json`: the Claude model and effort level of the session and of each agent run (`bdh-stack:backend`, `bdh-stack:designer`, and so on), tokens used (input, output, cache read and cache write) and cost. Tokens and cost are added up for the session, per agent run, per role and, when an agent's description names a board task (`T3`, or a clear phrase of its title), per task, with the time the runs took; it never guesses a task. Tasks show the time and tokens of the agent runs whose description names the task's label (for example `S4-20 frontend scaffold` for the task `S4-20`; labels like `T3`, `S4-01`, `BE-3` and `#12` work, and a label that two tasks share counts only when one of them is still open). Finished runs are remembered as last read, because Claude Code drops an agent from its list when it ends, and per-project totals are kept across sessions. Costs are the estimate `/cost` shows, priced at list rates, not your bill. Everything stays on this machine: the numbers pass from Claude Code to the local server (127.0.0.1 only, guarded by a secret made for each run) and into Claude Code's own local store, and nothing is sent anywhere. The numbers are collected every 5 seconds whenever the project has a `.bdh-stack/tasks.md`, whether or not the planet window is open (the newest 200 runs of a session are kept in Claude Code's own store), and are sent to the planet server while it runs; the Stats tab refreshes as often while it is open. The costs are `/cost` estimates, never a bill, and a model with no known price makes the total read low (the tab says so). The effort level shows once the first request of the session has been made.
 
+**Past runs and overhead.** The planet server also reads Claude Code's own history of this project, read-only: the transcripts of earlier agents under `~/.claude/projects/<this project's folder>/<session>/subagents/` (or `$CLAUDE_CONFIG_DIR`). It writes nothing there, reads only on this machine, and skips a project with no history. It reads when it starts, at most once a minute after that, and again a few seconds after an agent finishes. For each agent it counts the tokens of its assistant messages (a message that shows up in several lines is counted once), the time from its first to its last line, its last model and whether it finished. The newest 2000 runs are kept, and a transcript over 50 MB is skipped. These runs say `source: "history"` in `/stats.json`, and a run Claude Code has also reported live keeps its live reading. **Their cost is unknown** (there is no price table), so the cost of imported runs is left empty rather than guessed; their tokens and time are counted.
+
+Each run counts in one place: its task, else the sprint its description names with no task label (`Plan Sprint 4: ...`, `S4 planning`), which is that sprint's overhead, else "unmatched". `/stats.json` adds `byGroup` (per board group: tasks, tasks with usage, runs, tokens, cost, time, with the group's sprint overhead included), `coverage` (how many tasks have at least one run), and `overhead` (`bySprint`, `unmatched`, and `mainChat`, the main conversation without its agents). A description naming several tasks ("Build S1-01..S1-05", "Backend S3-02, S3-03, S3-07"; a range names every task in it) is never split between them: when all the tasks are in one group, the run is that group's overhead, and when they are in several groups it is unmatched. Each run in `/stats.json` says `scope` (`task`, `sprint` or `unmatched`) and `labels` (the board labels its description named, at most 10).
+
 ### Stages
 
 Every task sits in the stage of its owner:
@@ -179,7 +183,13 @@ Every task sits in the stage of its owner:
 
 An owner not in this table, such as a hired specialist or a missing owner, goes to Build.
 
-The planet window reads only the board format in [Sprints](#sprints). Any `blocked by` text other than `nothing` (also `none`, `n/a`, `no`, `-`) makes a task blocked. It does not look up the task it names, so set it to `nothing` when that task is done.
+The planet window reads only the board format in [Sprints](#sprints). A task's status follows what it is blocked by:
+
+- A `- [x]` task is done.
+- `blocked by:` empty or `nothing` (also `none`, `n/a`, `no`, `-`) is ready.
+- Text that names tasks (`S4-01`, `T1 and T2`, a range `S4-21..S4-24`, or a phrase of a task's title) is blocked until every task it names is done, then ready by itself. You do not have to set it to `nothing`.
+- Free text that names no task ("the client's sign-off") is blocked until you change it.
+- Text that names some tasks and some free text ("S4-01, legal sign-off", or a label no task has, such as `T9`) counts the free part as still open, so it stays blocked.
 
 ## Sprints
 
@@ -225,7 +235,7 @@ Ships: a user can reset a forgotten password by email
 | `- [ ]` and `- [x]` | To do and done |
 | `owner:` | The one role that does the task. It decides the stage on the map |
 | `evidence:` | A `file:line` or a command that shows why the task exists or how to check it |
-| `blocked by:` | The task or fact it waits on, or `nothing`. The task waits until it is done, and the map shows `waits on ...` |
+| `blocked by:` | The task or fact it waits on, or `nothing`. A task that names tasks waits until they are all done and then turns ready on its own, and the map shows `waits on ...`. Free text that names no task keeps it blocked |
 | `## Backlog` | Work found but not planned into a sprint |
 
 ### Close a sprint

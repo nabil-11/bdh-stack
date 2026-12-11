@@ -51,6 +51,9 @@ async function checkBoard($: any, root: string): Promise<boolean> {
 // the JSON of scripts/stats-model.js and hand it to the server: a one-shot
 // `planet.js --push <url>` with the JSON on stdin and the run's secret in its
 // environment (not on its command line). No process is started otherwise.
+// Past runs (from before this session, or before the module loaded) are not
+// collected here: the planet server reads them from Claude Code's own history,
+// read-only, and adds them to the statistics it serves (scripts/history.js).
 // The session's effort is only told on a model request, so a `turn.step` hook
 // notes it, and the main conversation's own tokens, as the steps pass.
 const STATS_EVERY_MS = 5000
@@ -127,6 +130,7 @@ async function collectStats($: any) {
       costUsd: typeof usage?.cost?.usd === 'number' && Number.isFinite(usage.cost.usd) ? usage.cost.usd : null,
       tokens: addTokens(mainTokens, agentTokens),
       runs: Object.keys(runs).length,
+      mainTokens: mainTokens, // what the main conversation used alone, for the all-time overhead line
     })
     // Written when what is kept changes, not with every tick of a run still going,
     // and, while a run is going, at least every 30 s so its last sighting of a run stays near the truth.

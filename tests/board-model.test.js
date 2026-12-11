@@ -40,7 +40,8 @@ test('CRLF boards read the same', async () => {
   const board = parse('Updated: today\r\n## Sprint 2: Ship\r\n- [x] T1 One — owner: backend — evidence: ok\r\n- [ ] T2 Two — owner: qa — blocked by: T1\r\n');
   assert.equal(board.updated, 'today');
   assert.equal(board.groups[0].name, 'Sprint 2');
-  assert.deepEqual(board.tasks.map(t => [t.owner, t.status]), [['backend', 'done'], ['qa', 'blocked']]);
+  // T1 is done, so the task that waits on it is ready.
+  assert.deepEqual(board.tasks.map(t => [t.owner, t.status]), [['backend', 'done'], ['qa', 'ready']]);
 });
 
 test('blocked by links a T-id in the same group', async () => {
@@ -270,4 +271,67 @@ test('a label that two groups share links in its own group first, and never acro
   assert.deepEqual(tasks[3].deps, [3]); // T3 -> Sprint 2's T1, not Sprint 1's
   assert.deepEqual(tasks[4].deps, [2]); // T4 -> T2, found across groups (unique)
   assert.deepEqual(tasks[5].deps, []); // T5 -> T1 exists twice, in neither is its own: no guess
+});
+
+// ---------- Status follows what a task is blocked by ----------
+
+const board = async text => {
+  const { parse } = await load();
+  return Object.fromEntries(parse(text).tasks.map(t => [t.label || t.title, t.status]));
+};
+
+test('a task whose linked blockers are all done is ready', async () => {
+  const s = await board(
+    '## Sprint 4: X\n- [x] S4-01 One — owner: backend\n- [ ] S4-02 Two — owner: backend\n' +
+      '- [ ] S4-03 Three — owner: qa — blocked by: S4-01\n- [ ] S4-04 Four — owner: qa — blocked by: S4-01, S4-02\n' +
+      '- [x] S4-05 Five — owner: qa — blocked by: S4-02\n',
+  );
+  assert.equal(s['s4-03'], 'ready');
+  assert.equal(s['s4-04'], 'blocked'); // S4-02 is open
+  assert.equal(s['s4-05'], 'done'); // done stays done, whatever it was blocked by
+  assert.equal(s['s4-02'], 'ready');
+});
+
+test('a blocker that is not done blocks, a phrase and a range count', async () => {
+  const s = await board(
+    '- [x] A1 Write the clean install test — owner: qa\n- [ ] A2 Ship — owner: release — blocked by: the clean install test\n' +
+      '- [x] B1 x\n- [x] B2 y\n- [ ] B3 z\n- [ ] B4 w — blocked by: B1..B2\n- [ ] B5 v — blocked by: B1 to B3\n',
+  );
+  assert.equal(s.a2, 'ready');
+  assert.equal(s.b4, 'ready');
+  assert.equal(s.b5, 'blocked');
+});
+
+test('free text that links to nothing stays blocked', async () => {
+  const s = await board('- [ ] T1 Pay — owner: ceo — blocked by: the client sign-off\n- [ ] T2 Go — owner: qa — blocked by: nothing\n- [ ] T3 Idle — owner: qa\n');
+  assert.equal(s.t1, 'blocked');
+  assert.equal(s.t2, 'ready');
+  assert.equal(s.t3, 'ready');
+});
+
+test('partly linked text: an unlinked part counts as open', async () => {
+  const { parse } = await load();
+  const text =
+    '- [x] T1 One\n- [x] T2 Two\n' +
+    '- [ ] T3 a — blocked by: T1 and T9\n' + // T9 is on no task
+    '- [ ] T4 b — blocked by: T1, legal sign-off\n' + // free text next to a label
+    '- [ ] T5 c — blocked by: T1 and T2\n' + // all linked
+    '- [ ] T6 d — blocked by: T1, T2.\n' +
+    '- [ ] T7 e — blocked by: T1 plus T2\n' +
+    '- [ ] T8 f — blocked by: T1 (waiting on the vendor)\n';
+  const t = Object.fromEntries(parse(text).tasks.map(x => [x.label, x]));
+  assert.equal(t.t3.status, 'blocked');
+  assert.deepEqual(t.t3.deps, [1]);
+  assert.equal(t.t3.unlinked, true);
+  assert.equal(t.t4.status, 'blocked');
+  assert.equal(t.t5.status, 'ready');
+  assert.equal(t.t5.unlinked, false);
+  assert.equal(t.t6.status, 'ready');
+  assert.equal(t.t7.status, 'ready');
+  assert.equal(t.t8.status, 'blocked');
+});
+
+test('an open task that waits on itself or in a cycle stays blocked', async () => {
+  const s = await board('- [ ] T1 a — blocked by: T2\n- [ ] T2 b — blocked by: T1\n- [ ] T3 c — blocked by: T3\n');
+  assert.deepEqual([s.t1, s.t2, s.t3], ['blocked', 'blocked', 'blocked']);
 });

@@ -360,6 +360,31 @@ body.cam .s-full,body.cam .shead p{display:none}
 body.cam .shead h2{font-size:var(--f-lg)}
 body.cam .tabs.sm button{padding:4px 6px}
 
+/* ---- usage coverage and sprint totals ---- */
+.ct{color:inherit;opacity:.8;font-weight:400;font-size:var(--f-xs)}
+.fcov{display:none;align-items:center;gap:8px;flex:none;font-size:var(--f-xs);color:var(--mute);min-height:32px;padding:0 8px;border-radius:20px;white-space:nowrap}
+.fcov.on{display:inline-flex}
+.fcov:hover{background:var(--card);color:var(--ink2)}
+.cbar{display:inline-block;width:48px;height:4px;border-radius:4px;background:var(--line2);overflow:hidden;flex:none}
+.cbar i{display:block;height:100%;background:var(--ready)}
+.cov{display:flex;flex-wrap:wrap;align-items:center;gap:4px 12px;color:var(--ink2);font-size:var(--f-sm)}
+.cov .cbar{width:96px}
+.cov summary{color:var(--focus);cursor:pointer;font-size:var(--f-xs);text-decoration:underline;text-underline-offset:2px;border-radius:var(--r1)}
+.cov summary:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+.cov details{flex:1 1 100%}
+.cov ul{margin:6px 0 0;padding-left:18px;color:var(--mute);font-size:var(--f-xs)}
+.twrap.sm table{min-width:560px}
+.twrap tr.oh td{border-bottom:1px solid var(--line);color:var(--ink2)}
+.twrap tr.mu td{color:var(--mute)}
+.twrap tr.mu td b{color:var(--ink2)}
+.twrap.sm td small{max-width:none;white-space:normal}
+.hbadge{display:inline-block;margin-left:6px;border:1px solid var(--line2);border-radius:20px;padding:0 7px;font:500 11px/16px var(--font);color:var(--mute);text-transform:none;vertical-align:middle}
+.noruns{margin:0;font-size:var(--f-sm);color:var(--ink2)}
+.noruns small{display:block;margin-top:2px;color:var(--mute);font-size:var(--f-xs)}
+body.cam .ct,body.cam .fcov{display:none}
+body.cam .cov{font-size:var(--f-xs)}
+body.cam .cov .cbar{width:64px}
+
 @media(max-width:900px){
   .app{display:block;height:auto}
   aside{border-left:0;border-top:1px solid var(--line)}
@@ -419,6 +444,7 @@ body.cam .tabs.sm button{padding:4px 6px}
       <div class="view fv" id="flowView" role="tabpanel" aria-labelledby="tab-workflow" hidden>
         <div class="ftool" id="ftool">
           <div class="fgroups" id="fgroups" role="group" aria-label="Group"></div>
+          <button class="fcov" id="fcov" type="button" data-gostats></button>
           <button class="sw" id="fdone" type="button" role="switch" aria-checked="false"><i></i><span id="fdonet">Show done</span></button>
           <div class="zoom" role="group" aria-label="Zoom"><button type="button" data-z="-" aria-label="Zoom out">&minus;</button><button type="button" data-z="fit" id="zfit" aria-label="Fit to width">Fit</button><button type="button" data-z="+" aria-label="Zoom in">+</button></div>
           <div class="legend" aria-hidden="true"><span><i class="lk bl"></i>Blocker</span><span><i class="lk nx"></i>Next path</span><span><i class="lk up"></i>Waits on</span><span><i class="lk dn"></i>Frees</span></div>
@@ -754,7 +780,7 @@ function flowBuild(){
   const groups=[...new Set(T.map(x=>x.g))];if(grp&&!groups.includes(grp))grp='';
   const inGrp=T.filter(x=>!grp||x.g===grp),on=doneOn(),vis=inGrp.filter(x=>on||!x.d),doneN=inGrp.filter(x=>x.d).length;
   $('ftool').hidden=!T.length;
-  $('fgroups').innerHTML=groups.length>1?[['','All groups'],...groups.map(g=>[g,g])].map(([g,n])=>`<button class="chip${grp===g?' on':''}" type="button" data-grp="${esc(g)}" aria-pressed="${grp===g}">${esc(n)}</button>`).join(''):'';
+  renderGroups(groups);
   const sw=$('fdone');sw.setAttribute('aria-checked',on&&doneN>0);fs.hidden=!T.length;sw.disabled=!doneN;$('fdonet').textContent=doneN?`Show done (${doneN})`:'Show done';
   const L=flowLayout(vis);FL.cols=L.cols;FL.cw=L.cw;FL.ch=L.ch;
   FL.stat=STAGES.map((_,k)=>{const all=inGrp.filter(x=>x.s===k);return{open:all.filter(x=>!x.d).length,hid:all.filter(x=>x.d).length-L.cols[k].filter(x=>x.d).length,seg:all}});
@@ -777,6 +803,11 @@ function flowBuild(){
   flowFit();flowMark();
   if(keep){const el=keep[0]==='n'?FL.el.get(+keep[1]):[...$('fgroups').children].find(b=>b.dataset.grp===keep[1]);el?.focus({preventScroll:true})}
 }
+function groupTot(g){const o=G(g);if(!o||(!o.ms&&!o.t.total))return'';return [o.ms?dur(o.ms):'',o.t.total?fmtTok(o.t.total)+' tok':''].filter(Boolean).join(' · ')}
+function renderGroups(groups){groups=groups||[...new Set(T.map(x=>x.g))];
+  const h=groups.length>1?[['','All groups'],...groups.map(g=>[g,g])].map(([g,n])=>{const tt=g?groupTot(g):'';
+    return `<button class="chip${grp===g?' on':''}" type="button" data-grp="${esc(g)}" aria-pressed="${grp===g}">${esc(n)}${tt?` <span class="ct">· ${esc(tt)}</span>`:''}</button>`}).join(''):'';
+  const el=$('fgroups');if(el.dataset.h!==h){el.dataset.h=h;el.innerHTML=h}}
 function flowFit(){
   const vw=fs.clientWidth;if(vw<40)return;
   const fit=Math.max(.72,Math.min(1,(vw-8)/FL.cw));
@@ -831,7 +862,9 @@ fs.addEventListener('pointermove',e=>{if(!pan)return;const dx=e.clientX-pan.x,dy
 fs.addEventListener('pointerup',()=>{const was=pan;pan=null;fs.classList.remove('pan');if(was&&!was.moved&&(sel||selAg)){sel=null;selAg=null;render()}});
 
 function relList(list,none){return list.length?`<ul>${list.slice(0,6).map(a=>`<li><button class="rel" type="button" data-go="${a.id}">${ico(a.st)}<span>${esc(a.t)}</span></button></li>`).join('')}${list.length>6?`<li class="more">+${list.length-6} more</li>`:''}</ul>`:`<p class="none">${none}</p>`}
-function inspUsage(x){const u=U(x.id);if(!u)return'';
+function inspUsage(x){const u=U(x.id);
+  if(!u){if(!S||!S.available)return'';const lab=x.lab?x.lab.toUpperCase():'';
+    return `<div class="iu"><h4>Time and tokens</h4><p class="noruns">No recorded agent runs for this task<small>${lab?`Runs count when their description names this task's label (e.g. "${esc(lab)} …")`:'Give this task a label like S4-20 at the start of its title so runs can be matched.'}</small></p></div>`}
   const runs=agentsOf(x.id).slice(0,8);
   return `<div class="iu"><h4>Time and tokens</h4><div class="ks"><div><b>${u.ms?dur(u.ms):'—'}</b> <span>time</span></div><div><b>${fmtTok(u.t.total)}</b> <span>tokens (${fmtTok(u.t.output)} out, ${fmtTok(u.t.input)} in)</span></div><div><b>${fmtUsd(u.c)}</b> <span>cost</span></div><div><b>${u.runs}</b> <span>run${u.runs===1?'':'s'}</span></div>${u.last?`<div><b>${esc(ago(u.last))}</b> <span>last run</span></div>`:''}</div>
   ${runs.length?`<ul>${runs.map(a=>`<li><strong>${esc(nameOf(a.role||a.type||'unknown'))}</strong>${a.model?`<span class="cchip">${esc(prettyModel(a.model))}</span>`:''}${effChip(a.effort)}<span>${esc(runMs(a)!=null?dur(runMs(a)):'—')}</span><span>${fmtTok(tk(a.tokens).total)} tok</span></li>`).join('')}</ul>`:''}</div>`}
@@ -894,7 +927,8 @@ function render(){
     .map(x=>`<button class="row${sel===x?' on':''}" type="button" data-go="${x.id}">${ico(x.st)}<div><b>${esc(x.t)}</b><small>${esc(nameOf(x.o))} · ${STAGES[x.s].n}${useTxt(U(x.id))?' · '+esc(useTxt(U(x.id))):''} · ${esc(x.g)}</small></div><span>${esc(x.lab?x.lab.toUpperCase():'#'+x.id)}</span></button>`).join('')
     +(all.length>listMax?`<button class="chip" type="button" data-more>Show ${Math.min(40,all.length-listMax)} more of ${all.length-listMax}</button>`:'')
     ||'<p class="note">Nothing here.</p>';
-  if(flowDirty)flowBuild();else{usageNodes();flowMark()}
+  if(flowDirty)flowBuild();else{renderGroups();usageNodes();flowMark()}
+  updateCov();
   flowFitHead();
   renderInsp();
 }
@@ -950,6 +984,30 @@ const useTxt=(u,withRuns)=>u?[u.ms?dur(u.ms):'',u.t.total?fmtTok(u.t.total)+' to
 const ago=ts=>{const d=Date.now()-ts;return d<6e4?'just now':d>=864e5?Math.floor(d/864e5)+'d ago':dur(d).replace(/ \d+s$/,'')+' ago'};
 const agentsOf=id=>(S&&Array.isArray(S.agents)?S.agents:[]).filter(a=>a&&a.taskId!=null&&+a.taskId===id).sort((a,b)=>(b.startTime||0)-(a.startTime||0));
 const runMs=a=>a.durationMs!=null&&isFinite(+a.durationMs)?+a.durationMs:a.startTime?Math.max(0,(a.endTime||Date.now())-a.startTime):null;
+const G=name=>{const m=S&&S.byGroup;if(!m||typeof m!=='object'||!Object.hasOwn(m,name))return null;return agg(m[name])};
+const agg=v=>{v=v||{};return{tasks:+v.tasks||0,k:+v.tasksWithUsage||0,runs:+v.runs||0,t:tk(v.tokens),ms:Math.max(0,+v.durationMs||0),c:v.costUsd==null||!isFinite(+v.costUsd)?null:+v.costUsd}};
+const WHY=['Runs from before agent history was available','Work done in the main chat, outside any agent','Sprint-wide runs, shown as sprint overhead','Tasks with no label, so runs cannot be matched','Tasks not started yet'];
+function covOf(){if(!S||!S.available)return null;const c=S.coverage;let n,k;
+  if(c&&typeof c==='object'&&isFinite(+c.tasks)){n=+c.tasks;k=+c.tasksWithUsage||0}else{n=T.length;k=T.filter(x=>U(x.id)).length}
+  return n>0?{n,k:Math.max(0,Math.min(k,n))}:null}
+const covText=c=>`Usage known for ${c.k} of ${c.n} task${c.n===1?'':'s'}`;
+function updateCov(){const el=$('fcov'),c=covOf();if(!c){el.classList.remove('on');return}
+  const tx=covText(c);el.innerHTML=`<span>${esc(tx)}</span><span class="cbar" aria-hidden="true"><i style="width:${c.k/c.n*100}%"></i></span>`;
+  el.title=tx+'. Not every task has runs: '+WHY.join('; ').toLowerCase()+'. Click for details.';el.setAttribute('aria-label',tx+'. Open statistics for details');el.classList.add('on')}
+function covHtml(){const c=covOf();if(!c)return'';
+  return `<div class="cov"><span>${esc(covText(c))}</span><span class="cbar" role="img" aria-label="${esc(covText(c))}"><i style="width:${c.k/c.n*100}%"></i></span><details><summary>Why not all?</summary><ul>${WHY.map(w=>`<li>${esc(w)}</li>`).join('')}</ul></details></div>`}
+function sprintCard(){const m=S.byGroup;if(!m||typeof m!=='object')return'';
+  const names=[...new Set([...T.map(x=>x.g),...Object.keys(m)])].filter(g=>Object.hasOwn(m,g)),ov=S.overhead&&typeof S.overhead==='object'?S.overhead:{},bs=ov.bySprint&&typeof ov.bySprint==='object'?ov.bySprint:{};
+  const cells=o=>`<td class="n">${o.ms?dur(o.ms):'—'}</td><td class="n">${o.t.total?fmtTok(o.t.total):'—'}</td><td class="n">${fmtUsd(o.c)}</td>`;
+  let rows=names.map(g=>{const o=G(g),b=Object.hasOwn(bs,g)?agg(bs[g]):null;
+    return `<tr><td><b>${esc(g||'No group')}</b></td>${cells(o)}<td class="n">${o.k}/${o.tasks}</td></tr>`+
+    (b&&(b.runs||b.t.total||b.ms)?`<tr class="oh"><td>${esc(g)} overhead<small>planning and review runs not tied to one task, included above · ${b.runs} run${b.runs===1?'':'s'}</small></td>${cells(b)}<td class="n">—</td></tr>`:'')}).join('');
+  const mc=ov.mainChat&&typeof ov.mainChat==='object'?{t:tk(ov.mainChat.tokens),c:ov.mainChat.costUsd==null||!isFinite(+ov.mainChat.costUsd)?null:+ov.mainChat.costUsd,ms:0}:null;
+  const um=ov.unmatched&&typeof ov.unmatched==='object'?agg(ov.unmatched):null;
+  if(mc&&(mc.t.total||mc.c))rows+=`<tr class="mu"><td><b>Main chat (no agent)</b><small>work you did directly with Claude, outside any agent</small></td>${cells(mc)}<td class="n">—</td></tr>`;
+  if(um&&(um.runs||um.t.total||um.ms))rows+=`<tr class="mu"><td><b>Unmatched runs</b><small>${um.runs} run${um.runs===1?'':'s'} that name no task or sprint</small></td>${cells(um)}<td class="n">—</td></tr>`;
+  if(!rows)return'';
+  return `<section class="scard s-full" aria-label="By sprint"><h3>By sprint <small>time, tokens, cost</small></h3><div class="twrap sm"><table><thead><tr><th>Sprint</th><th class="n">Time</th><th class="n">Tokens</th><th class="n">Cost</th><th class="n">Tasks with usage</th></tr></thead><tbody>${rows}</tbody></table></div></section>`}
 let tsort='cost',sText='';
 function usageNodes(){FL.el.forEach((el,id)=>{const n=el.querySelector('.nu'),t=useTxt(U(id),1);if(n&&n.textContent!==t)n.textContent=t})}
 function updatePill(){const el=$('spill');if(!S||!S.available){el.classList.remove('on');return}
@@ -957,7 +1015,7 @@ function updatePill(){const el=$('spill');if(!S||!S.available){el.classList.remo
   el.textContent=[fmtUsd(c),prettyModel(se.model),effLabel(se.effort)].filter(Boolean).join(' · ');el.classList.add('on')}
 async function fetchStats(){if(sBusy||expired)return;sBusy=true;
   let chg=false;try{const r=await api('/stats.json');if(denied(r))expire();else if(r.ok){const tx=await r.text();if(tx!==sText){sText=tx;S=JSON.parse(tx);chg=true}}}catch{}
-  sTried=true;sBusy=false;updatePill();if(tab==='stats')renderStats();if(chg&&!expired)render()}
+  sTried=true;sBusy=false;updatePill();updateCov();if(tab==='stats')renderStats();if(chg&&!expired)render()}
 function renderStats(){const el=$('sbody');
   if(expired){el.innerHTML='<div class="sempty">'+EXPIRED+'</div>';return}
   if(!sTried){el.innerHTML='<div class="sempty"><div><div class="spin" style="margin:0 auto 12px;width:28px;height:28px;border-radius:50%;border:3px solid var(--line2);border-top-color:var(--ready);animation:spin 1s linear infinite"></div><b>Reading the statistics…</b></div></div>';return}
@@ -970,6 +1028,7 @@ function renderStats(){const el=$('sbody');
   const tasks=Object.entries(S.byTask||{}).map(([k,v])=>({id:+k,runs:+v.runs||0,t:tk(v.tokens),c:v.costUsd,label:v.label||'',title:v.title||'',ms:Math.max(0,+v.durationMs||0)})).sort((a,b)=>tsort==='time'?b.ms-a.ms||b.t.total-a.t.total:tsort==='tokens'?b.t.total-a.t.total||(b.c||0)-(a.c||0):(b.c||0)-(a.c||0)||b.t.total-a.t.total);
   const upd=S.receivedAt?`Updated ${dur(now-S.receivedAt)} ago`:'';
   let h=`<div class="shead"><h2>Statistics</h2><p>${upd?upd+'. ':''}Costs are estimates from Claude Code, not a bill.</p></div>`;
+  h+=covHtml();
   h+=`<div class="kpis">
    <div class="kpi"><small>Session cost</small><b>${fmtUsd(cost)}</b><span>${se.hasUnknownPrice?'Some models have no known price, so this is low':'Estimate for this session'}</span></div>
    <div class="kpi"><small>Total tokens</small><b>${fmtTok(tt.total)}</b><div class="pb" role="img" aria-label="Output ${fmtTok(tt.output)}, input ${fmtTok(tt.input)}, cache ${fmtTok(cache)}"><i class="t-out" style="width:${tt.output/tp*100}%"></i><i class="t-in" style="width:${tt.input/tp*100}%"></i><i class="t-cache" style="width:${cache/tp*100}%"></i></div><span><i class="sq t-out"></i>out ${fmtTok(tt.output)} <i class="sq t-in"></i>in ${fmtTok(tt.input)} <i class="sq t-cache"></i>cache ${fmtTok(cache)}</span></div>
@@ -982,13 +1041,14 @@ function renderStats(){const el=$('sbody');
    ${lims.map(l=>{const t=Date.parse(l.resetsAt),d=t-now,ok=l.usedPercent!=null&&isFinite(+l.usedPercent),p=ok?+l.usedPercent:0;return `<div class="mt"><div>${esc(limName(l.name))} <span title="${isNaN(t)?'':esc(new Date(t).toLocaleString())}">${ok?Math.round(p)+'% used':'usage unknown'}${isNaN(t)?'':d>0?' · resets in '+dur(Math.max(60000,d)).replace(/ \d+s$/,''):' · reset due'}</span></div>${ok?meter(p,limName(l.name)+' used'):''}</div>`}).join('')}
   </section>
   <section class="scard" aria-label="By role"><h3>By role <small>tokens, cost, runs</small></h3>${roles.map(r=>`<div class="rrow" style="--c:${roleColor(r.k)}"><div class="rtop"><b>${esc(nameOf(r.k))}</b><span>${fmtUsd(r.c)}</span></div><div class="rbar"><i style="width:${Math.max(2,r.t.total/rmax*100)}%"></i></div><small>${r.runs} run${r.runs===1?'':'s'} · ${fmtTok(r.t.total)} tokens (${fmtTok(r.t.output)} out)</small></div>`).join('')||'<p class="note">No agent runs yet.</p>'}</section></div>`;
+  h+=sprintCard();
   const tl=tasks.slice(0,10);
   h+=`<section class="scard s-full" aria-label="By task"><h3>By task <small>${tasks.length} with runs</small></h3><div class="tsort" role="group" aria-label="Sort tasks by">Sort by ${[['cost','Cost'],['tokens','Tokens'],['time','Time']].map(([k,n])=>`<button class="chip${tsort===k?' on':''}" type="button" data-tsort="${k}" aria-pressed="${tsort===k}">${n}</button>`).join('')}</div>${tl.map(r=>{const x=byId.get(r.id);
     return `<div class="trow"><button class="go" type="button" ${x?`data-flow="${x.id}"`:'disabled'}>${ico(x?x.st:'done')}<span><b>${esc(x?x.t:r.title||('Task '+r.id))}</b><small>${esc(r.label?r.label.toUpperCase():'#'+r.id)} ${r.ms?' · '+dur(r.ms):''} · ${r.runs} run${r.runs===1?'':'s'} · ${x?'Show in workflow':'not on the board'}</small></span></button>
      ${x?`<button class="linkb" type="button" data-planet="${x.id}">On planet</button>`:'<span></span>'}<div class="num">${fmtUsd(r.c)}<small>${fmtTok(r.t.total)} tok</small></div></div>`}).join('')||'<p class="note">No run is linked to a task yet.</p>'}${tasks.length>10?`<p class="note">and ${tasks.length-10} more.</p>`:''}</section>`;
   const runs=[...ag].sort((a,b)=>(b.startTime||0)-(a.startTime||0)).slice(0,30);
   h+=`<section class="scard s-full" aria-label="Agent runs"><h3>Agent runs <small>newest first${ag.length>30?', 30 of '+ag.length:''}</small></h3><div class="twrap"><table><thead><tr><th>Role</th><th>Model</th><th>Status</th><th class="n">Time</th><th class="n">Tokens</th><th class="n">Cost</th><th>Task</th></tr></thead><tbody>${runs.map(a=>{const x=a.taskId!=null?byId.get(+a.taskId):null,t=tk(a.tokens);
-    return `<tr><td><b>${esc(nameOf(a.role||a.type||'unknown'))}</b>${a.description?`<small title="${esc(a.description)}">${esc(a.description)}</small>`:''}</td><td>${esc(prettyModel(a.model))} ${effChip(a.effort)}</td><td><span class="stt ${esc(String(a.status).replace(/[^a-z]/gi,''))}">${esc(a.status||'unknown')}</span></td><td class="n">${runMs(a)!=null?dur(runMs(a)):'—'}</td><td class="n">${fmtTok(t.total)}<small>${fmtTok(t.output)} out</small></td><td class="n">${fmtUsd(a.costUsd)}</td><td>${x?`<button class="linkb" type="button" data-flow="${x.id}">${esc(x.lab?x.lab.toUpperCase():'#'+x.id)}</button>`:'<span style="color:var(--mute)">—</span>'}</td></tr>`}).join('')||'<tr><td colspan="7" class="none" style="color:var(--mute)">No agent runs yet.</td></tr>'}</tbody></table></div></section>`;
+    return `<tr><td><b>${esc(nameOf(a.role||a.type||'unknown'))}</b>${a.description?`<small title="${esc(a.description)}">${esc(a.description)}</small>`:''}</td><td>${esc(prettyModel(a.model))} ${effChip(a.effort)}</td><td><span class="stt ${esc(String(a.status).replace(/[^a-z]/gi,''))}">${esc(a.status||'unknown')}</span>${a.source==='history'?'<span class="hbadge" title="Imported from Claude Code\'s record of past agents">history</span>':''}</td><td class="n">${runMs(a)!=null?dur(runMs(a)):'—'}</td><td class="n">${fmtTok(t.total)}<small>${fmtTok(t.output)} out</small></td><td class="n"${a.source==='history'?' title="unknown for imported runs"':''}>${fmtUsd(a.source==='history'?null:a.costUsd)}</td><td>${x?`<button class="linkb" type="button" data-flow="${x.id}">${esc(x.lab?x.lab.toUpperCase():'#'+x.id)}</button>`:'<span style="color:var(--mute)">—</span>'}</td></tr>`}).join('')||'<tr><td colspan="7" class="none" style="color:var(--mute)">No agent runs yet.</td></tr>'}</tbody></table></div></section>`;
   el.innerHTML=h}
 setInterval(()=>{if(!document.hidden)fetchStats()},5000);fetchStats();
 

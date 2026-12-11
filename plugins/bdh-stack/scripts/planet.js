@@ -27,6 +27,12 @@
 //                { available: false, reason } until some arrive
 //                Per board task: byTask[taskId] = { runs, tokens, costUsd, durationMs,
 //                lastRunAt, label, title }; each agents[] entry has durationMs.
+//                It also holds what the module does not know: past agent runs read
+//                from Claude Code's history on this machine, read-only (history.js),
+//                re-read at most every 60 s, and sooner (5 s) when an agent has just
+//                finished. Those runs say source: 'history'; the sections that
+//                depend on runs (byRole, byTask, byGroup, overhead, coverage) are
+//                worked out again with them. A project with no history gets none.
 //                Both JSON files need the run's read key in the x-planet-key
 //                header: $PLANET_READ_KEY, given by the module that started the
 //                server, which puts it in the link it opens (#k=<key>). Without
@@ -43,7 +49,8 @@ import { existsSync } from 'node:fs'
 import { basename, join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { MAX_BOARD_BYTES, parse } from './board-model.js'
-import { checkToken, MAX_BODY, parsePosted } from './stats-model.js'
+import { checkToken, MAX_BODY, parsePosted, withHistory } from './stats-model.js'
+import { createHistory } from './history.js'
 
 const HERE = fileURLToPath(new URL('.', import.meta.url))
 const BOARD = join('.bdh-stack', 'tasks.md')
@@ -211,9 +218,52 @@ const DATA_CSP = "default-src 'none'; frame-ancestors 'none'; base-uri 'none'; f
 // statistics are not taken. `readKey`: the key GET /board.json and /stats.json
 // need in x-planet-key; none means they are open (a dev run), a short one means
 // nobody gets in.
-export function makeServer(root, { token = '', readKey = '' } = {}) {
+//
+// `history`: a reader of the project's past agent runs (createHistory); none means
+// the statistics are the module's alone. It is read at most every `historyEveryMs`.
+export function makeServer(root, { token = '', readKey = '', history = null, historyEveryMs = 60000 } = {}) {
   const project = basename(root)
   let stats = null
+  let historyAt = 0 // when the history was last looked at; 0 = never
+  let finishedSeen = -1 // agents seen finished in the last statistics
+  let again = null // the timer of a refresh asked for by a finished agent
+  const reload = () => {
+    if (!history) return Promise.resolve()
+    return history
+      .refresh()
+      .catch(() => {})
+      .finally(() => {
+        historyAt = Date.now()
+      })
+  }
+  // A finished agent has just written its transcript: look again soon (not at
+  // once, and not more often than every 5 s).
+  const soon = () => {
+    if (!history || again) return
+    const wait = Math.max(1500, 5000 - (Date.now() - historyAt))
+    again = setTimeout(() => {
+      again = null
+      void reload()
+    }, wait)
+    again.unref()
+  }
+  let merged = { key: '', body: null }
+  const withPast = async () => {
+    if (!history) return stats
+    if (historyAt === 0) await Promise.race([reload(), new Promise(r => setTimeout(r, 3000).unref())])
+    else if (Date.now() - historyAt > historyEveryMs) void reload()
+    let tasks = []
+    let text = ''
+    try {
+      text = await readBoardText(join(root, BOARD))
+      tasks = parse(text).tasks
+    } catch {
+      // no board: the past runs match nothing
+    }
+    const key = `${stats.receivedAt}|${history.version}|${text.length}|${text.slice(0, 64)}|${text.slice(-64)}`
+    if (merged.key !== key) merged = { key, body: withHistory(stats, history.runs(tasks), tasks) }
+    return merged.body
+  }
   const send = (res, status, type, body, csp = DATA_CSP) => {
     res.writeHead(status, {
       'content-type': type,
@@ -239,6 +289,9 @@ export function makeServer(root, { token = '', readKey = '' } = {}) {
         const posted = parsePosted(text)
         if (!posted) return send(res, 400, 'text/plain; charset=utf-8', 'Bad statistics')
         stats = { ...posted, project: posted.project || project, receivedAt: Date.now() }
+        const finished = Array.isArray(posted.agents) ? posted.agents.filter(a => a && a.source !== 'history' && a.endTime != null).length : 0
+        if (finishedSeen >= 0 && finished > finishedSeen) soon()
+        finishedSeen = finished
         return send(res, 204, 'text/plain; charset=utf-8', '')
       }
       if (req.method !== 'GET' && req.method !== 'HEAD') return send(res, 405, 'text/plain; charset=utf-8', 'Method not allowed')
@@ -260,7 +313,14 @@ export function makeServer(root, { token = '', readKey = '' } = {}) {
         return send(res, 200, 'application/json; charset=utf-8', JSON.stringify(body))
       }
       if (path === '/stats.json') {
-        const body = stats ?? { available: false, reason: token ? 'no statistics yet' : 'statistics are off in this planet' }
+        let body = stats ?? { available: false, reason: token ? 'no statistics yet' : 'statistics are off in this planet' }
+        if (stats) {
+          try {
+            body = await withPast()
+          } catch {
+            body = stats // the module's own statistics still stand
+          }
+        }
         return send(res, 200, 'application/json; charset=utf-8', JSON.stringify(body))
       }
       return send(res, 404, 'text/plain; charset=utf-8', 'Not found')
@@ -320,7 +380,9 @@ function main() {
     process.exit(2)
   }
   if (!readKey) console.error('planet: warning: no PLANET_READ_KEY, so /board.json and /stats.json are open to every program on this machine (fine for development only)')
-  const server = makeServer(opt.root, { token: process.env.PLANET_TOKEN ?? '', readKey })
+  const history = createHistory(opt.root)
+  void history.refresh().catch(() => {})
+  const server = makeServer(opt.root, { token: process.env.PLANET_TOKEN ?? '', readKey, history })
   server.on('error', err => {
     console.error(`planet: ${err.message}`)
     process.exit(1)

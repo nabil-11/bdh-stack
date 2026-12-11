@@ -6,20 +6,22 @@
 // what comes out is the JSON of GET /stats.json. Costs are Claude Code's /cost
 // estimates, not the bill. Times are milliseconds since the epoch.
 
-import { MAX_BOARD_BYTES, labelsIn, leadingLabel, parse } from './board-model.js'
+import { MAX_BOARD_BYTES, labelsIn, labelsNamed, leadingLabel, parse } from './board-model.js'
 
 export { MAX_BOARD_BYTES }
 
 /**
  * @typedef {{ input: number, output: number, cacheRead: number, cacheWrite: number, total: number }} Tokens
- * @typedef {{ id: string, type: string, role: string, description: string, model: string | null, effort: string | number | null, status: string, startTime: number, endTime: number | null, tokens: Tokens, costUsd: number | null, taskId: number | null, lastSeen: number }} Run
- * @typedef {{ id: number, label: string, title: string, status?: string }} BoardTask
- * @typedef {{ sessionId: string, at: number, costUsd: number | null, tokens: Tokens, runs: number }} SessionRecord
+ * @typedef {{ id: string, type: string, role: string, description: string, model: string | null, effort: string | number | null, status: string, startTime: number, endTime: number | null, tokens: Tokens, costUsd: number | null, taskId: number | null, lastSeen: number, source?: 'live' | 'history', full?: string }} Run
+ * @typedef {{ id: number, label: string, title: string, status?: string, group?: string }} BoardTask
+ * @typedef {{ sessionId: string, at: number, costUsd: number | null, tokens: Tokens, runs: number, mainTokens?: Tokens }} SessionRecord
  */
 
 const FINISHED = new Set(['completed', 'failed', 'killed'])
 const PREFIX = 'bdh-stack:'
 export const MAX_RUNS = 200
+// Runs kept per project when past runs are read from Claude Code's history.
+export const MAX_HISTORY_RUNS = 2000
 
 /** @returns {Tokens} */
 export const emptyTokens = () => ({ input: 0, output: 0, cacheRead: 0, cacheWrite: 0, total: 0 })
@@ -90,7 +92,7 @@ export const roleOf = (/** @type {string} */ type) => {
  */
 export function tasksOf(text) {
   try {
-    return parse(text).tasks.map(t => ({ id: t.id, label: t.label, title: t.title, status: t.status }))
+    return parse(text).tasks.map(t => ({ id: t.id, label: t.label, title: t.title, status: t.status, group: t.group }))
   } catch {
     return []
   }
@@ -186,6 +188,7 @@ export function agentRun(info, now, prev, tasks) {
     costUsd,
     taskId: prev?.taskId ?? matchTask(full, tasks)?.id ?? null,
     lastSeen: now,
+    source: 'live',
   }
 }
 
@@ -229,11 +232,11 @@ export const durationOf = (r, now) => {
   return Number.isFinite(d) && d > 0 ? Math.min(d, CAP_TOKENS) : 0
 }
 
-/** The newest MAX_RUNS runs of a stored record, as they are. @param {Record<string, Run>} runs */
-export function keepNewest(runs) {
+/** The newest `max` (MAX_RUNS) runs of a stored record, as they are. @param {Record<string, Run>} runs @param {number} [max] */
+export function keepNewest(runs, max = MAX_RUNS) {
   const all = Object.values(runs && typeof runs === 'object' ? runs : {}).filter(r => r && typeof r === 'object' && r.id != null)
   all.sort((a, b) => (Number(b.startTime) || 0) - (Number(a.startTime) || 0))
-  return Object.fromEntries(all.slice(0, MAX_RUNS).map(r => [String(r.id), r]))
+  return Object.fromEntries(all.slice(0, max).map(r => [String(r.id), r]))
 }
 
 /** @param {Array<number | null | undefined>} values @returns {number | null} null when none is known */
@@ -253,28 +256,34 @@ const sumCost = values => {
  */
 export function aggregate(runs, tasks, now) {
   // Role names come from agent types: built without a prototype, handed out as plain objects.
-  /** @type {Record<string, { runs: number, tokens: Tokens, costUsd: number | null, durationMs: number, lastRunAt: number | null }>} */
+  /** @type {Record<string, any>} */
   const byRole = Object.create(null)
-  /** @type {Record<string, { runs: number, tokens: Tokens, costUsd: number | null, durationMs: number, lastRunAt: number | null, label: string, title: string }>} */
+  /** @type {Record<string, any>} */
   const byTask = Object.create(null)
-  const add = (/** @type {any} */ group, /** @type {string} */ key, /** @type {Run} */ r, /** @type {any} */ extra) => {
-    const at = now ?? r.lastSeen
-    const g = (group[key] ??= { runs: 0, tokens: emptyTokens(), costUsd: null, durationMs: 0, lastRunAt: null, ...extra })
-    g.runs += 1
-    g.tokens = addTokens(g.tokens, r.tokens)
-    g.costUsd = sumCost([g.costUsd, r.costUsd])
-    g.durationMs = Math.min(g.durationMs + durationOf(r, at), CAP_TOKENS)
-    const last = r.endTime ?? at
-    if (typeof last === 'number' && Number.isFinite(last)) g.lastRunAt = g.lastRunAt === null ? last : Math.max(g.lastRunAt, last)
-  }
   for (const r of runs) {
-    add(byRole, r.role, r, {})
+    addRun((byRole[r.role] ??= bucket()), r, now ?? r.lastSeen)
     if (r.taskId == null) continue
     const t = tasks.find(x => x.id === r.taskId)
-    add(byTask, String(r.taskId), r, { label: t?.label ?? '', title: t?.title ?? '' })
+    addRun((byTask[String(r.taskId)] ??= { ...bucket(), label: t?.label ?? '', title: t?.title ?? '' }), r, now ?? r.lastSeen)
   }
   return { byRole: Object.fromEntries(Object.entries(byRole)), byTask: Object.fromEntries(Object.entries(byTask)) }
 }
+
+/** An empty total of runs. */
+const bucket = () => ({ runs: 0, tokens: emptyTokens(), costUsd: /** @type {number | null} */ (null), durationMs: 0, lastRunAt: /** @type {number | null} */ (null) })
+
+/** One run added to a total. @param {ReturnType<typeof bucket>} g @param {Run} r @param {number} at */
+function addRun(g, r, at) {
+  g.runs += 1
+  g.tokens = addTokens(g.tokens, r.tokens)
+  g.costUsd = sumCost([g.costUsd, r.costUsd])
+  g.durationMs = Math.min(g.durationMs + durationOf(r, at), CAP_TOKENS)
+  const last = r.endTime ?? at
+  if (typeof last === 'number' && Number.isFinite(last)) g.lastRunAt = g.lastRunAt === null ? last : Math.max(g.lastRunAt, last)
+}
+
+/** A total without its `lastRunAt`. @param {ReturnType<typeof bucket>} g */
+const plain = ({ runs, tokens, costUsd, durationMs }) => ({ runs, tokens, costUsd, durationMs })
 
 /**
  * The project's all-time totals: one record a session, the current one included
@@ -288,6 +297,18 @@ export function allTimeOf(records) {
     tokens: records.reduce((t, r) => addTokens(t, r.tokens), emptyTokens()),
     runs: cap(records.reduce((n, r) => n + num(r.runs), 0)),
   }
+}
+
+/**
+ * What the main conversation used over all stored sessions: the sum of the
+ * records that noted it, or null when none did (records from older versions do not).
+ * @param {SessionRecord[]} records
+ * @returns {{ sessions: number, tokens: Tokens, costUsd: null } | null}
+ */
+export function allTimeMainOf(records) {
+  const known = records.filter(r => r?.mainTokens && typeof r.mainTokens === 'object')
+  if (!known.length) return null
+  return { sessions: known.length, tokens: known.reduce((t, r) => addTokens(t, r.mainTokens), emptyTokens()), costUsd: null }
 }
 
 /**
@@ -305,6 +326,298 @@ export function mergeSessionRecord(prev, now) {
     costUsd: prev.costUsd == null && now.costUsd == null ? null : Math.max(usd(prev.costUsd) ?? 0, usd(now.costUsd) ?? 0),
     tokens: prev.tokens.total > now.tokens.total ? prev.tokens : now.tokens,
     runs: Math.max(num(prev.runs), num(now.runs)),
+    ...(prev.mainTokens || now.mainTokens ? { mainTokens: (prev.mainTokens?.total ?? 0) > (now.mainTokens?.total ?? 0) ? prev.mainTokens : now.mainTokens } : {}),
+  }
+}
+
+// ---------- Past runs, from Claude Code's own history ----------
+// Claude Code keeps every subagent's transcript on disk
+// (~/.claude/projects/<project>/<session>/subagents/agent-<id>.jsonl, and a
+// .meta.json beside it). They are read, never written. These functions turn a
+// transcript's lines into a run; scripts/history.js does the file work.
+
+/** A fresh reading of one transcript. */
+export const newScan = () => ({
+  first: /** @type {number | null} */ (null),
+  last: /** @type {number | null} */ (null),
+  model: /** @type {string | null} */ (null),
+  /** @type {Map<string, Record<string, number>>} */
+  usage: new Map(),
+})
+
+const STAMP = /"timestamp":"([^"\\]{10,40})"/
+const USAGE_FIELDS = ['input_tokens', 'output_tokens', 'cache_read_input_tokens', 'cache_creation_input_tokens']
+
+/**
+ * Takes one line of a transcript into a scan: its time, and for an assistant
+ * message its model and usage. The same message appears in several lines (one for
+ * each block of its content), so usage is kept once by message id (else request id),
+ * the largest reading of each count.
+ * @param {ReturnType<typeof newScan>} scan
+ * @param {string} line
+ */
+export function scanLine(scan, line) {
+  if (!line) return
+  const at = STAMP.exec(line)?.[1]
+  if (at) {
+    const t = Date.parse(at)
+    if (Number.isFinite(t)) {
+      scan.first = scan.first === null ? t : Math.min(scan.first, t)
+      scan.last = scan.last === null ? t : Math.max(scan.last, t)
+    }
+  }
+  if (!line.includes('"usage"') || !line.includes('"assistant"')) return
+  let o
+  try {
+    o = JSON.parse(line)
+  } catch {
+    return
+  }
+  const m = o?.type === 'assistant' ? o.message : null
+  if (!m || typeof m !== 'object' || !m.usage || typeof m.usage !== 'object') return
+  if (typeof m.model === 'string' && m.model && !m.model.startsWith('<')) scan.model = m.model.slice(0, 80)
+  const key = String(m.id ?? o.requestId ?? o.uuid ?? scan.usage.size)
+  const seen = scan.usage.get(key) ?? {}
+  for (const f of USAGE_FIELDS) seen[f] = Math.max(seen[f] ?? 0, num(m.usage[f]))
+  scan.usage.set(key, seen)
+}
+
+/**
+ * The run of one past agent: its meta file (parsed) and what its transcript showed.
+ * No price table here, so its cost is unknown (null).
+ * @param {string} id the agent's id, "a0434c2b7ed737e67"
+ * @param {any} meta the .meta.json
+ * @param {ReturnType<typeof newScan> | { first: number | null, last: number | null, model: string | null, tokens: Tokens }} scan
+ * @param {BoardTask[]} tasks
+ * @param {number} fallbackTime the time to use when the transcript has none (the file's own)
+ * @returns {Run}
+ */
+export function historyRun(id, meta, scan, tasks, fallbackTime) {
+  const m = meta && typeof meta === 'object' ? meta : {}
+  const tokens = 'tokens' in scan ? scan.tokens : tokensOfUsage([...scan.usage.values()])
+  const full = clip(m.description, 4000)
+  const type = clip(m.agentType ?? 'unknown', MAX_DESCRIPTION) || 'unknown'
+  const start = scan.first ?? fallbackTime
+  const end = scan.last ?? start
+  const effort = typeof m.effort === 'string' || typeof m.effort === 'number' ? m.effort : null
+  return {
+    id: String(id),
+    type,
+    role: roleOf(type),
+    description: full.slice(0, MAX_DESCRIPTION),
+    model: scan.model ?? (typeof m.model === 'string' && m.model ? m.model.slice(0, 80) : null),
+    effort,
+    status: m.stoppedByUser === true ? 'killed' : m.finished === true ? 'completed' : 'unfinished',
+    startTime: start,
+    endTime: end,
+    tokens,
+    costUsd: null,
+    taskId: matchTask(full, tasks)?.id ?? null,
+    lastSeen: end,
+    source: 'history',
+    // The text the task was matched from stays with the run until it is re-matched.
+    ...(full.length > MAX_DESCRIPTION ? { full } : {}),
+  }
+}
+
+/**
+ * The live runs over the history's, by agent id. A run both know keeps the live
+ * reading (a field it lacks is filled from the history); the rest come as they are.
+ * Merging the same history again changes nothing. The newest MAX_HISTORY_RUNS stay.
+ * @param {Record<string, Run>} live
+ * @param {Record<string, Run> | Run[]} history
+ * @returns {Record<string, Run>}
+ */
+export function mergeRuns(live, history) {
+  /** @type {Record<string, Run>} */
+  const out = Object.create(null)
+  for (const h of Array.isArray(history) ? history : Object.values(history ?? {})) {
+    if (h && h.id != null) out[String(h.id)] = { ...h, source: 'history' }
+  }
+  for (const [id, r] of Object.entries(live ?? {})) {
+    const h = Object.hasOwn(out, id) ? out[id] : undefined
+    out[id] = { ...r, source: 'live', model: r.model ?? h?.model ?? null, effort: r.effort ?? h?.effort ?? null, taskId: r.taskId ?? h?.taskId ?? null }
+  }
+  return keepNewest(out, MAX_HISTORY_RUNS)
+}
+
+// ---------- Where each run belongs: a task, a sprint's overhead, or nothing ----------
+
+const SPRINT_RE = /\bsprint\s*#?(\d{1,3})\b|(?<![a-z0-9#_-])s(\d{1,3})(?![a-z0-9_]|-\d)/i
+
+/**
+ * The sprint a description names ("Plan Sprint 4: ...", "Sprint 4 review", "S4
+ * planning"), as the board group's name ("Sprint 4"), when the board has that
+ * group and the description names no board task label. Else null.
+ * @param {string} description
+ * @param {BoardTask[]} tasks
+ * @returns {string | null}
+ */
+export function sprintOf(description, tasks) {
+  const d = String(description ?? '')
+  const m = SPRINT_RE.exec(d)
+  if (!m) return null
+  const onBoard = new Set(tasks.map(t => String(t.label || '').toLowerCase()).filter(Boolean))
+  if (labelsIn(d).some(l => onBoard.has(l))) return null
+  const name = `Sprint ${Number(m[1] ?? m[2])}`
+  return tasks.some(t => (t.group ?? GROUP) === name) ? name : null
+}
+
+const GROUP = 'Tasks'
+
+export const MAX_LABELS = 10
+
+/**
+ * The board labels a text names (ranges included), as the board writes them
+ * ("S3-02"), and the groups each is in.
+ * @param {string} text
+ * @param {BoardTask[]} tasks
+ * @returns {{ labels: string[], groups: Set<string>[] }}
+ */
+function namedOnBoard(text, tasks) {
+  const lower = labelsNamed(text, tasks.map(t => String(t.label || '').toLowerCase()))
+  return {
+    labels: lower.map(l => {
+      const t = tasks.find(x => String(x.label || '').toLowerCase() === l)
+      return (t && leadingLabel(t.title)) || l
+    }),
+    groups: lower.map(l => new Set(tasks.filter(t => String(t.label || '').toLowerCase() === l).map(t => t.group ?? GROUP))),
+  }
+}
+
+/**
+ * Where a run's cost goes, and how sure that is (`scope`), with the board labels
+ * its description named (`labels`, at most MAX_LABELS):
+ * - its board task: scope 'task';
+ * - else, when it names board labels that all belong to one group (a range counts
+ *   as naming every label in it), that group's overhead: scope 'sprint';
+ * - else the sprint its description names with no task label: scope 'sprint';
+ * - else nowhere: scope 'unmatched'. Labels spread over several groups stay here.
+ * Nothing is ever split between tasks.
+ * @param {Run} run
+ * @param {BoardTask[]} tasks
+ * @returns {{ kind: 'task', task: BoardTask, scope: 'task', labels: string[] } | { kind: 'sprint', group: string, scope: 'sprint', labels: string[] } | { kind: 'unmatched', scope: 'unmatched', labels: string[] }}
+ */
+export function classifyRun(run, tasks) {
+  const text = run.full ?? run.description
+  const named = namedOnBoard(text, tasks)
+  const labels = named.labels.slice(0, MAX_LABELS)
+  const task = run.taskId == null ? undefined : tasks.find(t => t.id === run.taskId)
+  if (task) return { kind: 'task', task, scope: 'task', labels }
+  if (named.groups.length) {
+    // The groups every named label is in; exactly one means the labels share a group.
+    const shared = [...(named.groups[0] ?? [])].filter(g => named.groups.every(set => set.has(g)))
+    if (shared.length === 1) return { kind: 'sprint', group: shared[0] ?? GROUP, scope: 'sprint', labels }
+    return { kind: 'unmatched', scope: 'unmatched', labels }
+  }
+  const group = sprintOf(text, tasks)
+  return group ? { kind: 'sprint', group, scope: 'sprint', labels } : { kind: 'unmatched', scope: 'unmatched', labels }
+}
+
+/** @param {Tokens} a @param {Tokens} b @returns {Tokens} a minus b, never below zero */
+const subTokens = (a, b) => ({
+  input: Math.max(0, a.input - b.input),
+  output: Math.max(0, a.output - b.output),
+  cacheRead: Math.max(0, a.cacheRead - b.cacheRead),
+  cacheWrite: Math.max(0, a.cacheWrite - b.cacheWrite),
+  total: Math.max(0, a.total - b.total),
+})
+
+/**
+ * The totals that follow from the runs and the board: by role, by task, by group
+ * (a group's tasks' runs and its sprint overhead), the overhead (sprint runs, runs
+ * matching nothing, the main conversation), and how many tasks have any usage.
+ * @param {Run[]} list
+ * @param {BoardTask[]} tasks
+ * @param {number} now
+ * @param {{ main: Tokens | null, sessionTotal: Tokens | null, sessionCostUsd: number | null, allTimeMain: ReturnType<typeof allTimeMainOf> }} session
+ */
+export function derive(list, tasks, now, session) {
+  const { byRole, byTask } = aggregate(list, tasks, now)
+  /** @type {Record<string, ReturnType<typeof bucket> & { tasks: number, tasksWithUsage: number }>} */
+  const groups = Object.create(null)
+  for (const t of tasks) {
+    const g = (groups[t.group ?? GROUP] ??= { ...bucket(), tasks: 0, tasksWithUsage: 0 })
+    g.tasks += 1
+  }
+  /** @type {Record<string, ReturnType<typeof bucket>>} */
+  const sprints = Object.create(null)
+  const unmatched = bucket()
+  const used = new Set()
+  for (const r of list) {
+    const c = classifyRun(r, tasks)
+    if (c.kind === 'task') {
+      used.add(c.task.id)
+      addRun(/** @type {any} */ (groups[c.task.group ?? GROUP]), r, now)
+    } else if (c.kind === 'sprint') {
+      addRun((sprints[c.group] ??= bucket()), r, now)
+      addRun(/** @type {any} */ (groups[c.group]), r, now)
+    } else addRun(unmatched, r, now)
+  }
+  for (const t of tasks) if (used.has(t.id)) /** @type {any} */ (groups[t.group ?? GROUP]).tasksWithUsage += 1
+  const live = list.filter(r => r.source !== 'history')
+  const liveTokens = live.reduce((t, r) => addTokens(t, r.tokens), emptyTokens())
+  const liveCost = sumCost(live.map(r => r.costUsd))
+  const main = session.main ?? emptyTokens()
+  return {
+    byRole,
+    byTask,
+    byGroup: Object.fromEntries(
+      Object.entries(groups).map(([name, g]) => [name, { tasks: g.tasks, tasksWithUsage: g.tasksWithUsage, ...plain(g) }]),
+    ),
+    coverage: { tasks: tasks.length, tasksWithUsage: used.size },
+    overhead: {
+      bySprint: Object.fromEntries(Object.entries(sprints).map(([name, g]) => [name, plain(g)])),
+      unmatched: plain(unmatched),
+      mainChat: {
+        // The session's tokens without its agents' (never below zero); the hooks
+        // note the main conversation's own tokens, so this is what they noted.
+        tokens: session.sessionTotal ? subTokens(session.sessionTotal, liveTokens) : main,
+        costUsd: session.sessionCostUsd == null ? null : Math.max(0, session.sessionCostUsd - (liveCost ?? 0)),
+        allTime: session.allTimeMain,
+      },
+    },
+  }
+}
+
+/** A run as /stats.json shows it: no `lastSeen`, no kept text, with its duration, source, scope and labels. @param {Run} r @param {number} now @param {BoardTask[]} tasks */
+const publicRun = (r, now, tasks) => {
+  const { lastSeen, full, ...rest } = r
+  const { scope, labels } = classifyRun(r, tasks)
+  return { ...rest, source: r.source === 'history' ? 'history' : 'live', scope, labels, durationMs: durationOf(r, now) }
+}
+
+/**
+ * Stats from the module with the past runs of the history added. The live
+ * runs (`source: 'live'`) come from the stats, the history's from `history`; the
+ * sections that depend on the runs are worked out again, over the board's `tasks`.
+ * What is about the session (its tokens, cost, all-time) is kept as it came.
+ * @param {any} stats
+ * @param {Run[]} history
+ * @param {BoardTask[]} tasks
+ * @returns {any}
+ */
+export function withHistory(stats, history, tasks) {
+  if (!stats || typeof stats !== 'object' || stats.available !== true) return stats
+  const now = typeof stats.updatedAt === 'number' ? stats.updatedAt : Date.now()
+  /** @type {Record<string, Run>} */
+  const live = Object.create(null)
+  for (const a of Array.isArray(stats.agents) ? stats.agents : []) {
+    if (!a || a.id == null || a.source === 'history') continue
+    const { durationMs, scope, labels, ...r } = a
+    live[String(a.id)] = { ...r, lastSeen: typeof a.endTime === 'number' ? a.endTime : now }
+  }
+  const list = Object.values(mergeRuns(live, history)).sort((a, b) => a.startTime - b.startTime)
+  const mc = stats.overhead?.mainChat
+  return {
+    ...stats,
+    agents: list.map(r => publicRun(r, now, tasks)),
+    ...derive(list, tasks, now, {
+      main: stats.session?.tokens ?? null,
+      sessionTotal: stats.totals?.tokens ?? null,
+      sessionCostUsd: usd(stats.session?.costUsd),
+      allTimeMain: mc?.allTime ?? null,
+    }),
   }
 }
 
@@ -342,7 +655,6 @@ function usageParts(usage) {
 export function buildStats(input) {
   const { now, project, usage, model, effort, main, runs, tasks, records } = input
   const list = Object.values(runs).sort((a, b) => a.startTime - b.startTime)
-  const { byRole, byTask } = aggregate(list, tasks, now)
   const agentTokens = list.reduce((t, r) => addTokens(t, r.tokens), emptyTokens())
   const costUsd = usd(usage?.cost?.usd)
   return {
@@ -359,12 +671,13 @@ export function buildStats(input) {
       tokens: main,
     },
     totals: { tokens: addTokens(main, agentTokens), costUsd },
-    agents: list.map(r => {
-      const { lastSeen, ...rest } = r
-      return { ...rest, durationMs: durationOf(r, now) }
+    agents: list.map(r => publicRun(r, now, tasks)),
+    ...derive(list, tasks, now, {
+      main,
+      sessionTotal: addTokens(main, agentTokens),
+      sessionCostUsd: costUsd,
+      allTimeMain: allTimeMainOf(records),
     }),
-    byRole,
-    byTask,
     allTime: allTimeOf(records),
   }
 }

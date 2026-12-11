@@ -3,7 +3,7 @@
 
 /**
  * @typedef {'ready' | 'blocked' | 'done'} Status
- * @typedef {{ id: number, label: string, title: string, owner: string, blockedBy: string, group: string, status: Status, deps: number[] }} Task
+ * @typedef {{ id: number, label: string, title: string, owner: string, blockedBy: string, group: string, status: Status, deps: number[], unlinked: boolean }} Task
  * @typedef {{ name: string, goal: string, kind: 'sprint' | 'backlog' | 'other', tasks: Task[] }} Group
  */
 
@@ -80,7 +80,6 @@ export function parse(text) {
       if (key === 'blocked by') blockedBy = value
     }
     const done = item[1] !== ' '
-    const free = NOT_BLOCKED.has(blockedBy.toLowerCase().replace(/[.!,;]+$/, '').trim())
     const title = (parts[0] ?? '').trim()
     /** @type {Task} */
     const task = {
@@ -90,13 +89,16 @@ export function parse(text) {
       owner,
       blockedBy,
       group: current.name,
-      status: done ? 'done' : free ? 'ready' : 'blocked',
+      // Settled below, once the tasks a "blocked by" names are known.
+      status: done ? 'done' : 'blocked',
       deps: [],
+      unlinked: false,
     }
     current.tasks.push(task)
     tasks.push(task)
   }
   link(tasks)
+  settle(tasks)
   return { updated, groups, tasks }
 }
 
@@ -140,6 +142,37 @@ export function labelsIn(text) {
   return [...out]
 }
 
+/**
+ * Every board label a text names, in order, each once: the labels written out
+ * and, for a range ("S1-01..S1-05", "S4-21 to S4-24"), every board label between
+ * its ends with the same prefix. Only labels in `boardLabels` (lower-case) count.
+ * @param {string} text
+ * @param {Iterable<string>} boardLabels
+ * @returns {string[]}
+ */
+export function labelsNamed(text, boardLabels) {
+  const board = [...new Set(boardLabels)].filter(Boolean)
+  const known = new Set(board)
+  const out = new Set()
+  const t = String(text ?? '').toLowerCase()
+  const re = new RegExp(`${REF_START}(${REF})(?:\\s*(?:\\.{2,}|…|–|—|\\bto\\b|\\bthrough\\b)\\s*(${REF}|\\d{1,4}))?${REF_TAIL}`, 'g')
+  for (const m of t.matchAll(re)) {
+    const from = m[1] ?? ''
+    const to = m[2]
+    if (from.length > MAX_LABEL) continue
+    if (known.has(from)) out.add(from)
+    const a = split(from)
+    const b = to === undefined ? null : /^\d+$/.test(to) ? (a ? { prefix: a.prefix, n: Number(to) } : null) : split(to)
+    if (a && b && a.prefix === b.prefix && a.n <= b.n && b.n - a.n <= 200) {
+      for (const l of board) {
+        const x = split(l)
+        if (x && x.prefix === a.prefix && x.n >= a.n && x.n <= b.n) out.add(l)
+      }
+    } else if (to !== undefined && !/^\d+$/.test(to) && to.length <= MAX_LABEL && known.has(to)) out.add(to)
+  }
+  return [...out]
+}
+
 /** "s4-21" is { prefix: 's4-', n: 21 }; null when it ends in no number. @param {string} label */
 const split = label => {
   const m = /^(.*?)(\d{1,6})[a-z]?$/.exec(label)
@@ -150,48 +183,82 @@ const split = label => {
 // ("T1 and T2", "S4-01, S4-02", a range "S4-21..S4-24"), or a phrase that a
 // task's title contains ("the clean install test"). A label is looked up in the
 // task's own group first, then across the board when only one task has it;
-// anything else stays text, with no arc on the planet.
+// anything else stays text, with no arc on the planet. A task's `unlinked` says
+// that some part of its text ("T9" that no task has, "legal sign-off") linked to
+// nothing.
 /** @param {Task[]} tasks */
 export function link(tasks) {
   for (const t of tasks) {
+    t.deps = []
+    t.unlinked = false
     const by = t.blockedBy.toLowerCase().replace(/`/g, '')
     if (NOT_BLOCKED.has(by.replace(/[.!,;]+$/, '').trim())) continue
     const ids = new Set()
-    /** @param {string} label */
+    /** Adds the task a label names; false when it names none (or none but this task). @param {string} label */
     const resolve = label => {
-      if (!label) return
+      if (!label) return false
       const same = tasks.filter(o => o !== t && o.label === label && o.group === t.group)
-      if (same.length === 1) return void ids.add(same[0]?.id)
-      if (same.length > 1) return
+      if (same.length === 1) return ids.add(same[0]?.id), true
+      if (same.length > 1) return false
       const all = tasks.filter(o => o.label === label)
-      if (all.length === 1 && all[0] !== t) ids.add(all[0]?.id)
+      if (all.length === 1 && all[0] !== t) return ids.add(all[0]?.id), true
+      return false
     }
     const re = new RegExp(
       `${REF_START}(${REF})(?:\\s*(?:\\.{2,}|…|–|—|\\bto\\b|\\bthrough\\b)\\s*(${REF}|\\d{1,4})|\\s*-\\s*(?=[a-z#])(${REF}))?${REF_TAIL}`,
       'g',
     )
-    for (const m of by.matchAll(re)) {
-      const from = m[1] ?? ''
-      const to = m[2] ?? m[3]
-      const a = split(from)
-      const b = to === undefined ? null : /^\d+$/.test(to) ? (a ? { prefix: a.prefix, n: Number(to) } : null) : split(to)
-      if (a && b && a.prefix === b.prefix && a.n <= b.n && b.n - a.n <= 200) {
-        // A range: every label of the board between the two ends, same prefix.
-        const labels = new Set(tasks.map(o => o.label).filter(l => l && split(l)?.prefix === a.prefix && (split(l)?.n ?? -1) >= a.n && (split(l)?.n ?? -1) <= b.n))
-        for (const l of labels) resolve(l)
+    for (const piece of by.split(/,|;|\band\b/)) {
+      // Each piece is linked whole or not at all: its labels must all resolve and
+      // nothing but connecting words may be left once they are taken out.
+      let rest = piece
+      let missed = false
+      for (const m of piece.matchAll(re)) {
+        const from = m[1] ?? ''
+        const to = m[2] ?? m[3]
+        const a = split(from)
+        const b = to === undefined ? null : /^\d+$/.test(to) ? (a ? { prefix: a.prefix, n: Number(to) } : null) : split(to)
+        let ok = false
+        if (a && b && a.prefix === b.prefix && a.n <= b.n && b.n - a.n <= 200) {
+          // A range: every label of the board between the two ends, same prefix.
+          const labels = new Set(tasks.map(o => o.label).filter(l => l && split(l)?.prefix === a.prefix && (split(l)?.n ?? -1) >= a.n && (split(l)?.n ?? -1) <= b.n))
+          for (const l of labels) ok = resolve(l) || ok
+        } else {
+          ok = resolve(from)
+          // A second label that does not make a range ("T1 - T9" across prefixes) stands alone.
+          if (to !== undefined && !/^\d+$/.test(to)) ok = resolve(to) && ok
+        }
+        if (ok) {
+          rest = rest.replace(m[0], ' ')
+        } else missed = true
+      }
+      const phrase = piece.trim().replace(/^(the|a|an)\s+/, '').replace(/[.!]+$/, '')
+      const task = phrase.length < 10 ? undefined : tasks.find(o => o !== t && o.title.toLowerCase().replace(/`/g, '').includes(phrase))
+      if (task) {
+        ids.add(task.id)
         continue
       }
-      resolve(from)
-      // A second label that does not make a range ("T1 - T9" across prefixes) stands alone.
-      if (to !== undefined && !/^\d+$/.test(to)) resolve(to)
-    }
-    for (const piece of by.split(/,|;|\band\b/)) {
-      const phrase = piece.trim().replace(/^(the|a|an)\s+/, '').replace(/[.!]+$/, '')
-      if (phrase.length < 10) continue
-      const hit = tasks.find(o => o !== t && o.title.toLowerCase().replace(/`/g, '').includes(phrase))
-      if (hit) ids.add(hit.id)
+      // What is left of the piece, without connecting words and punctuation.
+      const left = rest.replace(/\b(?:and|or|plus|both|all|of|the|a|an|then|once|after|when|is|are|done|finished|complete|completed|merged)\b/g, ' ').replace(/[^\p{L}\p{N}]+/gu, '')
+      if (missed || left) t.unlinked = true
     }
     t.deps = [...ids]
+  }
+}
+
+// A task's status once its links are known. Done stays done. Otherwise:
+// no "blocked by" text (or "nothing") is ready; text that links to tasks blocks
+// until every linked task is done; free text that links to nothing blocks, as it
+// always did. Text that links in part counts its unlinked parts as open.
+/** @param {Task[]} tasks */
+export function settle(tasks) {
+  const wasDone = new Set(tasks.filter(t => t.status === 'done').map(t => t.id))
+  for (const t of tasks) {
+    if (wasDone.has(t.id)) continue
+    const free = NOT_BLOCKED.has(t.blockedBy.toLowerCase().replace(/[.!,;]+$/, '').trim())
+    if (free) t.status = 'ready'
+    else if (t.deps.length === 0) t.status = 'blocked'
+    else t.status = t.unlinked || t.deps.some(d => !wasDone.has(d)) ? 'blocked' : 'ready'
   }
 }
 
