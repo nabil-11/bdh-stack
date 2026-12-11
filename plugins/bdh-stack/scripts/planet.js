@@ -241,8 +241,10 @@ export function makeServer(root, { token = '', readKey = '' } = {}) {
       }
       if (req.method !== 'GET' && req.method !== 'HEAD') return send(res, 405, 'text/plain; charset=utf-8', 'Method not allowed')
       if (path === '/') {
-        const html = await readFile(join(HERE, 'planet.html'))
-        return send(res, 200, 'text/html; charset=utf-8', html, pageCsp(html.toString('utf8')))
+        // A git checkout on Windows may give the file CRLF endings. The browser
+        // hashes a script after turning CRLF into LF, so serve LF and hash that.
+        const html = (await readFile(join(HERE, 'planet.html'), 'utf8')).replace(/\r\n?/g, '\n')
+        return send(res, 200, 'text/html; charset=utf-8', html, pageCsp(html))
       }
       if ((path === '/board.json' || path === '/stats.json') && !readAllowed(req)) return send(res, 401, 'text/plain; charset=utf-8', 'Unauthorized')
       if (path === '/board.json') {
