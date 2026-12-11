@@ -483,7 +483,7 @@ const ST={ready:'Ready',blocked:'Blocked',done:'Done'};
 
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const strip=s=>String(s).replace(/`/g,'');
-const nameOf=o=>(Object.hasOwn(NAMES,o)&&NAMES[o])||String(o).replace(/(^|[-_\s])(\w)/g,(_m,s,c)=>(s?' ':'')+c.toUpperCase());
+const nameOf=o=>typeof o!=='string'?'Unknown':(Object.hasOwn(NAMES,o)&&NAMES[o])||String(o).replace(/(^|[-_\s])(\w)/g,(_m,s,c)=>(s?' ':'')+c.toUpperCase());
 const stageOf=o=>{const i=STAGES.findIndex(s=>s.roles.includes(o));return i<0?2:i};
 const keyOf=x=>x.g+'\n'+x.t;
 const $=id=>document.getElementById(id);
@@ -906,7 +906,7 @@ function inspUsage(x){const u=U(x.id);
     return `<div class="iu"><h4>Time and tokens</h4><p class="noruns">No recorded agent runs for this task<small>${lab?`Runs count when their description names this task's label (e.g. "${esc(lab)} …")`:'Give this task a label like S4-20 at the start of its title so runs can be matched.'}</small></p></div>`}
   const runs=agentsOf(x.id).slice(0,8);
   return `<div class="iu"><h4>Time and tokens</h4><div class="ks"><div><b>${u.ms?dur(u.ms):'—'}</b> <span>time</span></div><div><b>${fmtTok(u.t.total)}</b> <span>tokens (${fmtTok(u.t.output)} out, ${fmtTok(u.t.input)} in)</span></div><div><b>${fmtUsd(u.c)}</b> <span>cost</span></div><div><b>${u.runs}</b> <span>run${u.runs===1?'':'s'}</span></div>${u.last?`<div><b>${esc(ago(u.last))}</b> <span>last run</span></div>`:''}</div>
-  ${runs.length?`<ul>${runs.map(a=>`<li><strong>${esc(nameOf(a.role||a.type||'unknown'))}</strong>${a.model?`<span class="cchip">${esc(prettyModel(a.model))}</span>`:''}${effChip(a.effort)}<span>${esc(runMs(a)!=null?dur(runMs(a)):'—')}</span><span>${fmtTok(tk(a.tokens).total)} tok</span></li>`).join('')}</ul>`:''}</div>`}
+  ${runs.length?`<ul>${runs.map(a=>`<li><strong>${esc(nameOf(a.role||a.type||'unknown'))}</strong>${a.model?`<span class="cchip">${esc(prettyModel(a.model))}</span>`:''}${effLabel(a.effort)?`<span class="cchip">${esc(effLabel(a.effort))}</span>`:''}<span>${esc(runMs(a)!=null?dur(runMs(a)):'—')}</span><span>${fmtTok(tk(a.tokens).total)} tok</span></li>`).join('')}</ul>`:''}</div>`}
 function renderInsp(){const el=$('insp');
   if(!sel||tab!=='workflow'){el.hidden=true;el.innerHTML='';return}
   const x=sel,open=x.deps.map(i=>byId.get(i)).filter(a=>a&&!a.d),free=T.filter(k=>k.deps.includes(x.id)),upN=ups(x.id).size,dnN=chain(x.id).length;
@@ -1014,6 +1014,7 @@ const effKey=e=>String(e).toLowerCase().replace(/[^a-z]/g,'');
 const effLabel=e=>e==null||e===''?'':(Object.hasOwn(EFFN,effKey(e))&&EFFN[effKey(e)])||('Effort '+e);
 const LIMN={five_hour:'5-hour limit',seven_day:'Weekly limit'};
 const limName=n=>(Object.hasOwn(LIMN,n)&&LIMN[n]||String(n).replace(/_/g,' ').replace(/^./,c=>c.toUpperCase()));
+const k_ok=k=>typeof k==='string'&&k!==''&&!/^(null|undefined|\[object .*\])$/i.test(k);
 const roleColor=r=>STAGES[stageOf(r)].c;
 const U=id=>{const m=S&&S.byTask;if(!m||typeof m!=='object'||!Object.hasOwn(m,String(id)))return null;const v=m[String(id)]||{},t=tk(v.tokens),ms=Math.max(0,+v.durationMs||0),runs=+v.runs||0;
   if(!runs&&!t.total&&!ms)return null;return{runs,t,ms,c:v.costUsd==null||!isFinite(+v.costUsd)?null:+v.costUsd,last:+v.lastRunAt||0}};
@@ -1070,7 +1071,7 @@ function renderStats(){const el=$('sbody'),act=document.activeElement,ak=act&&ac
   const sum=[mdl||eff?`<span>${esc([mdl,eff].filter(Boolean).join(' · '))}</span>`:'',ag.length?`<span><b>${ag.length}</b> run${ag.length===1?'':'s'}${running?` (${running} running)`:''}</span>`:'',tms>0?`<span><b id="sumt">${dur(tms)}</b> agent time</span>`:'',totTok>0?`<span><b>${fmtTok(totTok)}</b> tokens</span>`:'',cost>0?`<span><b>${est?'≈':''}${fmtUsd(cost)}</b></span>`:''].filter(Boolean).join('');
   let h=mini?'':`<div class="shead"><span>${ag.length?'Click an agent for details':'No agent runs yet'}</span>${S.receivedAt?`<span>Updated ${dur(now-S.receivedAt)} ago</span>`:''}</div>`;
   h+=`<div class="sum" role="group" aria-label="Summary">${sum}</div>`;
-  const roles=Object.entries(S.byRole||{}).map(([k,v])=>({k,runs:+v.runs||0,n:tk(v.tokens).total})).filter(r=>r.n>0).sort((a,b)=>b.n-a.n),rt=roles.reduce((n,r)=>n+r.n,0);
+  const roles=Object.entries(S.byRole||{}).map(([k,v])=>({k,runs:+(v&&v.runs)||0,n:tk(v&&v.tokens).total})).filter(r=>r.n>0&&k_ok(r.k)).sort((a,b)=>b.n-a.n),rt=roles.reduce((n,r)=>n+r.n,0);
   if(roles.length>1&&!mini)h+=`<div><div class="rolebar" role="img" aria-label="Tokens by role: ${esc(roles.map(r=>nameOf(r.k)+' '+Math.round(r.n/rt*100)+'%').join(', '))}">${roles.map(r=>`<i style="--c:${roleColor(r.k)};flex:${r.n}"></i>`).join('')}</div><div class="rolekey">${roles.map(r=>`<span style="--c:${roleColor(r.k)}">${esc(nameOf(r.k))} ${fmtTok(r.n)}</span>`).join('')}</div></div>`;
   const c=covOf();
   if(c&&c.k<c.n&&!mini)h+=`<p class="covline" title="${esc('Not every task has runs: '+WHY.join('; ').toLowerCase())}">${esc(covText(c))}. Some work has no agent run (older runs, main chat, unlabelled or unstarted tasks).</p>`;
@@ -1108,7 +1109,7 @@ async function poll(){
     $('lost').hidden=true;if(down){down=false;document.body.classList.remove('lost');render()}
     if(text!==lastText){lastText=text;loaded=true;build(JSON.parse(text));
       if(pendingSel){const x=byId.get(pendingSel);pendingSel=0;if(x){sel=x;if(tab==='planet')flyTo(x.v)}}
-      render();if(tab==='workflow'&&sel)flowReveal(sel,true)}
+      render();if(tab==='stats')renderStats();if(tab==='workflow'&&sel)flowReveal(sel,true)}
   }catch{$('lost').hidden=false;if(!down){down=true;document.body.classList.add('lost');render()}}
   busy=false;
 }
