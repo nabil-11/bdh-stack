@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Team planet</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#04060c;--panel:#0a0e19;--card:#111729;--line:#1d2539;--ink:#eaeef7;--mute:#8b94aa;--ready:#7dffb2;--blocked:#ff6b6b;--done:#9aa3b8}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+button:focus-visible{outline:2px solid var(--ready);outline-offset:2px;border-radius:8px}
+.app{display:grid;grid-template-columns:minmax(0,1fr) 390px;height:100vh}
+.world{position:relative;overflow:hidden;background:radial-gradient(ellipse at 45% 45%,#0e1733 0,#04060c 70%)}
+canvas{display:block;width:100%;height:100%;cursor:grab;touch-action:none}
+canvas.drag{cursor:grabbing}
+.head{position:absolute;left:28px;top:22px;pointer-events:none}
+h1{font:700 40px/1.05 'Space Grotesk',sans-serif;margin:0}
+.head p{margin:6px 0 0;color:var(--mute);max-width:42ch}
+.route{position:absolute;left:50%;bottom:22px;transform:translateX(-50%);display:flex;gap:6px;align-items:center;background:rgba(10,14,25,.82);border:1px solid var(--line);border-radius:16px;padding:8px;backdrop-filter:blur(8px);max-width:calc(100% - 24px);overflow-x:auto}
+.route i{color:var(--mute);font-style:normal}
+.stop{display:grid;gap:4px;padding:8px 12px;border-radius:10px;min-width:96px;text-align:left;min-height:44px}
+.stop:hover,.stop.on{background:#18203a}
+.stop b{font:500 14px 'Space Grotesk',sans-serif;display:flex;justify-content:space-between;gap:10px}
+.stop b span{color:var(--mute);font:500 13px Inter}
+.mini{display:flex;height:4px;border-radius:4px;overflow:hidden;background:#1d2539}
+.tip{position:absolute;pointer-events:none;background:#0d1322f2;border:1px solid #2a3552;border-radius:12px;padding:12px 14px;width:280px;font-size:13px;opacity:0;transition:opacity .15s;box-shadow:0 10px 40px #0008}
+.tip b{display:block;font-size:14px;margin-bottom:6px;line-height:1.35}
+.tip div{color:var(--mute);margin-top:4px}
+.pill{display:inline-block;padding:1px 8px;border-radius:20px;font-size:12px;font-weight:600;color:#04060c}
+.ready{background:var(--ready)}.blocked{background:var(--blocked)}.done{background:var(--done)}
+aside{background:var(--panel);border-left:1px solid var(--line);overflow-y:auto;padding:24px 22px 40px}
+h2{font:500 13px Inter;color:var(--mute);margin:26px 0 10px}
+h2:first-child{margin-top:0}
+.big{font:700 44px/1 'Space Grotesk',sans-serif}
+.big span{font-size:18px;color:var(--mute);font-weight:500}
+.bar{display:flex;height:10px;border-radius:6px;overflow:hidden;margin:12px 0 8px;background:#1d2539}
+.keys{display:flex;gap:14px;flex-wrap:wrap;font-size:13px;color:var(--mute)}
+.keys em{font-style:normal;color:var(--ink);font-weight:600}
+.next{background:linear-gradient(160deg,#123326,#0f1a2b 70%);border:1px solid #1f5a40;border-radius:16px;padding:16px}
+.next small{color:var(--ready);font-weight:600}
+.next h3{font:500 19px/1.25 'Space Grotesk',sans-serif;margin:6px 0 8px}
+.next p{margin:0 0 12px;color:#b9c3d6;font-size:14px}
+.next ol{margin:0 0 14px;padding-left:18px;font-size:13px;color:#b9c3d6}
+.btn{background:var(--ready);color:#04060c;font-weight:600;border-radius:10px;padding:10px 14px;min-height:44px}
+.btn.ghost{background:#1b2338;color:var(--ink);margin-left:6px}
+.crew,.list{display:grid;gap:2px}
+.row{display:grid;grid-template-columns:12px minmax(0,1fr) auto;gap:10px;align-items:center;text-align:left;padding:9px 10px;border-radius:10px;min-height:44px}
+.row:hover,.row.on{background:var(--card)}
+.row .d{width:10px;height:10px;border-radius:50%}
+.row b{font-weight:500;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.row small{color:var(--mute);display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:13px}
+.row span{font-size:12px;color:var(--mute)}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px}
+.chip{border:1px solid var(--line);border-radius:20px;padding:6px 12px;font-size:13px;min-height:36px}
+.chip.on{background:var(--ink);color:#04060c;border-color:var(--ink)}
+.note{font-size:13px;color:var(--mute);margin-top:22px}
+@media(max-width:900px){.app{grid-template-columns:1fr;height:auto}.world{height:72vh}aside{border-left:0;border-top:1px solid var(--line)}h1{font-size:32px}}
+</style>
+</head>
+<body>
+<div class="app">
+  <section class="world" id="world">
+    <canvas id="cv" aria-label="The team board drawn as a planet: each workflow stage is a continent, each task a beacon, each agent a satellite"></canvas>
+    <div class="head">
+      <h1>Team planet</h1>
+      <p>Every stage is a continent, every task a beacon, every agent a satellite. Drag to turn it.</p>
+    </div>
+    <nav class="route" id="route"></nav>
+    <div class="tip" id="tip"></div>
+  </section>
+  <aside>
+    <h2>Board progress</h2>
+    <div class="big" id="big"></div>
+    <div class="bar" id="bar"></div>
+    <div class="keys" id="keys"></div>
+
+    <h2>Next move, picked by the team lead</h2>
+    <div class="next" id="next"></div>
+
+    <h2>Crew in orbit</h2>
+    <div class="crew" id="crew"></div>
+
+    <h2>Tasks</h2>
+    <div class="chips" id="chips"></div>
+    <div class="list" id="list"></div>
+    <p class="note">Prototype. Data is a copy of .bdh-stack/tasks.md, updated 30 Nov 2026.</p>
+  </aside>
+</div>
+<script>
+{
+const STAGES=[
+  {n:'Decide',c:'#f4a259',roles:['ceo','commercial']},
+  {n:'Plan',c:'#7aa2ff',roles:['team-lead','researcher']},
+  {n:'Build',c:'#4fd1a5',roles:['designer','backend','maker']},
+  {n:'Check',c:'#ef7fb0',roles:['qa','security']},
+  {n:'Ship',c:'#c4b5fd',roles:['release']}];
+const NAMES={ceo:'CEO',commercial:'Commercial','team-lead':'Team lead',researcher:'Researcher',designer:'Designer',backend:'Backend',qa:'QA',security:'Security',release:'Release'};
+const COL={ready:'#7dffb2',blocked:'#ff6b6b',done:'#cfd6e6'};
+// [id, title, owner, done, blocked by, group]
+const RAW=[
+ [1,'Parser, CLI, --hook and --open in scripts/board.js','backend',1,[],'Sprint 1'],
+ [2,'render(model) page in scripts/board-view.js','designer',1,[],'Sprint 1'],
+ [3,'tests/board.test.js with node:test','qa',1,[1,2],'Sprint 1'],
+ [4,'/bdh-stack:board skill and PostToolUse hook','backend',1,[1],'Sprint 1'],
+ [5,'README, .gitignore and version 0.6.0','release',1,[4],'Sprint 1'],
+ [6,'Quote the description value in commercial.md','backend',1,[],'Backlog'],
+ [7,'Add a frontmatter check that parses every agent and skill file','qa',1,[],'Backlog'],
+ [8,'Run the check on every push','release',0,[],'Backlog'],
+ [9,'Test the paths no run has covered','qa',0,[],'Backlog'],
+ [10,'Check whether qa edits only test files','security',0,[],'Backlog'],
+ [11,'Find out why researcher ran on Haiku','researcher',0,[],'Backlog'],
+ [12,'Decide whether to go public','ceo',1,[],'Backlog'],
+ [13,'Remove the profile, fix start/SKILL.md, add a licence','release',1,[12],'Backlog'],
+ [14,'Rewrite history to drop the profile and personal email','release',1,[13],'Backlog'],
+ [15,'Flip the repo to public on GitHub','ceo',0,[14],'Backlog'],
+ [16,'Clean install test from the public URL','qa',0,[15],'Backlog'],
+ [17,'Add a .gitignore with .bdh-stack/handoff*.md','release',1,[],'Backlog'],
+ [18,'Hold the LinkedIn posts until others can install','commercial',0,[16],'Backlog']];
+
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const stageOf=o=>{const i=STAGES.findIndex(s=>s.roles.includes(o));return i<0?2:i};
+const T=RAW.map(([id,t,o,d,deps,g])=>({id,t,o,d:!!d,deps,g,s:stageOf(o)}));
+const byId=Object.fromEntries(T.map(x=>[x.id,x]));
+T.forEach(x=>x.st=x.d?'done':x.deps.some(i=>!byId[i].d)?'blocked':'ready');
+const chain=id=>{const out=[];const walk=i=>T.filter(k=>k.deps.includes(i)).forEach(k=>{if(!out.includes(k)){out.push(k);walk(k.id)}});walk(id);return out};
+
+// ---------- geometry ----------
+const D=Math.PI/180;
+const vec=(la,lo)=>[Math.cos(la)*Math.sin(lo),Math.sin(la),Math.cos(la)*Math.cos(lo)];
+const dot=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2];
+const CEN=STAGES.map((s,i)=>{const la=[16,-12,12,-16,10][i]*D,lo=(-144+72*i)*D;return{la,lo,v:vec(la,lo),lab:vec(la+24*D,lo)}});
+const P=[],N=4200;
+for(let i=0;i<N;i++){
+  const y=1-2*(i+.5)/N,r=Math.sqrt(1-y*y),th=i*2.399963,v=[Math.cos(th)*r,y,Math.sin(th)*r];
+  const la=Math.asin(y),lo=Math.atan2(v[0],v[2]);let land=-1,best=0;
+  CEN.forEach((c,k)=>{const d=Math.acos(Math.min(1,dot(v,c.v)))/D;
+    const n=Math.sin(la*4+k*1.7)*Math.cos(lo*3-k)*.6+Math.sin(la*9+lo*7+k)*.4;
+    const m=d-(26+9*n);if(m<best){best=m;land=k}});
+  P.push({v,land});
+}
+STAGES.forEach((s,k)=>{const L=T.filter(x=>x.s===k);L.forEach((x,j)=>{
+  const rr=15*Math.sqrt((j+.5)/L.length)*D,a=j*2.4+k,la=CEN[k].la+rr*Math.cos(a);
+  x.v=vec(la,CEN[k].lo+rr*Math.sin(a)/Math.cos(la))})});
+const AG=Object.keys(NAMES).map((k,i)=>{const mine=T.filter(x=>x.o===k);
+  return{k,n:NAMES[k],s:stageOf(k),mine,ready:mine.filter(x=>x.st==='ready'),bl:mine.filter(x=>x.st==='blocked'),
+    r:1.17+i*.035,inc:((i*23)%60-30)*D,node:i*40*D,sp:.00012+(i%3)*.00005,ph:i*.9}});
+function orb(a,t){const x0=Math.cos(t)*a.r,z0=Math.sin(t)*a.r,y=z0*Math.sin(a.inc),z=z0*Math.cos(a.inc);
+  return[x0*Math.cos(a.node)+z*Math.sin(a.node),y,-x0*Math.sin(a.node)+z*Math.cos(a.node)]}
+function slerp(a,b,t,h){const o=Math.acos(Math.max(-1,Math.min(1,dot(a,b)))),s=Math.sin(o)||1,ka=Math.sin((1-t)*o)/s,kb=Math.sin(t*o)/s,l=1+h*Math.sin(Math.PI*t);
+  return[(a[0]*ka+b[0]*kb)*l,(a[1]*ka+b[1]*kb)*l,(a[2]*ka+b[2]*kb)*l]}
+
+// ---------- state ----------
+const cv=document.getElementById('cv'),ctx=cv.getContext('2d'),tip=document.getElementById('tip');
+const calm=matchMedia('(prefers-reduced-motion: reduce)').matches;
+let W=0,H=0,CX=0,CY=0,R=0,yaw=.6,pitch=.25,ty=null,tp=null,drag=null,hover=null,sel=null,selAg=null,focus=-1,filter='all',hits=[],last=performance.now();
+let cy,sy,cp,sp;
+const stars=Array.from({length:220},()=>[Math.random(),Math.random(),Math.random()*1.2+.2,Math.random()]);
+function size(){const r=cv.getBoundingClientRect(),dpr=devicePixelRatio||1;W=r.width;H=r.height;cv.width=W*dpr;cv.height=H*dpr;ctx.setTransform(dpr,0,0,dpr,0,0);
+  CX=W/2;CY=H*.5;R=Math.min(W,H)*.34}
+const ro=new ResizeObserver(size);ro.observe(cv);
+function proj(v){const x=v[0]*cy+v[2]*sy,z=-v[0]*sy+v[2]*cy,y=v[1];return[CX+x*R,CY-(y*cp-z*sp)*R,y*sp+z*cp]}
+function vis(q){if(q[2]>0)return true;const dx=q[0]-CX,dy=q[1]-CY;return dx*dx+dy*dy>R*R}
+function line(fn,n){ctx.beginPath();let pen=false;for(let i=0;i<=n;i++){const q=proj(fn(i/n));if(vis(q)){pen?ctx.lineTo(q[0],q[1]):ctx.moveTo(q[0],q[1]);pen=true}else pen=false}ctx.stroke()}
+function flyTo(v){const lo=Math.atan2(v[0],v[2]),la=Math.asin(v[1]);let y=-lo;while(y-yaw>Math.PI)y-=2*Math.PI;while(yaw-y>Math.PI)y+=2*Math.PI;ty=y;tp=Math.max(-.7,Math.min(.7,la))}
+const match=x=>(filter==='all'||x.st===filter)&&(focus<0||x.s===focus);
+
+function orbits(front,now){
+  for(const a of AG){const hot=selAg===a||(sel&&sel.o===a.k)||(hover&&hover.ag===a);
+    ctx.strokeStyle=STAGES[a.s].c;ctx.lineWidth=hot?1.4:1;ctx.globalAlpha=hot?.55:.1;
+    ctx.beginPath();let pen=false;
+    for(let i=0;i<=90;i++){const q=proj(orb(a,i/90*2*Math.PI));if((q[2]>=0)===front){pen?ctx.lineTo(q[0],q[1]):ctx.moveTo(q[0],q[1]);pen=true}else pen=false}
+    ctx.stroke();
+    const t=a.ph+now*a.sp*(calm?0:1),q=proj(orb(a,t));a.q=q;
+    if((q[2]>=0)!==front)continue;
+    const busy=a.ready.length>0,col=STAGES[a.s].c,al=front?1:.45;
+    if(busy){ctx.globalAlpha=.25*al;ctx.fillStyle=col;ctx.beginPath();ctx.arc(q[0],q[1],11,0,7);ctx.fill()}
+    ctx.globalAlpha=al;ctx.fillStyle=col;ctx.beginPath();ctx.arc(q[0],q[1],5,0,7);ctx.fill();
+    ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(q[0],q[1],1.8,0,7);ctx.fill();
+    if(front){ctx.font='500 12px Inter,sans-serif';ctx.fillStyle=hot?'#fff':'#aab3c7';ctx.fillText(a.n+(busy?` · ${a.ready.length} ready`:''),q[0]+10,q[1]+4);hits.push({ag:a,q})}
+  }
+  ctx.globalAlpha=1;
+}
+
+function frame(now){
+  const dt=Math.min(50,now-last);last=now;
+  if(ty!=null){yaw+=(ty-yaw)*.08;pitch+=(tp-pitch)*.08;if(Math.abs(ty-yaw)<.002&&Math.abs(tp-pitch)<.002)ty=null}
+  else if(!calm&&!drag&&!hover&&!sel&&!selAg)yaw+=dt*.00007;
+  cy=Math.cos(yaw);sy=Math.sin(yaw);cp=Math.cos(pitch);sp=Math.sin(pitch);hits=[];
+  ctx.clearRect(0,0,W,H);
+  for(const s of stars){ctx.globalAlpha=.25+.5*Math.abs(Math.sin(now*.0006+s[3]*9));ctx.fillStyle='#fff';ctx.fillRect(s[0]*W,s[1]*H,s[2],s[2])}
+  ctx.globalAlpha=1;
+  let g=ctx.createRadialGradient(CX,CY,R*.92,CX,CY,R*1.4);g.addColorStop(0,'rgba(100,150,255,.28)');g.addColorStop(1,'rgba(100,150,255,0)');
+  ctx.fillStyle=g;ctx.beginPath();ctx.arc(CX,CY,R*1.4,0,7);ctx.fill();
+  orbits(false,now);
+  g=ctx.createRadialGradient(CX-R*.4,CY-R*.45,R*.1,CX,CY,R);g.addColorStop(0,'#1a2a5c');g.addColorStop(1,'#050916');
+  ctx.fillStyle=g;ctx.beginPath();ctx.arc(CX,CY,R,0,7);ctx.fill();
+  // land and sea
+  const ds=Math.max(1.2,R/150);
+  for(const p of P){const q=proj(p.v);if(q[2]<=0)continue;
+    if(p.land<0){ctx.globalAlpha=.08+.14*q[2];ctx.fillStyle='#7b93d6';ctx.fillRect(q[0],q[1],ds*.7,ds*.7);continue}
+    ctx.globalAlpha=(.3+.7*q[2])*(focus<0||focus===p.land?1:.25);ctx.fillStyle=STAGES[p.land].c;ctx.fillRect(q[0]-ds/2,q[1]-ds/2,ds*1.3,ds*1.3)}
+  ctx.globalAlpha=1;
+  // workflow route Decide > Plan > Build > Check > Ship, with an AI run travelling along it
+  ctx.setLineDash([2,6]);ctx.strokeStyle='rgba(255,255,255,.28)';ctx.lineWidth=1.2;
+  for(let k=0;k<5;k++){const a=CEN[k].v,b=CEN[(k+1)%5].v;line(t=>slerp(a,b,t,.06),40)}
+  ctx.setLineDash([]);
+  const u=calm?2.5:(now*.00013)%5;
+  for(let j=14;j>=0;j--){const uu=((u-j*.012)%5+5)%5,k=Math.floor(uu),q=proj(slerp(CEN[k].v,CEN[(k+1)%5].v,uu-k,.06));
+    if(!vis(q))continue;ctx.globalAlpha=(1-j/15)*.9;ctx.fillStyle=j?'#bfe9ff':'#fff';ctx.beginPath();ctx.arc(q[0],q[1],j?2.5*(1-j/15)+.6:3.5,0,7);ctx.fill()}
+  ctx.globalAlpha=1;
+  // dependencies
+  for(const x of T)for(const i of x.deps){const a=byId[i],live=!a.d&&!x.d,hot=sel&&(sel===x||sel===a);
+    const h=.05+.12*Math.acos(Math.min(1,dot(a.v,x.v)));
+    ctx.lineWidth=hot?2:1.4;
+    if(live){ctx.strokeStyle=COL.blocked;ctx.globalAlpha=.9;ctx.setLineDash([5,5]);ctx.lineDashOffset=-now/45}
+    else{ctx.strokeStyle=STAGES[x.s].c;ctx.globalAlpha=hot?.8:.18;ctx.setLineDash([])}
+    line(t=>slerp(a.v,x.v,t,h),36)}
+  ctx.setLineDash([]);ctx.globalAlpha=1;
+  // continent names
+  ctx.font='700 15px "Space Grotesk",sans-serif';ctx.textAlign='center';
+  CEN.forEach((c,k)=>{const q=proj(c.lab);if(q[2]<.2)return;ctx.globalAlpha=Math.min(1,q[2]*1.3)*(focus<0||focus===k?1:.35);ctx.fillStyle=STAGES[k].c;ctx.fillText(STAGES[k].n,q[0],q[1])});
+  ctx.textAlign='start';ctx.globalAlpha=1;
+  // task beacons
+  for(const x of T){const q=proj(x.v);if(q[2]<=.03)continue;hits.push({x,q});
+    const a=(.35+.65*q[2])*(match(x)?1:.18),col=COL[x.st];
+    if(x.st==='ready'){const p=calm?.4:(now/1500+x.id*.17)%1;ctx.strokeStyle=col;ctx.lineWidth=1.5;ctx.globalAlpha=a*(1-p);ctx.beginPath();ctx.arc(q[0],q[1],5+p*16,0,7);ctx.stroke()}
+    if(x.st==='blocked'){ctx.strokeStyle=col;ctx.lineWidth=1.5;ctx.globalAlpha=a;ctx.beginPath();ctx.arc(q[0],q[1],8,0,7);ctx.stroke()}
+    ctx.globalAlpha=a;ctx.fillStyle=col;ctx.beginPath();ctx.arc(q[0],q[1],x.st==='done'?2.8:4.6,0,7);ctx.fill();
+    if(x===sel||x===hover?.x){ctx.globalAlpha=1;ctx.strokeStyle='#fff';ctx.lineWidth=2;ctx.beginPath();ctx.arc(q[0],q[1],12,0,7);ctx.stroke()}}
+  ctx.globalAlpha=1;
+  orbits(true,now);
+  placeTip();
+  requestAnimationFrame(frame);
+}
+
+// ---------- tooltip ----------
+function taskCard(x){const c=chain(x.id),w=x.deps.map(i=>byId[i]).filter(a=>!a.d);
+  return `<b>${esc(x.t)}</b><span class="pill ${x.st}">${x.st}</span> &nbsp;${esc(NAMES[x.o]||x.o)} · ${STAGES[x.s].n} · ${esc(x.g)}`+
+  (w.length?`<div>Waits on: ${w.map(a=>esc(a.t)).join(', ')}</div>`:'')+(c.length&&!x.d?`<div>Unblocks ${c.length} task${c.length>1?'s':''} downstream</div>`:'')}
+function agentCard(a){return `<b>${esc(a.n)}</b>${STAGES[a.s].n} stage · ${a.mine.filter(x=>x.d).length} done`+
+  (a.ready.length?`<div>Ready: ${a.ready.map(x=>esc(x.t)).join('; ')}</div>`:'')+(a.bl.length?`<div>Waiting: ${a.bl.map(x=>esc(x.t)).join('; ')}</div>`:'')}
+function placeTip(){const h=hover||(sel&&{x:sel,q:proj(sel.v)})||(selAg&&selAg.q&&{ag:selAg,q:selAg.q});
+  if(!h||(h.x&&h.q[2]<=0)){tip.style.opacity=0;return}
+  tip.innerHTML=h.x?taskCard(h.x):agentCard(h.ag);
+  let l=h.q[0]+18,t=h.q[1]-20;if(l+290>W)l=h.q[0]-298;if(t+tip.offsetHeight>H-90)t=H-90-tip.offsetHeight;
+  tip.style.left=Math.max(8,l)+'px';tip.style.top=Math.max(8,t)+'px';tip.style.opacity=1}
+
+// ---------- pointer ----------
+const pick=e=>{const r=cv.getBoundingClientRect(),mx=e.clientX-r.left,my=e.clientY-r.top;let best=null,bd=196;
+  for(const h of hits){const d=(h.q[0]-mx)**2+(h.q[1]-my)**2;if(d<bd){bd=d;best=h}}return best};
+cv.addEventListener('pointerdown',e=>{drag={x:e.clientX,y:e.clientY,yaw,pitch,moved:false};cv.setPointerCapture(e.pointerId)});
+cv.addEventListener('pointermove',e=>{
+  if(drag){const dx=e.clientX-drag.x,dy=e.clientY-drag.y;if(Math.abs(dx)+Math.abs(dy)>4){drag.moved=true;cv.classList.add('drag')}
+    if(drag.moved){ty=null;yaw=drag.yaw+dx*.006;pitch=Math.max(-.9,Math.min(.9,drag.pitch+dy*.006))}return}
+  hover=pick(e)});
+cv.addEventListener('pointerup',e=>{const was=drag;drag=null;cv.classList.remove('drag');
+  if(was&&!was.moved){const h=pick(e);if(h?.x)select(h.x);else if(h?.ag)selectAgent(h.ag);else{sel=null;selAg=null;render()}}});
+cv.addEventListener('pointerleave',()=>{hover=null});
+
+// ---------- panel ----------
+function select(x){sel=x;selAg=null;flyTo(x.v);render()}
+function selectAgent(a){selAg=a;sel=null;flyTo(CEN[a.s].v);render()}
+const cnt=st=>T.filter(x=>x.st===st).length;
+function seg(list){const n=list.length||1;return['done','ready','blocked'].map(s=>`<i style="width:${list.filter(x=>x.st===s).length/n*100}%;background:${s==='done'?'#5b6477':COL[s]}"></i>`).join('')}
+function render(){
+  document.getElementById('big').innerHTML=`${cnt('done')} <span>of ${T.length} tasks done</span>`;
+  document.getElementById('bar').innerHTML=seg(T);
+  document.getElementById('keys').innerHTML=`<span><em>${cnt('ready')}</em> ready</span><span><em>${cnt('blocked')}</em> blocked</span><span><em>${cnt('done')}</em> done</span>`;
+  document.getElementById('route').innerHTML=STAGES.map((s,k)=>{const L=T.filter(x=>x.s===k);
+    return `<button class="stop${focus===k?' on':''}" data-k="${k}"><b style="color:${s.c}">${s.n}<span>${L.filter(x=>!x.d).length} open</span></b><div class="mini">${seg(L)}</div></button>`}).join('<i>›</i>');
+  const nx=T.filter(x=>x.st==='ready').sort((a,b)=>chain(b.id).length-chain(a.id).length||a.s-b.s)[0],c=chain(nx.id);
+  document.getElementById('next').innerHTML=`<small>${esc(NAMES[nx.o])} · ${STAGES[nx.s].n}</small><h3>${esc(nx.t)}</h3>
+    <p>It is ready now, and it is the only task that frees others: ${c.length} task${c.length>1?'s':''} wait on it.</p>
+    <ol>${c.map(k=>`<li>${esc(k.t)} <span style="color:var(--mute)">· ${esc(NAMES[k.o])}</span></li>`).join('')}</ol>
+    <button class="btn" data-go="${nx.id}">Show on planet</button><button class="btn ghost" id="copy">Copy brief</button>`;
+  document.getElementById('crew').innerHTML=AG.map((a,i)=>{const st=a.ready.length?`Ready: ${a.ready[0].t}`:a.bl.length?`Waiting on ${a.bl[0].deps.map(d=>byId[d]).filter(d=>!d.d).map(d=>d.t)[0]}`:`Idle · ${a.mine.filter(x=>x.d).length} done`;
+    return `<button class="row${selAg===a?' on':''}" data-ag="${i}"><i class="d" style="background:${STAGES[a.s].c}"></i><div><b>${esc(a.n)}</b><small>${esc(st)}</small></div><span>${a.mine.length}</span></button>`}).join('');
+  document.getElementById('chips').innerHTML=[['all','All',T.length],['ready','Ready',cnt('ready')],['blocked','Blocked',cnt('blocked')],['done','Done',cnt('done')]]
+    .map(([k,n,v])=>`<button class="chip${filter===k?' on':''}" data-f="${k}">${n} ${v}</button>`).join('');
+  document.getElementById('list').innerHTML=T.filter(match).sort((a,b)=>({blocked:1,ready:0,done:2}[a.st]-{blocked:1,ready:0,done:2}[b.st])||a.s-b.s)
+    .map(x=>`<button class="row${sel===x?' on':''}" data-go="${x.id}"><i class="d" style="background:${COL[x.st]}"></i><div><b>${esc(x.t)}</b><small>${esc(NAMES[x.o])} · ${STAGES[x.s].n} · ${esc(x.g)}</small></div><span>T${x.id}</span></button>`).join('')||'<p class="note">Nothing here.</p>';
+}
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+  if(b.dataset.go)select(byId[b.dataset.go]);
+  else if(b.dataset.ag)selectAgent(AG[b.dataset.ag]);
+  else if(b.dataset.f){filter=b.dataset.f;render()}
+  else if(b.dataset.k!=null){const k=+b.dataset.k;focus=focus===k?-1:k;if(focus>=0)flyTo(CEN[k].v);render()}
+  else if(b.id==='copy'){const nx=T.find(x=>x.st==='ready'&&chain(x.id).length);
+    navigator.clipboard?.writeText(`Next task for ${NAMES[nx.o]}: ${nx.t}. It unblocks: ${chain(nx.id).map(k=>k.t).join('; ')}.`).then(()=>{b.textContent='Copied'},()=>{b.textContent='Copy failed'})}});
+addEventListener('keydown',e=>{if(e.key==='Escape'){sel=null;selAg=null;focus=-1;render()}});
+size();render();requestAnimationFrame(frame);
+}
+</script>
+</body>
+</html>

@@ -1,7 +1,7 @@
 # BDH-STACK
 
 [![Licence: MIT](https://img.shields.io/badge/licence-MIT-blue.svg)](LICENSE)
-[![Version 0.7.0](https://img.shields.io/badge/version-0.7.0-informational.svg)](plugins/bdh-stack/.claude-plugin/plugin.json)
+[![Version 0.8.0](https://img.shields.io/badge/version-0.8.0-informational.svg)](plugins/bdh-stack/.claude-plugin/plugin.json)
 [![test](https://github.com/nabil-11/bdh-stack/actions/workflows/test.yml/badge.svg)](https://github.com/nabil-11/bdh-stack/actions/workflows/test.yml)
 
 A [Claude Code](https://code.claude.com) plugin that builds a virtual team for each project, plans its sprints and release, and shows the board live beside your chat.
@@ -156,6 +156,10 @@ If the team already covers the work, it stops without searching. A new agent joi
 The Team map draws the board (`.bdh-stack/tasks.md`) as a workflow in a pane beside the chat. It is the one place to see what is done, what is next and what is stuck.
 
 **When it opens.** At the start of a session, if the project already has a board, the pane opens by itself. If the board is created later in the session, or you closed the pane, run `/team-map`. Without a board the pane says so and points you to `/bdh-stack:start` and `/bdh-stack:team`. Close it with the pane's own close control in Claude Code.
+
+**The planet.** In the VS Code extension and the desktop app, the pane opens with the board drawn as a planet. Each stage is a continent in its colour, each task a light on it (green and pulsing when ready, red ringed when blocked, small when done), and each owner a satellite. A red moving arc joins a blocked task to the task it waits on, when its `blocked by` names one (`T2`, or words from that task's title). Turn it with ◀ ▶, press a stage to face that continent and list only its tasks, or press Spin. The terminal draws no pictures, so there the pane stays text.
+
+**Next up** is the ready task that frees the most blocked tasks after it; on a tie, the first in workflow order.
 
 **Live.** It checks `tasks.md` every 2 seconds and redraws only when the file changed, so it follows the team while it works. Edit the board by hand and the map follows.
 
