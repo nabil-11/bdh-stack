@@ -27,12 +27,16 @@ Ships: a Claude Code toast when a task becomes ready or blocked, an agent run fi
 - [x] N-02 Toast from register.tsx: snapshot per tick, silent first load, one batched toast, 60 s cooldown, 10 s gap, off switch — owner: backend — evidence: plugins/bdh-stack/hooks/register.tsx — blocked by: N-01
 - [x] N-03 Toast copy under 80 chars with label, time and tokens, and a README line on the off switch — owner: designer — evidence: README.md — blocked by: N-02
 - [x] N-04 Test first-load silence, batching, cooldown and the off switch, then once in a real chat — owner: qa — evidence: tests/ — blocked by: N-03
+- [x] N-05 Find why the Claude Code toast does not show, and add /team-notify to show status and send a test — owner: backend — evidence: plugins/bdh-stack/hooks/register.tsx — blocked by: nothing
+- [x] N-07 Toasts and animations in the planet window: ready, blocked, run finished, sprint done — owner: designer — evidence: plugins/bdh-stack/scripts/planet.html — blocked by: nothing
+- [ ] N-06 Test N-05 and N-07 and try it in a real VS Code chat — owner: qa — evidence: tests/ — blocked by: N-05, N-07
 
 ## Sprint D: Planet design
 Ships: the 0.13.0 planet, restyled as an AI and technology globe
 - [x] D-01 Realistic Earth look (0.13.1): user rejected it, reverted to the 0.13.0 planet — owner: designer — evidence: commit b33bc38 — blocked by: nothing
 - [x] D-03 AI and tech style on the 0.13.0 planet: holographic grid, neon, data flow on arcs, same data and zoom — owner: designer — evidence: plugins/bdh-stack/scripts/planet.html — blocked by: nothing
-- [ ] D-02 Test the new globe: frame time, zoom, hit targets, mini view, reduced motion, CSP — owner: qa — evidence: tests/ — blocked by: D-03
+- [x] D-04 Workflow sprint chips overlap when a board has many sprints: fix the chip row and audit the toolbar at narrow widths — owner: designer — evidence: plugins/bdh-stack/scripts/planet.html — blocked by: nothing
+- [x] D-02 Test the new globe: frame time, zoom, hit targets, mini view, reduced motion, CSP — owner: qa — evidence: tests/ — blocked by: D-03
 
 ## Sprint 3: Leaner runs
 Ships: `/bdh-stack:next`, short task lines, a fix-loop cap and sprint archiving, in 0.13.0

@@ -1,16 +1,20 @@
 import type { Register } from 'claude-code'
 import {
   MAX_BOARD_BYTES,
+  addNote,
   addTokens,
   buildStats,
+  cleanNotes,
   createNotifier,
   emptyTokens,
   keepNewest,
   mergeSessionRecord,
-  notificationsOff,
+  notifyReport,
+  notifyState,
   tasksOf,
   tokensOfUsage,
   updateRuns,
+  type Note,
   type Run,
   type SessionRecord,
   type Tokens,
@@ -81,26 +85,70 @@ let boardTasks: ReturnType<typeof tasksOf> = []
 let pushedSig = ''
 let pushedAt = 0
 let collecting = false
+let collectingSince = 0
 
 // Notifications: one toast at most every 10 s, batched (the logic is createNotifier in
-// scripts/stats-model.js). Off with a line `Notifications: off` in .bdh-stack/project.md
-// (read again at most every 30 s) or with the environment variable BDH_NOTIFY=0.
+// scripts/stats-model.js). Each batch is shown as a toast (the planet window shows its
+// own toasts). The last 5 are kept (memory and `$.store`) for /team-notify. Off with a line `Notifications: off` in .bdh-stack/project.md (read
+// again at most every 30 s) or with the environment variable BDH_NOTIFY=0.
 const PROJECT = '.bdh-stack/project.md'
 const NOTIFY_CHECK_MS = 30000
+const TOAST = { timeoutMs: 6000 }
 const notifier = createNotifier()
 let notifyOn = true
 let notifyCheckedAt = -Infinity
+let notes: Note[] = [] // newest first, at most 5
+let notesLoadedFor = ''
+let lastLookAt = 0 // wall clock of the last time the collector looked at the board
+
+const notesKey = () => `bdh-stack/notes/${statsRoot}`
+
+async function loadNotes($: any) {
+  if (notesLoadedFor === statsRoot) return
+  notesLoadedFor = statsRoot
+  try {
+    const stored = cleanNotes(await $.store.get(notesKey()))
+    // What came in while the store was read stays on top.
+    notes = [...notes, ...stored.filter(s => !notes.some(n => n.at === s.at && n.text === s.text))].slice(0, 5)
+  } catch {
+    // no store: the list lives in memory only
+  }
+}
+
+// The toast. Never throws; says what it did (the surface does not report back).
+function raise($: any, text: string): string {
+  try {
+    $.ui.toast(text, TOAST)
+    return 'requested (the surface does not report whether it was drawn)'
+  } catch (e) {
+    return `failed: ${e instanceof Error ? e.message : String(e)}`
+  }
+}
+
+async function readNotifyState($: any, root: string) {
+  const md = await $.fs.read(`${root}/${PROJECT}`, { offset: 0, length: 20000 }).catch(() => '')
+  const env = await $.env.get('BDH_NOTIFY').catch(() => undefined)
+  return notifyState(md, env)
+}
 
 async function notify($: any, now: number, text: string, runList: Record<string, Run>) {
   try {
+    lastLookAt = Date.now()
     if (now - notifyCheckedAt >= NOTIFY_CHECK_MS) {
       notifyCheckedAt = now
-      const md = await $.fs.read(`${statsRoot}/${PROJECT}`, { offset: 0, length: 20000 }).catch(() => '')
-      const env = await $.env.get('BDH_NOTIFY').catch(() => undefined)
-      notifyOn = !notificationsOff(md) && !/^(0|false|off|no)$/i.test(String(env ?? '').trim())
+      notifyOn = (await readNotifyState($, statsRoot)).on
     }
-    const toast = notifier.tick({ board: text, runs: runList, on: notifyOn, at: now })
-    if (toast) $.ui.toast(toast, { timeoutMs: 6000 })
+    const shown = notifier.tick({ board: text, runs: runList, on: notifyOn, at: now })
+    if (!shown) return
+    await loadNotes($)
+    notes = addNote(notes, now, shown)
+    try {
+      await $.store.set(notesKey(), notes)
+    } catch {
+      // kept in memory only
+    }
+    $.ui.invalidate('ui.render')
+    raise($, shown)
   } catch {
     // A notification must never break the collector.
   }
@@ -132,10 +180,21 @@ async function loadStats($: any, root: string) {
 
 async function collectStats($: any) {
   // Without a board there is nothing to show, so nothing is collected.
-  if (!hasBoard || collecting) return
+  // A look that never ended (an API call that did not answer) must not stop the next ones for good.
+  if (!hasBoard || (collecting && Date.now() - collectingSince < 60000)) return
   collecting = true
+  collectingSince = Date.now()
   try {
-    if (others === null) await loadStats($, await $.session.root())
+    if (others === null) {
+      const root = await $.session.root()
+      try {
+        await loadStats($, root)
+      } catch {
+        // The store failed: collect without the other sessions' records, and keep telling of changes.
+        statsRoot = root
+        others = []
+      }
+    }
     const now: number = await $.clock.now()
     const [list, usage, model, board] = await Promise.all([
       $.agent.list().catch(() => []),
@@ -390,7 +449,13 @@ export const register: Register = on => {
       name: 'team-status',
       description: 'Print the board: progress, next task, blocked, sprint cost, git. No model call',
     })
+    await $.command.register({
+      name: 'team-notify',
+      description: 'Check the notifications: on or off and why, the last 5, and send a test toast',
+    })
     const root = await $.session.root()
+    if (!statsRoot) statsRoot = root
+    await loadNotes($) // the last notifications come back after a reload
     await checkBoard($, root)
     if (hasBoard) void $.ui.open({ id: PANE, title: TITLE })
     $.clock.every(2000, async () => {
@@ -451,6 +516,28 @@ export const register: Register = on => {
       return { text: await statusText($) }
     } catch (e) {
       return { text: `Could not read the board: ${e instanceof Error ? e.message : String(e)}` }
+    }
+  })
+
+  // Checks the notifications in one step: the state, the last ones, and a test of both ways.
+  on('command.run', { command: 'team-notify' }, async $ => {
+    try {
+      const root: string = await $.session.root()
+      await checkBoard($, root)
+      if (hasBoard) await collectStats($)
+      if (!statsRoot) statsRoot = root
+      await loadNotes($)
+      const state = await readNotifyState($, root)
+      const ago = lastLookAt ? Math.max(0, Math.round((Date.now() - lastLookAt) / 1000)) : -1
+      const collector = !hasBoard
+        ? 'not running: there is no .bdh-stack/tasks.md here (run /bdh-stack:start)'
+        : ago < 0
+          ? 'waiting for its first look at the board (every 5 s)'
+          : `running, last look ${ago} s ago`
+      const toast = raise($, 'bdh-stack notifications work')
+      return { text: notifyReport({ state, notes, collector, toast }) }
+    } catch (e) {
+      return { text: `Could not check the notifications: ${e instanceof Error ? e.message : String(e)}` }
     }
   })
 

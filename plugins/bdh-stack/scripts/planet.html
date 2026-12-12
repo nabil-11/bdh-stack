@@ -142,9 +142,17 @@ aside{background:var(--panel);border-left:1px solid var(--line);overflow-y:auto;
 .fv[hidden]{display:none}
 .ftool{flex:none;display:flex;align-items:center;gap:12px;padding:10px 16px;border-bottom:1px solid var(--line);background:rgba(10,14,25,.6);backdrop-filter:blur(8px);flex-wrap:wrap}
 .ftool[hidden]{display:none}
-.fgroups{display:flex;gap:6px;overflow-x:auto;flex:1 1 auto;scrollbar-width:none}
+.fgroups{display:flex;gap:6px;overflow-x:auto;flex:1 1 100%;min-width:0;position:relative;scrollbar-width:none;scroll-snap-type:x proximity;overscroll-behavior-x:contain;padding:2px 0;cursor:grab}
+.fgroups::-webkit-scrollbar{display:none}
+.fgroups.drag{cursor:grabbing;scroll-snap-type:none;user-select:none}
+.fgroups[data-m=r]{-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 36px),transparent);mask-image:linear-gradient(90deg,#000 calc(100% - 36px),transparent)}
+.fgroups[data-m=l]{-webkit-mask-image:linear-gradient(90deg,transparent,#000 36px);mask-image:linear-gradient(90deg,transparent,#000 36px)}
+.fgroups[data-m=lr]{-webkit-mask-image:linear-gradient(90deg,transparent,#000 36px,#000 calc(100% - 36px),transparent);mask-image:linear-gradient(90deg,transparent,#000 36px,#000 calc(100% - 36px),transparent)}
 .fgroups:empty{display:none}
-.fgroups .chip{min-height:32px}
+.fgroups .chip{flex:none;min-height:32px;display:inline-flex;align-items:baseline;gap:6px;max-width:min(30ch,80%);scroll-snap-align:center;font-weight:400}
+.fgroups .chip.on{font-weight:400}
+.fgroups .cn{min-width:0;overflow:hidden;text-overflow:ellipsis}
+.fgroups .ct{flex:none}
 .sw{display:flex;align-items:center;gap:8px;font-size:var(--f-sm);color:var(--ink2);min-height:32px;border-radius:20px;padding:0 4px;white-space:nowrap}
 .sw i{width:30px;height:18px;border-radius:10px;background:var(--line2);position:relative;transition:background .15s;flex:none}
 .sw i::after{content:"";position:absolute;left:2px;top:2px;width:14px;height:14px;border-radius:50%;background:#fff;transition:transform .15s}
@@ -260,6 +268,7 @@ body.cam .insp h3{-webkit-line-clamp:2;font-size:var(--f-sm)}
 body.cam .zoom{display:none}
 body.cam .ftool{flex-wrap:nowrap}
 body.cam .fgroups{flex:1 1 0}
+body.cam .fgroups .chip{max-width:70vw}
 body.cam .sw{flex:none}
 .mrow{display:flex;align-items:center;gap:8px;margin-bottom:8px}
 .mname{flex:1;font:700 14px/1.2 var(--font);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -334,7 +343,8 @@ body.cam .ct,body.cam .fcov{display:none}
 .grp{display:grid;gap:6px;min-width:0}
 .ghead{display:flex;align-items:center;gap:8px;min-height:32px;text-align:left;color:var(--ink2);font-size:var(--f-xs);border-radius:var(--r1);padding:0 4px}
 .ghead:hover{color:var(--ink)}
-.ghead b{font-weight:600;color:var(--ink)}
+.ghead b{font-weight:600;color:var(--ink);min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ghead span{flex:none;white-space:nowrap}
 .ghead::before{content:"";width:6px;height:6px;border-right:1.5px solid currentColor;border-bottom:1.5px solid currentColor;transform:rotate(-45deg);flex:none;transition:transform .15s}
 .ghead[aria-expanded=true]::before{transform:rotate(45deg)}
 .acard{display:grid;grid-template-columns:10px minmax(0,1fr) auto;gap:2px 10px;align-items:center;width:100%;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:var(--r2);padding:8px 12px;min-height:44px}
@@ -372,6 +382,43 @@ body.cam .acard{padding:6px 10px;min-height:40px}
   .tip,.node,.tabs button,.sw i,.sw i::after,.band,.ed{transition:none}
   .node:hover{transform:none}
 }
+
+/* Toasts and effects: glass cards with a thin bar in the kind colour, a progress line, AI/tech mono labels */
+:root{--cy:#7dd3fc;--gold:#f6c85f;--violet:var(--s4)}
+.bell{display:grid;place-items:center;width:36px;height:36px;border-radius:10px;border:1px solid var(--line2);background:var(--card);color:var(--cy)}
+.bell:hover{background:var(--card2);color:#fff}.bell[aria-pressed=false]{color:var(--mute)}.bell.sm{width:30px;height:30px;flex:none}
+.cu{font-weight:inherit;color:inherit}.cu.bump{animation:bump .7s ease-out}
+@keyframes bump{from{color:var(--cy);text-shadow:0 0 10px var(--cy)}to{color:inherit;text-shadow:none}}
+.toasts{position:fixed;top:122px;right:400px;z-index:60;display:flex;flex-direction:column;gap:8px;width:min(340px,calc(100vw - 24px));pointer-events:none}
+.toast{--kc:var(--cy);pointer-events:auto;position:relative;display:flex;align-items:center;gap:10px;width:100%;text-align:left;padding:10px 12px 12px 15px;overflow:hidden;
+  background:#0d1424;border:1px solid #1f3552;border-radius:var(--r1);
+  box-shadow:0 8px 24px rgba(0,0,0,.5),inset 0 0 18px color-mix(in srgb,var(--kc) 14%,#0d1424);animation:tin .3s cubic-bezier(.2,.9,.3,1) both}
+.toast::before{content:"";position:absolute;left:0;top:0;bottom:0;width:3px;background:var(--kc);box-shadow:0 0 10px var(--kc)}
+.toast .ico{width:18px;height:18px;color:var(--kc)}
+.toast:hover{border-color:color-mix(in srgb,var(--kc) 55%,transparent)}
+.toast.out{animation:tout .22s ease-in both}
+.tb{display:flex;flex-direction:column;gap:1px;min-width:0;flex:1}
+.tl{font:600 11px/1.3 var(--mono);letter-spacing:.12em;color:var(--kc);text-transform:uppercase;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tt{font-size:var(--f-sm);color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tm{font:11px/1.3 var(--mono);color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tp{position:absolute;left:0;right:0;bottom:0;height:2px;background:var(--kc);opacity:.7;transform-origin:left;animation:tprog 5s linear forwards}
+.toast:hover .tp,.toast:focus-visible .tp{animation-play-state:paused}
+.k-ready{--kc:var(--ready)}.k-unblocked{--kc:var(--ready)}.k-blocked{--kc:var(--blocked)}.k-done{--kc:var(--cy)}.k-run{--kc:var(--violet)}.k-fail{--kc:var(--blocked)}.k-sprint{--kc:var(--gold)}
+.tmore{align-self:flex-end;pointer-events:auto;position:relative;font:600 11px/1 var(--mono);letter-spacing:.1em;color:var(--cy);background:#0d1424;border:1px solid var(--line2);border-radius:var(--r1);padding:6px 10px;min-height:28px}
+.tmore:hover{color:#fff;background:var(--card2)}
+@keyframes tin{from{opacity:0;transform:translateX(28px)}to{opacity:1;transform:none}}
+@keyframes tout{to{opacity:0;transform:translateX(18px)}}
+@keyframes tprog{from{transform:scaleX(1)}to{transform:scaleX(0)}}
+@keyframes tfade{from{opacity:0}to{opacity:1}}
+@media(max-width:900px){.toasts{right:16px}}
+body.cam .toasts{top:auto;bottom:8px;right:8px;left:8px;width:auto;gap:6px}
+body.cam .toast{padding:6px 10px 8px 13px;animation-name:tinb}
+body.cam .tm{display:none}
+body.cam .tt{font-size:var(--f-xs)}
+@keyframes tinb{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
+@media(prefers-reduced-motion:reduce){
+  .toast{animation:tfade .15s both}.toast.out{animation:none}.tp{animation:none;display:none}.cu.bump{animation:none}
+}
 </style>
 </head>
 <body>
@@ -379,7 +426,12 @@ body.cam .acard{padding:6px 10px;min-height:40px}
   <symbol id="i-ready" viewBox="0 0 16 16"><circle cx="8" cy="8" r="6.4" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M6.5 5.2 11 8l-4.5 2.8z" fill="currentColor"/></symbol>
   <symbol id="i-blocked" viewBox="0 0 16 16"><rect x="3.2" y="7" width="9.6" height="6.8" rx="1.7" fill="currentColor"/><path d="M5.4 7V5.3a2.6 2.6 0 0 1 5.2 0V7" fill="none" stroke="currentColor" stroke-width="1.7"/></symbol>
   <symbol id="i-done" viewBox="0 0 16 16"><circle cx="8" cy="8" r="6.6" fill="currentColor"/><path d="M5 8.2 7.2 10.4 11 6.2" fill="none" style="stroke:var(--bg)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-run" viewBox="0 0 16 16"><path d="M8 1.6 14.4 8 8 14.4 1.6 8z" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M5.6 8h4.8M8 5.6v4.8" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></symbol>
+  <symbol id="i-sprint" viewBox="0 0 16 16"><path d="M3.4 14.4V2M3.4 2.8h8.2l-1.9 2.7 1.9 2.7H3.4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/></symbol>
+  <symbol id="i-bell" viewBox="0 0 16 16"><path d="M3.6 11.2h8.8L11.4 9.6V6.8a3.4 3.4 0 0 0-6.8 0v2.8zM6.6 13.4h2.8" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"/></symbol>
+  <symbol id="i-bellx" viewBox="0 0 16 16"><path d="M3.6 11.2h8.8L11.4 9.6V6.8a3.4 3.4 0 0 0-6.8 0v2.8zM6.6 13.4h2.8M2 2l12 12" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"/></symbol>
 </svg>
+<div class="toasts" id="toasts" aria-live="polite" aria-relevant="additions"></div>
 <div class="app">
   <header class="top">
     <div class="brand"><i class="orb"></i><div><h1>Team planet</h1><p class="meta" id="meta">Reading the board…</p></div></div>
@@ -389,6 +441,7 @@ body.cam .acard{padding:6px 10px;min-height:40px}
       <button type="button" role="tab" id="tab-stats" data-tab="stats" aria-controls="statsView"><svg class="ti" viewBox="0 0 16 16" aria-hidden="true"><path d="M2 14V8.5h3V14zM6.5 14V2.5h3V14zM11 14V6h3v8z" fill="currentColor"/></svg>Agents</button>
     </div>
     <div class="tools">
+      <button class="bell" id="bell" type="button" data-bell aria-pressed="true"><svg class="ico" aria-hidden="true"><use href="#i-bell"/></svg></button>
       <button class="pillstat" id="spill" type="button" data-gostats title="Open agents"></button>
       <span class="live" id="live" role="status"><i class="dot"></i><span id="livet">Live</span></span>
       <button class="modebtn" id="toMini" type="button" title="Open the small window layout">Mini view</button>
@@ -397,7 +450,7 @@ body.cam .acard{padding:6px 10px;min-height:40px}
 
   <section class="world" id="world">
     <div class="mtop">
-      <div class="mrow"><span class="mname" id="mname"></span><span class="mlive"><i class="dot"></i><span id="mdone"></span></span><button class="mbtn" id="toFull" type="button">Full view</button></div>
+      <div class="mrow"><span class="mname" id="mname"></span><span class="mlive"><i class="dot"></i><span id="mdone"></span></span><button class="bell sm" id="mbell" type="button" data-bell aria-pressed="true"><svg class="ico" aria-hidden="true"><use href="#i-bell"/></svg></button><button class="mbtn" id="toFull" type="button">Full view</button></div>
       <div class="tabs sm" role="tablist" aria-label="View">
         <button type="button" role="tab" data-tab="planet" aria-controls="planetView">Planet</button>
         <button type="button" role="tab" data-tab="workflow" aria-controls="flowView">Workflow</button>
@@ -701,7 +754,7 @@ function frame(now){
   // task beacons: bigger with zoom, dark outline for contrast, status shown by colour, size and ring
   const zs=Math.min(2,1+.3*(Z-1)),PRI={ready:2,blocked:3,done:1};
   for(const x of T){const q=proj(x.v);if(q[2]<=.03||q[0]<-20||q[1]<-20||q[0]>W+20||q[1]>H+20)continue;
-    const m=match(x),isHot=x===sel||x===hover?.x,rad=(x.st==='done'?3.8:6.2)*zs;hits.push({x,q,r:rad+(coarse?12:7)});
+    const m=match(x),isHot=x===sel||x===hover?.x,dp=FX.length&&x.st==='done'?fxP(x.id,'done',now):-1,rad=(dp>=0?6.2-2.4*ease(Math.min(1,dp*2)):x.st==='done'?3.8:6.2)*zs;hits.push({x,q,r:rad+(coarse?12:7)});
     const a=(.55+.45*q[2])*(m?1:.18),col=COL[x.st];
     if(x.st==='ready'){const p=calm?.4:(now/1500+x.id*.17)%1;ctx.fillStyle=col;ctx.globalAlpha=a*.2;ctx.beginPath();ctx.arc(q[0],q[1],rad*2,0,7);ctx.fill();
       ctx.strokeStyle=col;ctx.lineWidth=1.5;ctx.globalAlpha=a*(1-p);ctx.beginPath();ctx.arc(q[0],q[1],rad+p*16*zs,0,7);ctx.stroke()}
@@ -710,6 +763,8 @@ function frame(now){
     ctx.globalAlpha=a;ctx.fillStyle=col;ctx.strokeStyle='rgba(4,6,12,.9)';ctx.lineWidth=1.6;ctx.beginPath();ctx.arc(q[0],q[1],rad,0,7);ctx.stroke();ctx.fill();
     if(isHot){ctx.globalAlpha=1;ctx.strokeStyle='#fff';ctx.lineWidth=2;ctx.beginPath();ctx.arc(q[0],q[1],rad+7,0,7);ctx.stroke()}
     if(m){lbl.push([q[0]-rad-2,q[1]-rad-2,rad*2+4,rad*2+4,x.id,true]);tl.push({x,q,rad,a,pri:isHot?9:PRI[x.st]||0})}}
+  ctx.globalAlpha=1;
+  try{drawFx(now,zs)}catch{FX.length=0}
   ctx.globalAlpha=1;
   taskLabels(tl.filter(o=>o.pri===9));
   ctx.globalAlpha=1;
@@ -874,11 +929,22 @@ function flowBuild(){
   flowFit();flowMark();
   if(keep){const el=keep[0]==='n'?FL.el.get(+keep[1]):[...$('fgroups').children].find(b=>b.dataset.grp===keep[1]);el?.focus({preventScroll:true})}
 }
-function groupTot(g){const o=G(g);if(!o||(!o.ms&&!o.t.total))return'';return [o.ms?dur(o.ms):'',o.t.total?fmtTok(o.t.total)+' tok':''].filter(Boolean).join(' · ')}
+function groupTot(g,full){const o=G(g);if(!o||(!o.ms&&!o.t.total))return'';return [o.ms?dur(o.ms):'',o.t.total?fmtTok(o.t.total)+(full?' tokens':''):''].filter(Boolean).join(' · ')}
 function renderGroups(groups){groups=groups||[...new Set(T.map(x=>x.g))];
-  const h=groups.length>1?[['','All groups'],...groups.map(g=>[g,g])].map(([g,n])=>{const tt=g?groupTot(g):'';
-    return `<button class="chip${grp===g?' on':''}" type="button" data-grp="${esc(g)}" aria-pressed="${grp===g}">${esc(n)}${tt?` <span class="ct">· ${esc(tt)}</span>`:''}</button>`}).join(''):'';
-  const el=$('fgroups');if(el.dataset.h!==h){el.dataset.h=h;el.innerHTML=h}}
+  const h=groups.length>1?[['','All groups'],...groups.map(g=>[g,g])].map(([g,n])=>{const tt=g?groupTot(g):'',full=g?groupTot(g,1):'';
+    return `<button class="chip${grp===g?' on':''}" type="button" data-grp="${esc(g)}" aria-pressed="${grp===g}" title="${esc([n,full].filter(Boolean).join(' · '))}"><span class="cn">${esc(n)}</span>${tt?`<span class="ct">${esc(tt)}</span>`:''}</button>`}).join(''):'';
+  const el=$('fgroups');if(el.dataset.h!==h){const sl=el.scrollLeft;el.dataset.h=h;el.innerHTML=h;el.scrollLeft=sl}
+  const on=el.querySelector('.on');if(on){const a=on.offsetLeft-el.offsetLeft,v=el.clientWidth;if(a<el.scrollLeft+8||a+on.offsetWidth>el.scrollLeft+v-8)el.scrollLeft=Math.max(0,a-(v-on.offsetWidth)/2)}
+  fgMask()}
+function fgMask(){const el=$('fgroups'),l=el.scrollLeft>2,r=el.scrollLeft+el.clientWidth<el.scrollWidth-2;if(l||r)el.dataset.m=(l?'l':'')+(r?'r':'');else delete el.dataset.m}
+(()=>{const el=$('fgroups');let dx=0,sx=0,sl=0,mv=false;
+  el.addEventListener('scroll',fgMask,{passive:true});if(window.ResizeObserver)new ResizeObserver(fgMask).observe(el);
+  el.addEventListener('wheel',e=>{if(e.ctrlKey||e.deltaX||el.scrollWidth<=el.clientWidth)return;e.preventDefault();el.scrollLeft+=e.deltaY},{passive:false});
+  el.addEventListener('pointerdown',e=>{if(e.pointerType!=='mouse'||e.button)return;dx=1;sx=e.clientX;sl=el.scrollLeft;mv=false});
+  addEventListener('pointermove',e=>{if(!dx)return;const d=e.clientX-sx;if(!mv&&Math.abs(d)<5)return;mv=true;el.classList.add('drag');el.scrollLeft=sl-d});
+  addEventListener('pointerup',()=>{if(dx&&mv)setTimeout(()=>el.classList.remove('drag'),0);dx=0});
+  el.addEventListener('click',e=>{if(mv){e.stopPropagation();e.preventDefault();mv=false}},true);
+  el.addEventListener('keydown',e=>{if(e.key!=='ArrowRight'&&e.key!=='ArrowLeft')return;const b=[...el.children],i=b.indexOf(document.activeElement);if(i<0)return;const n=b[i+(e.key==='ArrowRight'?1:-1)];if(n){e.preventDefault();n.focus()}})})();
 function flowFit(){
   const vw=fs.clientWidth;if(vw<40)return;
   const fit=Math.max(.72,Math.min(1,(vw-8)/FL.cw));
@@ -973,9 +1039,10 @@ function render(){
     :`<div class="mnext none"><small>${T.length?(open?'Nothing ready':'All done'):'No tasks'}</small><b>${T.length?(open?'Everything open is blocked':'Every task is done'):'The board is empty'}</b></div>`;
   $('mchips').innerHTML=STAGES.map((s,k)=>`<button class="mchip${focus===k?' on':''}" type="button" data-k="${k}" style="--c:${s.c}">${s.n}${pbar(T.filter(x=>x.s===k))}</button>`).join('');
   const pct=T.length?Math.round(cnt('done')/T.length*100):0;
-  $('big').innerHTML=`${pct}%<span>${cnt('done')} of ${T.length} tasks done</span>`;
+  $('big').innerHTML=`<b class="cu" data-cu="pct">${pct}</b>%<span><b class="cu" data-cu="done">${cnt('done')}</b> of ${T.length} tasks done</span>`;
   $('bar').innerHTML=seg(T);
-  $('keys').innerHTML=`<span>${ico('ready')}<em>${cnt('ready')}</em> ready</span><span>${ico('blocked')}<em>${cnt('blocked')}</em> blocked</span><span>${ico('done')}<em>${cnt('done')}</em> done</span>`;
+  $('keys').innerHTML=`<span>${ico('ready')}<em class="cu" data-cu="ready">${cnt('ready')}</em> ready</span><span>${ico('blocked')}<em class="cu" data-cu="blocked">${cnt('blocked')}</em> blocked</span><span>${ico('done')}<em class="cu" data-cu="kdone">${cnt('done')}</em> done</span>`;
+  countUp();
   $('route').innerHTML=STAGES.map((s,k)=>{const L=T.filter(x=>x.s===k);
     return `<button class="stop${focus===k?' on':''}" type="button" data-k="${k}" style="--c:${s.c}"><b>${s.n}<span>${L.filter(x=>!x.d).length} open</span></b>${pbar(L)}</button>`}).join('<i aria-hidden="true">›</i>');
   const nm=nextMove();
@@ -1024,6 +1091,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)r
   else if(d.z){if(d.z==='fit')zoomBy(null);else zoomBy(d.z==='+'?.15:-.15)}
   else if(d.clear!=null){sel=null;selAg=null;render()}
   else if(b.id==='fdone'){showDone=!doneOn();flowDirty=true;render()}
+  else if(d.bell!=null){setMuted(!muted)}
   else if(b.id==='toMini'){location.hash='#mini-'+tab}
   else if(b.id==='toFull'){location.hash='#'+tab}
   else if(b.id==='copy'){const nm=nextMove();if(!nm)return;const nx=nm.nx;
@@ -1070,7 +1138,7 @@ function updatePill(){const el=$('spill');if(!S||!S.available){el.classList.remo
   const se=S.session||{},c=se.costUsd??S.totals?.costUsd;
   el.textContent=[c>0?fmtUsd(c):'',prettyModel(se.model),effLabel(se.effort)].filter(Boolean).join(' · ');el.classList.add('on')}
 async function fetchStats(){if(sBusy||expired)return;sBusy=true;
-  let chg=false;try{const r=await api('/stats.json');if(denied(r))expire();else if(r.ok){const tx=await r.text();if(tx!==sText){sText=tx;S=JSON.parse(tx);chg=true}}}catch{}
+  let chg=false;try{const r=await api('/stats.json');if(denied(r))expire();else if(r.ok){const tx=await r.text();if(tx!==sText){sText=tx;S=JSON.parse(tx);chg=true;detectRuns()}}}catch{}
   sTried=true;sBusy=false;updatePill();updateCov();if(tab==='stats'&&(chg||!sRend)){sRend=true;renderStats()}if(chg&&!expired)render()}
 // The Agents tab: the main session on the left, its agent runs on the right, grouped by sprint.
 let gOpen=new Map(),gCap=new Map(),selRun='',sumNow=0;
@@ -1131,6 +1199,119 @@ setInterval(()=>{if(!document.hidden)fetchStats()},5000);fetchStats();
 
 // ---------- live board: ask every 2 s, redraw only when it changed ----------
 let lastText=null,busy=false;
+// ---------- change detection, toasts and planet effects (all client side) ----------
+const TMAX=3,TLIFE=5000,TQMAX=30,EVCAP=50,EVBURST=12,MKEY='bdh-planet-toasts';
+let muted=false;try{muted=localStorage.getItem(MKEY)==='off'}catch{}
+const evLog=[],tq=[],tshow=[],tbox=$('toasts'),tmore=document.createElement('button');
+tmore.type='button';tmore.className='tmore';tmore.hidden=true;tbox.appendChild(tmore);
+tmore.addEventListener('click',()=>{tq.length=0;moreUpd()});
+function moreUpd(){tmore.hidden=!tq.length;tmore.textContent='+'+tq.length+' more';tmore.setAttribute('aria-label','Dismiss '+tq.length+' more notifications')}
+function setMuted(m){muted=m;try{localStorage.setItem(MKEY,m?'off':'on')}catch{}
+  if(m){tq.length=0;moreUpd()}
+  document.querySelectorAll('[data-bell]').forEach(b=>{b.setAttribute('aria-pressed',String(!m));b.setAttribute('aria-label',m?'Page notifications off. Turn on':'Page notifications on. Turn off');b.title=m?'Notifications are off':'Notifications are on';
+    b.querySelector('use')?.setAttribute('href',m?'#i-bellx':'#i-bell')})}
+const KTXT={ready:'Ready',unblocked:'Unblocked',blocked:'Blocked',done:'Done',run:'Run done',fail:'Run failed',sprint:'Sprint done'};
+const KICO={ready:'ready',unblocked:'ready',blocked:'blocked',done:'done',run:'run',fail:'blocked',sprint:'sprint'};
+const clip=(s,n=90)=>{s=String(s==null?'':s).replace(/\s+/g,' ').trim();return s.length>n?s.slice(0,n-1)+'…':s};
+function openEv(ev){try{let x=ev.id!=null?byId.get(ev.id):null;
+  if(!x&&ev.g)x=[...T].reverse().find(t=>t.g===ev.g)||null;
+  if(!x)return;showOnPlanet(x);if(ZT<2)zoomOnto(x.v,2)}catch{}}
+function mountToast(ev){
+  const el=document.createElement('button');el.type='button';el.className='toast k-'+ev.kind;
+  const ns='http://www.w3.org/2000/svg',svg=document.createElementNS(ns,'svg'),u=document.createElementNS(ns,'use');
+  svg.setAttribute('class','ico');svg.setAttribute('aria-hidden','true');u.setAttribute('href','#i-'+(KICO[ev.kind]||'ready'));svg.appendChild(u);
+  const tb=document.createElement('span');tb.className='tb';
+  const mk=(c,t)=>{const s=document.createElement('span');s.className=c;s.textContent=t;return s};
+  tb.appendChild(mk('tl',(ev.lab?String(ev.lab).toUpperCase():ev.id!=null?'#'+ev.id:'')+(ev.lab||ev.id!=null?' · ':'')+KTXT[ev.kind]));
+  tb.appendChild(mk('tt',ev.title||''));if(ev.meta)tb.appendChild(mk('tm',ev.meta));
+  const tp=document.createElement('i');tp.className='tp';
+  el.append(svg,tb,tp);el.title=[ev.title,ev.meta].filter(Boolean).join(' · ');
+  let left=TLIFE,t0=0,tm=0,gone=false;
+  const go=()=>{t0=Date.now();tm=setTimeout(close,left)},hold=()=>{if(tm){clearTimeout(tm);tm=0;left=Math.max(1200,left-(Date.now()-t0))}};
+  function close(){if(gone)return;gone=true;clearTimeout(tm);const i=tshow.indexOf(el);if(i>=0)tshow.splice(i,1);
+    const end=()=>{el.remove();nextToast()};if(calm)end();else{el.classList.add('out');setTimeout(end,230)}}
+  el.addEventListener('mouseenter',hold);el.addEventListener('focus',hold);
+  el.addEventListener('mouseleave',()=>{if(!tm&&!gone&&document.activeElement!==el)go()});el.addEventListener('blur',()=>{if(!tm&&!gone)go()});
+  el.addEventListener('click',()=>{close();openEv(ev)});
+  tshow.push(el);tbox.insertBefore(el,tmore);go();
+}
+function nextToast(){while(tshow.length<TMAX&&tq.length)mountToast(tq.shift());moreUpd()}
+function pushToast(ev){if(muted)return;if(tshow.length>=TMAX){if(tq.length<TQMAX)tq.push(ev);moreUpd()}else mountToast(ev)}
+const FX=[],FXD={ready:1500,unblocked:1500,blocked:1700,done:1100,run:1400,fail:1400,sprint:1900};
+const ease=t=>t<.5?2*t*t:1-Math.pow(-2*t+2,2)/2;
+const fxP=(id,k,now)=>{for(const f of FX)if(f.id===id&&f.k===k){const p=(now-f.t0)/f.d;return p>=0&&p<1?p:-1}return-1};
+function pushFx(ev){if(calm||tab!=='planet'||document.hidden)return;if(FX.length>40)FX.shift();
+  const k=ev.kind==='unblocked'?'ready':ev.kind==='fail'?'run':ev.kind;FX.push({k,id:ev.id,role:ev.role,t0:performance.now(),d:FXD[ev.kind]||1200})}
+function emit(list){for(const ev of list.slice(0,EVBURST)){evLog.push(ev);if(evLog.length>EVCAP)evLog.shift();pushToast(ev);pushFx(ev)}}
+function drawFx(now,zs){if(!FX.length)return;
+  for(let i=FX.length-1;i>=0;i--){const f=FX[i],p=(now-f.t0)/f.d;if(p>=1){FX.splice(i,1);continue}if(p<0)continue;
+    ctx.save();ctx.lineCap='round';
+    if(f.k==='sprint'){
+      ctx.strokeStyle=`rgba(${CYAN},${(1-p)*.9})`;ctx.lineWidth=2.4;ctx.beginPath();ctx.arc(CX,CY,R*(1.02+ease(p)*.28),0,7);ctx.stroke();
+      ctx.lineWidth=5;ctx.strokeStyle=`rgba(${CYAN},${Math.sin(p*Math.PI)*.35})`;ctx.beginPath();ctx.arc(CX,CY,R,0,7);ctx.stroke();
+      ctx.beginPath();ctx.arc(CX,CY,R,0,7);ctx.clip();const y=CY-R+2*R*ease(p),g=ctx.createLinearGradient(0,y-R*.3,0,y+3);
+      g.addColorStop(0,`rgba(${CYAN},0)`);g.addColorStop(1,`rgba(${CYAN},.5)`);ctx.fillStyle=g;ctx.fillRect(CX-R,y-R*.3,2*R,R*.3+3);ctx.restore();continue}
+    const x=byId.get(f.id);if(!x||!x.v){ctx.restore();continue}
+    const q=proj(x.v);if(q[2]<=.03){ctx.restore();continue}
+    const rad=(x.st==='done'?3.8:6.2)*zs;
+    if(f.k==='ready'){
+      if(p<.6){const g=ctx.createRadialGradient(q[0],q[1],0,q[0],q[1],rad*3.4);g.addColorStop(0,`rgba(125,255,178,${.75*(1-p/.6)})`);g.addColorStop(1,'rgba(125,255,178,0)');ctx.fillStyle=g;ctx.beginPath();ctx.arc(q[0],q[1],rad*3.4,0,7);ctx.fill()}
+      for(let k=0;k<2;k++){const pp=Math.max(0,Math.min(1,(p-k*.3)/.7));if(pp<=0)continue;ctx.strokeStyle=`rgba(125,255,178,${(1-pp)*.9})`;ctx.lineWidth=2-k*.6;ctx.beginPath();ctx.arc(q[0],q[1],rad+ease(pp)*30*zs,0,7);ctx.stroke()}}
+    else if(f.k==='blocked'){const pp=(p*2)%1;ctx.strokeStyle=`rgba(255,107,107,${(1-pp)*(1-p*.4)})`;ctx.lineWidth=2.2;ctx.beginPath();ctx.arc(q[0],q[1],rad+3+pp*22*zs,0,7);ctx.stroke();
+      ctx.fillStyle=`rgba(255,107,107,${.35*(1-pp)})`;ctx.beginPath();ctx.arc(q[0],q[1],rad+3,0,7);ctx.fill()}
+    else if(f.k==='done'){for(let j=0;j<10;j++){const a=j*Math.PI/5+.3,r0=rad+3+p*5,r1=r0+4+ease(p)*14;ctx.strokeStyle=j%2?`rgba(125,211,252,${1-p})`:`rgba(255,255,255,${1-p})`;ctx.lineWidth=1.6;
+        ctx.beginPath();ctx.moveTo(q[0]+Math.cos(a)*r0,q[1]+Math.sin(a)*r0);ctx.lineTo(q[0]+Math.cos(a)*r1,q[1]+Math.sin(a)*r1);ctx.stroke()}}
+    else if(f.k==='run'){const a=AG.find(g=>g.k===f.role)||AG.find(g=>g.k===x.o),s=a&&a.q;
+      if(s){const cx=(s[0]+q[0])/2,cy2=Math.min(s[1],q[1])-40-Math.hypot(s[0]-q[0],s[1]-q[1])*.15,e=ease(Math.min(1,p/.75)),
+          at=t=>[(1-t)*(1-t)*s[0]+2*(1-t)*t*cx+t*t*q[0],(1-t)*(1-t)*s[1]+2*(1-t)*t*cy2+t*t*q[1]];
+        ctx.setLineDash([2,5]);ctx.strokeStyle=`rgba(196,181,253,${.35*(1-p)})`;ctx.lineWidth=1;ctx.beginPath();for(let j=0;j<=24;j++){const c=at(j/24);j?ctx.lineTo(c[0],c[1]):ctx.moveTo(c[0],c[1])}ctx.stroke();ctx.setLineDash([]);
+        if(p<.75)for(let j=0;j<8;j++){const c=at(Math.max(0,e-j*.035));ctx.fillStyle=`rgba(${j?'196,181,253':'255,255,255'},${1-j/9})`;ctx.beginPath();ctx.arc(c[0],c[1],3.4*(1-j/10),0,7);ctx.fill()}}
+      if(p>.7){const pp=(p-.7)/.3;ctx.strokeStyle=`rgba(196,181,253,${1-pp})`;ctx.lineWidth=2;ctx.beginPath();ctx.arc(q[0],q[1],rad+pp*16*zs,0,7);ctx.stroke()}}
+    ctx.restore()}
+  ctx.globalAlpha=1}
+// Compare the board with the last one. Tasks match by label, else by title (an unlabelled rename keeps its number and sprint, so it does not fire).
+let snap=null;
+const kOf=x=>x.lab?'L:'+String(x.lab).toLowerCase():'T:'+x.t;
+function detect(){try{
+  const cur=T.map(x=>({k:kOf(x),st:x.st,g:x.g,id:x.id,x})),prev=snap;snap=cur;if(!prev)return;
+  const pm=new Map(prev.map(p=>[p.k,p])),pid=new Map(prev.map(p=>[p.id,p])),ck=new Set(cur.map(c=>c.k)),evs=[];
+  const ev=(kind,x,extra)=>({kind,id:x.id,lab:x.lab||'',title:clip(x.t),g:x.g,meta:nameOf(x.o)+' · '+STAGES[x.s].n,...extra});
+  for(const c of cur){let p=pm.get(c.k);
+    if(!p&&!c.x.lab){const q=pid.get(c.id);if(q&&!q.x.lab&&q.g===c.g&&!ck.has(q.k))p=q}
+    if(!p){if(c.st==='ready')evs.push(ev('ready',c.x));continue}
+    if(p.st===c.st)continue;
+    if(c.st==='ready')evs.push(ev(p.st==='blocked'?'unblocked':'ready',c.x));
+    else if(c.st==='blocked')evs.push(ev('blocked',c.x));
+    else if(c.st==='done')evs.push(ev('done',c.x))}
+  const gs=new Map();for(const c of cur)gs.set(c.g,(gs.get(c.g)||[]).concat(c));
+  const pg=new Map();for(const p of prev)pg.set(p.g,(pg.get(p.g)||[]).concat(p));
+  for(const[g,L]of gs){if(g&&L.length&&L.every(c=>c.st==='done')&&pg.has(g)&&pg.get(g).some(p=>p.st!=='done')){
+    const t=L[L.length-1].x;evs.push({kind:'sprint',id:t.id,lab:'',title:clip(g),g,meta:L.length+' tasks done'})}}
+  emit(evs)}catch{}}
+// Agent runs that finished since the last stats read (the first read is silent).
+let runSeen=null;
+function detectRuns(){try{
+  const list=S&&Array.isArray(S.agents)?S.agents:[],cur=new Map();
+  for(const a of list)if(a&&a.id!=null)cur.set(String(a.id),String(a.status||''));
+  const prev=runSeen;runSeen=cur;if(!prev)return;const evs=[];
+  for(const a of list){if(!a||a.id==null)continue;const s=String(a.status||'');if(s!=='completed'&&s!=='failed')continue;
+    const was=prev.get(String(a.id));if(was===s)continue;
+    if(was===undefined&&!(+a.endTime&&Date.now()-a.endTime<90000))continue;
+    let x=a.taskId!=null?byId.get(+a.taskId):null;
+    if(!x&&Array.isArray(a.labels)&&a.labels.length)x=T.find(t=>t.lab&&a.labels.some(l=>String(l).toLowerCase()===t.lab.toLowerCase()))||null;
+    const role=a.role||a.type||'',ms=runMs(a),tok=tk(a.tokens).total;
+    evs.push({kind:s==='failed'?'fail':'run',id:x?x.id:null,lab:x?x.lab:'',role:String(role),g:x?x.g:'',title:clip(String(a.description||'').trim()||(x?x.t:nameOf(role||'agent'))),
+      meta:[role?nameOf(role):'',ms!=null&&ms>0?dur(ms):'',tok?fmtTok(tok)+' tok':''].filter(Boolean).join(' · ')})}
+  emit(evs)}catch{}}
+// Gentle count-up on the progress numbers when they change.
+const CU=new Map();let cuTok=0;
+function countUp(){try{const tok=++cuTok;
+  document.querySelectorAll('#big [data-cu],#keys [data-cu]').forEach(el=>{const k=el.dataset.cu,to=+el.textContent,from=CU.get(k);CU.set(k,to);
+    if(calm||from==null||from===to||!isFinite(to)||!isFinite(from))return;
+    el.classList.add('bump');el.textContent=from;const t0=performance.now();
+    const step=n=>{if(!el.isConnected||tok!==cuTok){return}const p=Math.min(1,(n-t0)/700);el.textContent=Math.round(from+(to-from)*(1-Math.pow(1-p,3)));if(p<1)requestAnimationFrame(step);else el.textContent=to};
+    requestAnimationFrame(step)})}catch{}}
+
 async function poll(){
   if(busy||expired)return;busy=true;
   try{
@@ -1139,13 +1320,13 @@ async function poll(){
     if(!r.ok)throw new Error(r.status);
     const text=await r.text();
     $('lost').hidden=true;if(down){down=false;document.body.classList.remove('lost');render()}
-    if(text!==lastText){lastText=text;loaded=true;build(JSON.parse(text));
+    if(text!==lastText){lastText=text;loaded=true;build(JSON.parse(text));detect();
       if(pendingSel){const x=byId.get(pendingSel);pendingSel=0;if(x){sel=x;if(tab==='planet')flyTo(x.v)}}
       render();if(tab==='stats')renderStats();if(tab==='workflow'&&sel)flowReveal(sel,true)}
   }catch{$('lost').hidden=false;if(!down){down=true;document.body.classList.add('lost');render()}}
   busy=false;
 }
-pendingSel=readHash().sel;
+pendingSel=readHash().sel;setMuted(muted);
 addEventListener('hashchange',applyMode);addEventListener('resize',()=>{applyMode()});applyMode();render();requestAnimationFrame(frame);poll();setInterval(poll,2000);
 }
 </script>

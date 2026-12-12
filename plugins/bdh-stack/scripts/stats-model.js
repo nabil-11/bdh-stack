@@ -922,18 +922,119 @@ const TOAST_EVERY_MS = 10000 // at most one toast per this
 const PENDING_MAX = 20 // events and runs kept for the next allowed toast
 
 /**
- * True when project.md has a line `Notifications: off` (any case, an optional list
- * mark before it). Lines inside a fenced code block and a leading BOM are ignored.
+ * The 1-based line of `Notifications: off` in project.md (any case, an optional
+ * list mark before it), or 0 when there is none. Lines inside a fenced code block
+ * and a leading BOM are ignored.
+ * @param {unknown} text
+ */
+export function notificationsOffLine(text) {
+  if (typeof text !== 'string') return 0
+  let fenced = false
+  const lines = text.replace(/^\uFEFF/, '').split(/\r?\n/)
+  for (let i = 0; i < lines.length; i++) {
+    const line = lines[i] ?? ''
+    if (/^[ \t]*(```|~~~)/.test(line)) fenced = !fenced
+    else if (!fenced && /^[ \t>*-]*notifications[ \t]*:[ \t]*off[ \t\r]*$/i.test(line)) return i + 1
+  }
+  return 0
+}
+
+/**
+ * True when project.md has a line `Notifications: off` (see notificationsOffLine).
  * @param {unknown} text
  */
 export function notificationsOff(text) {
-  if (typeof text !== 'string') return false
-  let fenced = false
-  for (const line of text.replace(/^\uFEFF/, '').split(/\r?\n/)) {
-    if (/^[ \t]*(```|~~~)/.test(line)) fenced = !fenced
-    else if (!fenced && /^[ \t>*-]*notifications[ \t]*:[ \t]*off[ \t\r]*$/i.test(line)) return true
+  return notificationsOffLine(text) > 0
+}
+
+/**
+ * Whether notifications are on, and why: the project.md line (its number), the
+ * environment variable BDH_NOTIFY (0, false, off, no), or the default (on).
+ * @param {unknown} projectMd
+ * @param {unknown} env the value of BDH_NOTIFY
+ * @returns {{ on: boolean, why: 'project' | 'env' | 'default', line: number, env: string }}
+ */
+export function notifyState(projectMd, env) {
+  const line = notificationsOffLine(projectMd)
+  const e = String(env ?? '').trim()
+  if (line > 0) return { on: false, why: 'project', line, env: e }
+  if (/^(0|false|off|no)$/i.test(e)) return { on: false, why: 'env', line: 0, env: e }
+  return { on: true, why: 'default', line: 0, env: e }
+}
+
+const NOTES_MAX = 5 // notifications kept for the pane and /team-notify
+const NOTE_TEXT_MAX = 300
+
+/**
+ * The time of day, HH:MM, in the machine's own time zone ('--:--' for a bad time).
+ * @param {unknown} ms
+ */
+export function clockHm(ms) {
+  if (typeof ms !== 'number' || !Number.isFinite(ms)) return '--:--'
+  const d = new Date(ms)
+  if (Number.isNaN(d.getTime())) return '--:--'
+  return `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`
+}
+
+/**
+ * The stored notes as a clean list (newest first, at most 5): drops anything that
+ * is not `{ at: number, text: string }`.
+ * @param {unknown} raw
+ * @returns {{ at: number, text: string }[]}
+ */
+export function cleanNotes(raw) {
+  if (!Array.isArray(raw)) return []
+  /** @type {{ at: number, text: string }[]} */
+  const out = []
+  for (const n of raw) {
+    if (!n || typeof n !== 'object') continue
+    const at = /** @type {any} */ (n).at
+    const text = oneLine(/** @type {any} */ (n).text).slice(0, NOTE_TEXT_MAX)
+    if (typeof at === 'number' && Number.isFinite(at) && text) out.push({ at, text })
+    if (out.length >= NOTES_MAX) break
   }
-  return false
+  return out
+}
+
+/**
+ * The list with a new note first; only the newest 5 stay. Empty text adds nothing.
+ * @param {unknown} list
+ * @param {number} at
+ * @param {unknown} text
+ */
+export function addNote(list, at, text) {
+  const t = oneLine(text).slice(0, NOTE_TEXT_MAX)
+  const old = cleanNotes(list)
+  return t && typeof at === 'number' && Number.isFinite(at) ? [{ at, text: t }, ...old].slice(0, NOTES_MAX) : old
+}
+
+/**
+ * One line per note, newest first: `HH:MM text`.
+ * @param {unknown} list
+ */
+export function noteLines(list) {
+  return cleanNotes(list).map(n => `${clockHm(n.at)} ${n.text}`)
+}
+
+/**
+ * The text of /team-notify: on or off and why, whether the collector looks, the
+ * last notifications, and what the test toast did.
+ * @param {{
+ *   state: ReturnType<typeof notifyState>,
+ *   notes?: unknown,
+ *   collector: string,
+ *   toast: string,
+ * }} r
+ */
+export function notifyReport(r) {
+  const s = r.state
+  const why = s.why === 'project' ? ` (.bdh-stack/project.md line ${s.line}: "Notifications: off")` : s.why === 'env' ? ` (BDH_NOTIFY=${s.env})` : ' (default: no off switch set)'
+  const lines = [`Notifications: ${s.on ? 'on' : 'off'}${why}`, `Collector: ${r.collector}`]
+  const notes = noteLines(r.notes)
+  lines.push(notes.length ? 'Last notifications, newest first:' : 'Last notifications: none yet since this module loaded')
+  for (const n of notes) lines.push(`  ${n}`)
+  lines.push(`Test toast: ${r.toast}`)
+  return lines.join('\n')
 }
 
 /**

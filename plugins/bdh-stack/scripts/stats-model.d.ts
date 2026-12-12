@@ -97,6 +97,19 @@ export function diffBoard(prev: ParsedBoard | null | undefined, next: ParsedBoar
 export function finishedRuns(prev: Record<string, Run> | Run[] | null | undefined, next: Record<string, Run> | Run[] | null | undefined): FinishedRun[]
 export function toastText(events: ReadonlyArray<BoardEvent>, runs: ReadonlyArray<FinishedRun>): string | null
 export function notificationsOff(text: unknown): boolean
+export function notificationsOffLine(text: unknown): number
+export function notifyState(projectMd: unknown, env: unknown): { on: boolean; why: 'project' | 'env' | 'default'; line: number; env: string }
+export type Note = { at: number; text: string }
+export function clockHm(ms: unknown): string
+export function cleanNotes(raw: unknown): Note[]
+export function addNote(list: unknown, at: number, text: unknown): Note[]
+export function noteLines(list: unknown): string[]
+export function notifyReport(r: {
+  state: { on: boolean; why: 'project' | 'env' | 'default'; line: number; env: string }
+  notes?: unknown
+  collector: string
+  toast: string
+}): string
 export function createNotifier(options?: { now?: () => number }): {
   tick(look: { board?: string | null; runs?: Record<string, Run> | null; on?: boolean; at?: number }): string | null
 }
