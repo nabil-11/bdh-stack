@@ -1285,8 +1285,10 @@ function detect(){try{
     else if(c.st==='done')evs.push(ev('done',c.x))}
   const gs=new Map();for(const c of cur)gs.set(c.g,(gs.get(c.g)||[]).concat(c));
   const pg=new Map();for(const p of prev)pg.set(p.g,(pg.get(p.g)||[]).concat(p));
-  for(const[g,L]of gs){if(g&&L.length&&L.every(c=>c.st==='done')&&pg.has(g)&&pg.get(g).some(p=>p.st!=='done')){
-    const t=L[L.length-1].x;evs.push({kind:'sprint',id:t.id,lab:'',title:clip(g),g,meta:L.length+' tasks done'})}}
+  const dk=new Set(cur.filter(c=>c.st==='done').map(c=>c.k));
+  // A sprint is finished only when one of its open tasks became done now, not when an open task was deleted.
+  for(const[g,L]of gs){if(g&&L.length&&L.every(c=>c.st==='done')&&pg.has(g)&&pg.get(g).some(p=>p.st!=='done'&&dk.has(p.k))){
+    const t=L[L.length-1].x;evs.push({kind:'sprint',id:t.id,lab:'',title:clip(g),g,meta:L.length+(L.length===1?' task done':' tasks done')})}}
   emit(evs)}catch{}}
 // Agent runs that finished since the last stats read (the first read is silent).
 let runSeen=null;

@@ -29,7 +29,7 @@ Ships: a Claude Code toast when a task becomes ready or blocked, an agent run fi
 - [x] N-04 Test first-load silence, batching, cooldown and the off switch, then once in a real chat — owner: qa — evidence: tests/ — blocked by: N-03
 - [x] N-05 Find why the Claude Code toast does not show, and add /team-notify to show status and send a test — owner: backend — evidence: plugins/bdh-stack/hooks/register.tsx — blocked by: nothing
 - [x] N-07 Toasts and animations in the planet window: ready, blocked, run finished, sprint done — owner: designer — evidence: plugins/bdh-stack/scripts/planet.html — blocked by: nothing
-- [ ] N-06 Test N-05 and N-07 and try it in a real VS Code chat — owner: qa — evidence: tests/ — blocked by: N-05, N-07
+- [x] N-06 Test N-05 and N-07 and try it in a real VS Code chat — owner: qa — evidence: tests/ — blocked by: N-05, N-07
 
 ## Sprint D: Planet design
 Ships: the 0.13.0 planet, restyled as an AI and technology globe

@@ -147,8 +147,8 @@ async function notify($: any, now: number, text: string, runList: Record<string,
     } catch {
       // kept in memory only
     }
-    $.ui.invalidate('ui.render')
     raise($, shown)
+    $.ui.invalidate('ui.render')
   } catch {
     // A notification must never break the collector.
   }
