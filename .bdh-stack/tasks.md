@@ -31,7 +31,7 @@ Ships: a Claude Code toast when a task becomes ready or blocked, an agent run fi
 ## Sprint D: Planet design
 Ships: the 0.13.0 planet, restyled as an AI and technology globe
 - [x] D-01 Realistic Earth look (0.13.1): user rejected it, reverted to the 0.13.0 planet — owner: designer — evidence: commit b33bc38 — blocked by: nothing
-- [ ] D-03 AI and tech style on the 0.13.0 planet: holographic grid, neon, data flow on arcs, same data and zoom — owner: designer — evidence: plugins/bdh-stack/scripts/planet.html — blocked by: nothing
+- [x] D-03 AI and tech style on the 0.13.0 planet: holographic grid, neon, data flow on arcs, same data and zoom — owner: designer — evidence: plugins/bdh-stack/scripts/planet.html — blocked by: nothing
 - [ ] D-02 Test the new globe: frame time, zoom, hit targets, mini view, reduced motion, CSP — owner: qa — evidence: tests/ — blocked by: D-03
 
 ## Sprint 3: Leaner runs

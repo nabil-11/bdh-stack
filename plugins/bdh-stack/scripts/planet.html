@@ -527,7 +527,7 @@ for(let i=0;i<N;i++){
   CEN.forEach((c,k)=>{const d=Math.acos(Math.min(1,dot(v,c.v)))/D;
     const n=Math.sin(la*4+k*1.7)*Math.cos(lo*3-k)*.6+Math.sin(la*9+lo*7+k)*.4;
     const m=d-(26+9*n);if(m<best){best=m;land=k}});
-  P.push({v,land});
+  P.push({v,land,b:0});
 }
 function orb(a,t){const x0=Math.cos(t)*a.r,z0=Math.sin(t)*a.r,y=z0*Math.sin(a.inc),z=z0*Math.cos(a.inc);
   return[x0*Math.cos(a.node)+z*Math.sin(a.node),y,-x0*Math.sin(a.node)+z*Math.cos(a.node)]}
@@ -541,8 +541,10 @@ const calm=matchMedia('(prefers-reduced-motion: reduce)').matches,coarse=matchMe
 let mini=false,tab='planet',down=false,W=0,H=0,CX=0,CY=0,R=0,yaw=.6,pitch=.25,ty=null,tp=null,drag=null,hover=null,sel=null,selAg=null,focus=-1,filter='all',listMax=40,hits=[],last=performance.now(),pendingSel=0;
 let cy,sy,cp,sp;
 let BX=0,BY=0,R0=60,Z=1,ZT=1,ox=0,oy=0,oxT=0,oyT=0,stHits=[],dots=[],tl=[];
-const stars=Array.from({length:220},()=>[Math.random(),Math.random(),Math.random()*1.2+.2,Math.random()]);
-function size(){const r=cv.getBoundingClientRect(),dpr=devicePixelRatio||1;W=r.width;H=r.height;cv.width=Math.max(1,W*dpr);cv.height=Math.max(1,H*dpr);ctx.setTransform(dpr,0,0,dpr,0,0);
+const MONO='ui-monospace,SFMono-Regular,Consolas,Menlo,monospace',CYAN='125,211,252',tick=('letterSpacing' in ctx);
+let bgc=null;
+const stars=Array.from({length:90},()=>[Math.random(),Math.random(),Math.random()*1.2+.2,Math.random()]);
+function size(){const r=cv.getBoundingClientRect(),dpr=devicePixelRatio||1;W=r.width;H=r.height;cv.width=Math.max(1,W*dpr);cv.height=Math.max(1,H*dpr);ctx.setTransform(dpr,0,0,dpr,0,0);bgc=null;
   if(mini){BX=W/2;BY=H*.5;R0=Math.max(48,Math.min(W*.36,H*.4))}
   else{BX=W/2;BY=H*.47;R0=Math.max(60,Math.min(W,H*.92)*.34)}
   CX=BX+ox;CY=BY+oy;R=R0*Z}
@@ -572,6 +574,9 @@ function build(j){
   AG=owners.map((k,i)=>{const mine=T.filter(x=>x.o===k);
     return{k,n:nameOf(k),s:stageOf(k),mine,ready:mine.filter(x=>x.st==='ready'),bl:mine.filter(x=>x.st==='blocked'),
       r:1.17+i*.035,inc:((i*23)%60-30)*D,node:i*40*D,sp:.00012+(i%3)*.00005,ph:phase.has(k)?phase.get(k):i*.9}});
+  // data-matrix dots glow brighter within about 5 degrees of a task of their own stage
+  const near=STAGES.map((_,k)=>T.filter(x=>x.s===k).map(x=>x.v));
+  for(const p of P){p.b=0;if(p.land>=0)for(const v of near[p.land])if(dot(p.v,v)>.9962){p.b=1;break}}
   sel=keepSel?T.find(x=>keyOf(x)===keepSel)||null:null;
   selAg=keepAg?AG.find(a=>a.k===keepAg)||null:null;
   hover=null;hits=[];flowDirty=true;
@@ -582,10 +587,13 @@ let lbl=[];
 // every other box (a light's own dot is ignored; satellites ignore dots so they are never hidden by lights).
 function place(w,h,cands,own,skipDots){for(const[x,y]of cands){if(x<4||y<4||x+w>W-4||y+h>H-4)continue;
   if(!lbl.some(r=>r[4]!==own&&!(skipDots&&r[5])&&x<r[0]+r[2]&&x+w>r[0]&&y<r[1]+r[3]&&y+h>r[1]))return[x,y]}return null}
-function pill(x,y,w,h,tx,col){ctx.globalAlpha=.8;ctx.fillStyle='rgba(6,10,22,.86)';ctx.fillRect(x,y,w,h);ctx.globalAlpha=1;ctx.fillStyle=col;ctx.fillText(tx,x+4,y+h-5)}
+function pill(x,y,w,h,tx,col){const g=ctx.globalAlpha;ctx.globalAlpha=g*.8;ctx.fillStyle='rgba(6,10,22,.86)';ctx.fillRect(x,y,w,h);ctx.globalAlpha=g*.5;ctx.fillStyle=`rgb(${CYAN})`;ctx.fillRect(x,y,1.5,h);ctx.globalAlpha=g;ctx.fillStyle=col;ctx.fillText(tx,x+5,y+h-5)}
+// static backdrop (faint dot grid and a soft vignette), drawn once per size
+function bg(){if(!bgc||bgc.width!==cv.width){bgc=document.createElement('canvas');bgc.width=cv.width;bgc.height=cv.height;const c=bgc.getContext('2d'),d=cv.width/Math.max(1,W);c.scale(d,d);
+  c.fillStyle='rgba(125,170,255,.09)';for(let x=14;x<W;x+=28)for(let y=14;y<H;y+=28)c.fillRect(x,y,1.2,1.2)}return bgc}
 function orbits(front,now){const sl=[];
   for(const a of AG){const hot=selAg===a||(sel&&sel.o===a.k)||(hover&&hover.ag===a);
-    ctx.strokeStyle=STAGES[a.s].c;ctx.lineWidth=hot?1.6:1;ctx.globalAlpha=hot?.6:.14;
+    ctx.strokeStyle=STAGES[a.s].c;ctx.lineWidth=hot?1.6:1;ctx.globalAlpha=front?(hot?.7:.3):(hot?.35:.14);
     ctx.beginPath();let pen=false;
     for(let i=0;i<=90;i++){const q=proj(orb(a,i/90*2*Math.PI));if((q[2]>=0)===front){pen?ctx.lineTo(q[0],q[1]):ctx.moveTo(q[0],q[1]);pen=true}else pen=false}
     ctx.stroke();
@@ -593,14 +601,15 @@ function orbits(front,now){const sl=[];
     if((q[2]>=0)!==front)continue;
     const busy=a.ready.length>0,col=STAGES[a.s].c,al=front?1:.45;
     if(busy){ctx.globalAlpha=.25*al;ctx.fillStyle=col;ctx.beginPath();ctx.arc(q[0],q[1],11,0,7);ctx.fill()}
-    ctx.globalAlpha=al;ctx.fillStyle=col;ctx.beginPath();ctx.arc(q[0],q[1],5,0,7);ctx.fill();
-    ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(q[0],q[1],1.8,0,7);ctx.fill();
+    const d=front?6.5:5.5;ctx.globalAlpha=al;ctx.fillStyle='#070c1a';ctx.strokeStyle=col;ctx.lineWidth=1.5;
+    ctx.beginPath();ctx.moveTo(q[0],q[1]-d);ctx.lineTo(q[0]+d,q[1]);ctx.lineTo(q[0],q[1]+d);ctx.lineTo(q[0]-d,q[1]);ctx.closePath();ctx.fill();ctx.stroke();
+    ctx.fillStyle=col;ctx.fillRect(q[0]-1.5,q[1]-1.5,3,3);
     if(front){hits.push({ag:a,q,r:coarse?20:14});if(!mini||busy||hot)sl.push({a,q,busy,hot})}
   }
   // satellite names, most important first; each tries several spots around its dot so names never overlap
   sl.sort((a,b)=>(b.hot-a.hot)||(b.busy-a.busy)||(b.q[2]-a.q[2]));
-  ctx.font=(mini?'600 11px ':'500 12px ')+FONT;
-  for(const o of sl){const tx=cap(o.a.n)+(o.busy&&!mini?` · ${o.a.ready.length} ready`:''),w=ctx.measureText(tx).width+8,h=17,x=o.q[0],y=o.q[1];
+  ctx.font=(mini?'600 10px ':'500 11px ')+MONO;
+  for(const o of sl){const tx=cap(o.a.n)+(o.busy&&!mini?` · ${o.a.ready.length} ready`:''),w=ctx.measureText(tx).width+10,h=17,x=o.q[0],y=o.q[1];
     let p=place(w,h,[[x+9,y-8],[x-9-w,y-8],[x-w/2,y-9-h-4],[x-w/2,y+11],[x+9,y-h-8],[x+9,y+4],[x-9-w,y-h-8],[x-9-w,y+4]],o.a,true);
     if(!p&&o.hot)p=[x+9,y-8];
     if(!p)continue;
@@ -610,8 +619,8 @@ function orbits(front,now){const sl=[];
 // Task labels: S3-02 from about 1.6x zoom, plus a short title from about 3.2x. Ready and blocked beat done;
 // whatever collides with a higher-priority label is simply left out.
 function taskLabels(list){if(Z<1.6)return;const long=Z>=3.2;
-  list.sort((a,b)=>b.pri-a.pri||b.q[2]-a.q[2]);ctx.font=(long?'600 12px ':'600 11px ')+FONT;
-  for(const o of list){const x=o.x,lb=x.lab?String(x.lab).toUpperCase():'#'+x.id,ti=x.t.toUpperCase().startsWith(lb)?x.t.slice(lb.length).replace(/^[\s:.\-–]+/,''):x.t,tx=lb+(long?'  '+cap(ti,28):''),w=ctx.measureText(tx).width+8,h=17,px=o.q[0],py=o.q[1],r=o.rad+4;
+  list.sort((a,b)=>b.pri-a.pri||b.q[2]-a.q[2]);ctx.font=(long?'600 11px ':'600 10px ')+MONO;
+  for(const o of list){const x=o.x,lb=x.lab?String(x.lab).toUpperCase():'#'+x.id,ti=x.t.toUpperCase().startsWith(lb)?x.t.slice(lb.length).replace(/^[\s:.\-–]+/,''):x.t,tx=lb+(long?'  '+cap(ti,28):''),w=ctx.measureText(tx).width+10,h=17,px=o.q[0],py=o.q[1],r=o.rad+4;
     const p=place(w,h,[[px+r,py-h/2],[px-r-w,py-h/2],[px-w/2,py-r-h],[px-w/2,py+r],[px+r,py-h-2],[px+r,py+2],[px-r-w,py-h-2],[px-r-w,py+2]],x.id,false);
     if(!p)continue;lbl.push([p[0],p[1],w,h,x.id]);ctx.globalAlpha=Math.min(1,o.a+.25);
     pill(p[0],p[1],w,h,tx,x.d?'#9aa5bd':'#f1f5ff')}
@@ -626,47 +635,69 @@ function frame(now){
   else if(!calm&&!drag&&!hover&&!sel&&!selAg&&ZT<1.3)yaw+=dt*.00007;
   cy=Math.cos(yaw);sy=Math.sin(yaw);cp=Math.cos(pitch);sp=Math.sin(pitch);hits=[];stHits=[];lbl=[];tl=[];
   ctx.clearRect(0,0,W,H);
-  for(const s of stars){ctx.globalAlpha=.25+.5*Math.abs(Math.sin(now*.0006+s[3]*9));ctx.fillStyle='#fff';ctx.fillRect(s[0]*W,s[1]*H,s[2],s[2])}
+  ctx.drawImage(bg(),0,0,W,H);
+  for(const s of stars){ctx.globalAlpha=calm?.45:.25+.5*Math.abs(Math.sin(now*.0006+s[3]*9));ctx.fillStyle='#bcd7ff';ctx.fillRect(s[0]*W,s[1]*H,s[2],s[2])}
   ctx.globalAlpha=1;
-  let g=ctx.createRadialGradient(CX,CY,R*.92,CX,CY,R*1.45);g.addColorStop(0,'rgba(100,150,255,.34)');g.addColorStop(.5,'rgba(100,150,255,.1)');g.addColorStop(1,'rgba(100,150,255,0)');
-  ctx.fillStyle=g;ctx.beginPath();ctx.arc(CX,CY,R*1.45,0,7);ctx.fill();
+  let g=ctx.createRadialGradient(CX,CY,R*.95,CX,CY,R*1.4);g.addColorStop(0,`rgba(${CYAN},.26)`);g.addColorStop(.4,`rgba(70,130,255,.08)`);g.addColorStop(1,'rgba(70,130,255,0)');
+  ctx.fillStyle=g;ctx.beginPath();ctx.arc(CX,CY,R*1.4,0,7);ctx.fill();
+  // outer scale: 72 ticks (longer every 30 degrees) and a slow dashed ring
+  ctx.strokeStyle=`rgba(${CYAN},.4)`;ctx.lineWidth=1;ctx.beginPath();
+  for(let i=0;i<72;i++){const t=i*5*D,l=i%6?.025:.05,c=Math.cos(t),s=Math.sin(t);ctx.moveTo(CX+c*R*1.045,CY+s*R*1.045);ctx.lineTo(CX+c*R*(1.045+l),CY+s*R*(1.045+l))}
+  ctx.stroke();
+  ctx.setLineDash([3,9]);ctx.lineDashOffset=calm?0:-now/60;ctx.strokeStyle=`rgba(${CYAN},.22)`;ctx.beginPath();ctx.arc(CX,CY,R*1.1,0,7);ctx.stroke();ctx.setLineDash([]);
   orbits(false,now);
-  g=ctx.createRadialGradient(CX-R*.4,CY-R*.45,R*.1,CX,CY,R);g.addColorStop(0,'#1a2a5c');g.addColorStop(1,'#050916');
-  ctx.fillStyle=g;ctx.beginPath();ctx.arc(CX,CY,R,0,7);ctx.fill();
-  // land and sea
-  const ds=Math.min(3,Math.max(1.2,R/150));
+  g=ctx.createRadialGradient(CX-R*.3,CY-R*.35,R*.1,CX,CY,R);g.addColorStop(0,'#10285a');g.addColorStop(1,'#040a1c');
+  ctx.globalAlpha=.78;ctx.fillStyle=g;ctx.beginPath();ctx.arc(CX,CY,R,0,7);ctx.fill();ctx.globalAlpha=1;
+  // holographic grid: one path for the near side, one for the far side; both turn with the globe
+  {const GF=new Path2D(),GB=new Path2D();
+    const add=(fn,n)=>{let ps=null,pen=null;for(let i=0;i<=n;i++){const q=proj(fn(i/n)),f=q[2]>=0,P2=f?GF:GB;if(pen===f)P2.lineTo(q[0],q[1]);else P2.moveTo(q[0],q[1]);pen=f}};
+    for(let la=-60;la<=60;la+=20)add(t=>{const L=la*D,o=t*2*Math.PI;return[Math.cos(L)*Math.sin(o),Math.sin(L),Math.cos(L)*Math.cos(o)]},72);
+    for(let lo=0;lo<360;lo+=20)add(t=>{const L=(t-.5)*Math.PI,o=lo*D;return[Math.cos(L)*Math.sin(o),Math.sin(L),Math.cos(L)*Math.cos(o)]},36);
+    ctx.lineWidth=1;ctx.strokeStyle=`rgba(${CYAN},.07)`;ctx.stroke(GB);ctx.strokeStyle=`rgba(${CYAN},.22)`;ctx.stroke(GF)}
+  // sweep: a ring of light that drifts from pole to pole
+  if(!calm){const L=Math.sin(now*.00028)*1.2;
+    for(let j=0;j<3;j++){const l=L-Math.sign(Math.cos(now*.00028))*j*.05;ctx.strokeStyle=`rgba(${CYAN},${.5-j*.17})`;ctx.lineWidth=j?1:1.4;line(t=>{const o=t*2*Math.PI;return[Math.cos(l)*Math.sin(o),Math.sin(l),Math.cos(l)*Math.cos(o)]},72)}}
+  // data-matrix regions: dots in their stage colour, in shared paths per colour, depth and glow
+  const ds=Math.max(1.7,Math.min(3,R/120)),PA=[],AL=[.24,.4,.58,.6,.82,1];
+  for(let i=0;i<5*6+2;i++)PA.push(new Path2D());
   for(const p of P){const q=proj(p.v);if(q[2]<=0||q[0]<-8||q[1]<-8||q[0]>W+8||q[1]>H+8)continue;
-    if(p.land<0){ctx.globalAlpha=.03+.07*q[2];ctx.fillStyle='#7b93d6';ctx.fillRect(q[0],q[1],ds*.7,ds*.7);continue}
-    ctx.globalAlpha=(.12+.34*q[2])*(focus<0||focus===p.land?1:.25);ctx.fillStyle=STAGES[p.land].c;ctx.fillRect(q[0]-ds/2,q[1]-ds/2,ds*1.3,ds*1.3)}
+    const d=q[2]<.35?0:q[2]<.7?1:2;
+    if(p.land<0){PA[30+(d>0?1:0)].rect(q[0],q[1],ds*.6,ds*.6);continue}
+    PA[p.land*6+d+3*p.b].rect(q[0]-ds/2,q[1]-ds/2,ds,ds)}
+  ctx.fillStyle='#7b93d6';ctx.globalAlpha=.1;ctx.fill(PA[30]);ctx.globalAlpha=.22;ctx.fill(PA[31]);
+  for(let k=0;k<5;k++){ctx.fillStyle=STAGES[k].c;const f=focus<0||focus===k?1:.25;for(let j=0;j<6;j++){ctx.globalAlpha=AL[j]*f;ctx.fill(PA[k*6+j])}}
   ctx.globalAlpha=1;
-  // night side and atmosphere rim, for depth
-  g=ctx.createRadialGradient(CX-R*.45,CY-R*.5,R*.25,CX-R*.1,CY-R*.1,R*1.25);g.addColorStop(0,'rgba(2,4,12,0)');g.addColorStop(.7,'rgba(2,4,12,.16)');g.addColorStop(1,'rgba(2,4,12,.6)');
+  // rim: a thin glowing cyan edge
+  g=ctx.createRadialGradient(CX,CY,R*.86,CX,CY,R);g.addColorStop(0,`rgba(${CYAN},0)`);g.addColorStop(1,`rgba(${CYAN},.2)`);
   ctx.fillStyle=g;ctx.beginPath();ctx.arc(CX,CY,R,0,7);ctx.fill();
-  g=ctx.createRadialGradient(CX,CY,R*.84,CX,CY,R*1.025);g.addColorStop(0,'rgba(120,170,255,0)');g.addColorStop(.85,'rgba(120,170,255,.16)');g.addColorStop(1,'rgba(170,205,255,.5)');
-  ctx.fillStyle=g;ctx.beginPath();ctx.arc(CX,CY,R*1.025,0,7);ctx.fill();
+  ctx.strokeStyle=`rgba(${CYAN},.16)`;ctx.lineWidth=5;ctx.beginPath();ctx.arc(CX,CY,R,0,7);ctx.stroke();
+  ctx.strokeStyle=`rgba(${CYAN},.85)`;ctx.lineWidth=1.2;ctx.stroke();
   // workflow route Decide > Plan > Build > Check > Ship, with an AI run travelling along it
-  ctx.setLineDash([2,6]);ctx.strokeStyle='rgba(255,255,255,.28)';ctx.lineWidth=1.2;
+  ctx.setLineDash([2,6]);ctx.strokeStyle='rgba(190,230,255,.3)';ctx.lineWidth=1.2;
   for(let k=0;k<5;k++){const a=CEN[k].v,b=CEN[(k+1)%5].v;line(t=>slerp(a,b,t,.06),40)}
   ctx.setLineDash([]);
   const u=calm?2.5:(now*.00013)%5;
   for(let j=14;j>=0;j--){const uu=((u-j*.012)%5+5)%5,k=Math.floor(uu),q=proj(slerp(CEN[k].v,CEN[(k+1)%5].v,uu-k,.06));
     if(!vis(q))continue;ctx.globalAlpha=(1-j/15)*.9;ctx.fillStyle=j?'#bfe9ff':'#fff';ctx.beginPath();ctx.arc(q[0],q[1],j?2.5*(1-j/15)+.6:3.5,0,7);ctx.fill()}
   ctx.globalAlpha=1;
-  // dependencies
-  for(const x of T)for(const i of x.deps){const a=byId.get(i);if(!a)continue;const live=!a.d&&!x.d,hot=sel&&(sel===x||sel===a);
-    const h=.05+.12*Math.acos(Math.min(1,dot(a.v,x.v)));
-    ctx.lineWidth=hot?2:1.4;
-    if(live){ctx.strokeStyle=COL.blocked;ctx.globalAlpha=.9;ctx.setLineDash([5,5]);ctx.lineDashOffset=calm?0:-now/45}
-    else{ctx.strokeStyle=STAGES[x.s].c;ctx.globalAlpha=hot?.8:.18;ctx.setLineDash([])}
-    line(t=>slerp(a.v,x.v,t,h),36)}
+  // dependencies as data links: a lifted arc with light packets running along it; red only where the link blocks
+  {let n=0;for(const x of T)for(const i of x.deps){const a=byId.get(i);if(!a)continue;n++;const live=!a.d&&!x.d,hot=sel&&(sel===x||sel===a);
+    const h=.08+.16*Math.acos(Math.min(1,dot(a.v,x.v))),col=live?COL.blocked:STAGES[x.s].c;
+    ctx.lineWidth=hot?2:1.2;ctx.strokeStyle=col;ctx.globalAlpha=live?.8:hot?.8:.2;
+    if(live){ctx.setLineDash([2,5])}else ctx.setLineDash([]);
+    line(t=>slerp(a.v,x.v,t,h),36);ctx.setLineDash([]);
+    if(!x.d){const p0=calm?.5:(now*.00035+n*.37)%1;ctx.fillStyle=live?'#ffb4b4':'#e6f6ff';
+      for(let j=0;j<3;j++){const q=proj(slerp(a.v,x.v,Math.max(0,p0-j*.025),h));if(!vis(q))continue;ctx.globalAlpha=(hot?1:.85)*(1-j*.3);ctx.beginPath();ctx.arc(q[0],q[1],(live?2.2:1.9)*(1-j*.2),0,7);ctx.fill()}}}}
   ctx.setLineDash([]);ctx.globalAlpha=1;
   // continent names (also boxes the task labels keep clear of, and targets for double-click)
-  ctx.font=(mini?'700 13px ':'700 16px ')+FONT;ctx.textAlign='center';ctx.shadowColor='rgba(0,0,0,.9)';ctx.shadowBlur=7;
+  ctx.font=(mini?'700 11px ':'700 14px ')+MONO;ctx.textAlign='center';if(tick)ctx.letterSpacing=mini?'1.5px':'2.5px';
   const sfade=Math.max(.45,1-Math.max(0,Z-3)*.2);
-  CEN.forEach((c,k)=>{const q=proj(c.lab);if(q[2]<.2)return;const w=ctx.measureText(STAGES[k].n).width;
-    ctx.globalAlpha=Math.min(1,q[2]*1.3)*(focus<0||focus===k?1:.35)*sfade;ctx.fillStyle=STAGES[k].c;ctx.fillText(STAGES[k].n,q[0],q[1]);
-    lbl.push([q[0]-w/2-2,q[1]-16,w+4,20,-1-k]);stHits.push({k,q})});
-  ctx.shadowBlur=0;ctx.textAlign='start';ctx.globalAlpha=1;
+  CEN.forEach((c,k)=>{const q=proj(c.lab);if(q[2]<.2)return;const nm=STAGES[k].n.toUpperCase(),w=ctx.measureText(nm).width,h=mini?8:10;
+    ctx.globalAlpha=Math.min(1,q[2]*1.3)*(focus<0||focus===k?1:.35)*sfade;ctx.shadowColor='rgba(0,0,0,.95)';ctx.shadowBlur=6;ctx.fillStyle=STAGES[k].c;ctx.fillText(nm,q[0],q[1]);ctx.shadowBlur=0;
+    ctx.strokeStyle=STAGES[k].c;ctx.lineWidth=1.2;ctx.beginPath();const l=q[0]-w/2-6,r=q[0]+w/2+6,t=q[1]-h-4,b=q[1]+4;
+    ctx.moveTo(l+4,t);ctx.lineTo(l,t);ctx.lineTo(l,b);ctx.lineTo(l+4,b);ctx.moveTo(r-4,t);ctx.lineTo(r,t);ctx.lineTo(r,b);ctx.lineTo(r-4,b);ctx.stroke();
+    lbl.push([l-2,t-2,r-l+4,b-t+4,-1-k]);stHits.push({k,q})});
+  if(tick)ctx.letterSpacing='0px';ctx.textAlign='start';ctx.globalAlpha=1;
   // task beacons: bigger with zoom, dark outline for contrast, status shown by colour, size and ring
   const zs=Math.min(2,1+.3*(Z-1)),PRI={ready:2,blocked:3,done:1};
   for(const x of T){const q=proj(x.v);if(q[2]<=.03||q[0]<-20||q[1]<-20||q[0]>W+20||q[1]>H+20)continue;
@@ -675,6 +706,7 @@ function frame(now){
     if(x.st==='ready'){const p=calm?.4:(now/1500+x.id*.17)%1;ctx.fillStyle=col;ctx.globalAlpha=a*.2;ctx.beginPath();ctx.arc(q[0],q[1],rad*2,0,7);ctx.fill();
       ctx.strokeStyle=col;ctx.lineWidth=1.5;ctx.globalAlpha=a*(1-p);ctx.beginPath();ctx.arc(q[0],q[1],rad+p*16*zs,0,7);ctx.stroke()}
     if(x.st==='blocked'){ctx.strokeStyle=col;ctx.lineWidth=1.6;ctx.globalAlpha=a;ctx.beginPath();ctx.arc(q[0],q[1],rad+3.5,0,7);ctx.stroke()}
+    if(x.st!=='blocked'){ctx.strokeStyle=col;ctx.lineWidth=.8;ctx.globalAlpha=a*.45;ctx.beginPath();ctx.arc(q[0],q[1],rad+2.8,0,7);ctx.stroke()}
     ctx.globalAlpha=a;ctx.fillStyle=col;ctx.strokeStyle='rgba(4,6,12,.9)';ctx.lineWidth=1.6;ctx.beginPath();ctx.arc(q[0],q[1],rad,0,7);ctx.stroke();ctx.fill();
     if(isHot){ctx.globalAlpha=1;ctx.strokeStyle='#fff';ctx.lineWidth=2;ctx.beginPath();ctx.arc(q[0],q[1],rad+7,0,7);ctx.stroke()}
     if(m){lbl.push([q[0]-rad-2,q[1]-rad-2,rad*2+4,rad*2+4,x.id,true]);tl.push({x,q,rad,a,pri:isHot?9:PRI[x.st]||0})}}
