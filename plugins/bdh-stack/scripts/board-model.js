@@ -3,7 +3,7 @@
 
 /**
  * @typedef {'ready' | 'blocked' | 'done'} Status
- * @typedef {{ id: number, label: string, title: string, owner: string, blockedBy: string, group: string, status: Status, deps: number[], unlinked: boolean }} Task
+ * @typedef {{ id: number, label: string, title: string, owner: string, blockedBy: string, group: string, status: Status, deps: number[], unlinked: boolean, doing: boolean }} Task
  * @typedef {{ name: string, goal: string, kind: 'sprint' | 'backlog' | 'other', tasks: Task[] }} Group
  */
 
@@ -62,7 +62,7 @@ export function parse(text) {
       updated = (up[1] ?? '').trim()
       continue
     }
-    const item = /^\s*[-*]\s+\[([ xX])\]\s+(.*)$/.exec(line)
+    const item = /^\s*[-*]\s+\[([ xX~])\]\s+(.*)$/.exec(line)
     if (!item) continue
     if (!current) {
       current = { name: 'Tasks', goal: '', kind: 'other', tasks: [] }
@@ -79,7 +79,8 @@ export function parse(text) {
       if (key === 'owner') owner = ownerOf(value)
       if (key === 'blocked by') blockedBy = value
     }
-    const done = item[1] !== ' '
+    // [ ] open, [x] done, [~] in progress: open (ready or blocked as ever) and `doing`.
+    const done = item[1] !== ' ' && item[1] !== '~'
     const title = (parts[0] ?? '').trim()
     /** @type {Task} */
     const task = {
@@ -93,6 +94,7 @@ export function parse(text) {
       status: done ? 'done' : 'blocked',
       deps: [],
       unlinked: false,
+      doing: item[1] === '~',
     }
     current.tasks.push(task)
     tasks.push(task)

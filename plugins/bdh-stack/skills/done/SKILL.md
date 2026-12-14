@@ -11,7 +11,7 @@ You cannot run `/clear` or `/compact`; only the user can. Your job is to leave n
 
 ## 1. Save
 
-- If `.bdh-stack/tasks.md` exists, tick what is finished and add any new task you found.
+- If `.bdh-stack/tasks.md` exists, tick what is finished (`[~]` or `[ ]` to `[x]`) and add any new task you found.
 - Run `git status`. Say plainly what is uncommitted and on which branch. Do not commit.
 - If nothing was given above, take the next step from the board's first open task. If the board has none, treat it as nothing next.
 
@@ -52,5 +52,6 @@ Use `file:line` instead of code or logs. Never write a secret's value. On any ot
 - **Closed:** what finished, in one line.
 - **Uncommitted:** the files and branch, or "nothing".
 - **Next:** the one line to run, in a code block. For `/compact`, write the focus into the line: `/compact Keep <what the next step needs>`.
+- **Next task:** when the board has a ready task, also `/bdh-stack:next` (with its label).
 
 After a handoff, say that it comes back on its own after `/clear`. Answer in the user's language.

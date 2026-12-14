@@ -1,7 +1,7 @@
 # BDH-STACK
 
 [![Licence: MIT](https://img.shields.io/badge/licence-MIT-blue.svg)](LICENSE)
-[![Version 0.14.1](https://img.shields.io/badge/version-0.14.1-informational.svg)](plugins/bdh-stack/.claude-plugin/plugin.json)
+[![Version 0.15.0](https://img.shields.io/badge/version-0.15.0-informational.svg)](plugins/bdh-stack/.claude-plugin/plugin.json)
 [![test](https://github.com/nabil-11/bdh-stack/actions/workflows/test.yml/badge.svg)](https://github.com/nabil-11/bdh-stack/actions/workflows/test.yml)
 
 A [Claude Code](https://code.claude.com) plugin that builds a virtual team for each project, plans its sprints and release, and shows the board live beside your chat.
@@ -113,6 +113,7 @@ For a large request, see [Sprints](#sprints). The team does not commit, push, me
 | `/bdh-stack:start <concept>` | Builds the team, hears the specialists, and plans the first sprint and the release |
 | `/bdh-stack:team` | Scans the project and adds tasks to the board |
 | `/bdh-stack:team <request>` | Sends a request through only the roles it needs |
+| `/bdh-stack:next [label]` | Marks the next ready task (or the one you name) in progress with `[~]`, shows only its line, blockers and contract, and sends it to its owner |
 | `/bdh-stack:hire <concept, theme or task>` | Searches for an agent the work needs, then adds it to the team |
 | `/bdh-stack:devil <choice>` | Argues the opposite side, finds bugs, and gives the best solution |
 | `/bdh-stack:done [what comes next]` | Closes a task or sprint, then tells you to run `/clear` or `/compact` |
@@ -124,6 +125,8 @@ For a large request, see [Sprints](#sprints). The team does not commit, push, me
 While the Team map runs, it also shows toasts for ready and blocked tasks, finished runs and finished sprints. See [Team map](#team-map).
 
 To call one role directly, use `@agent-bdh-stack:<role>`.
+
+A task being worked on is marked `[~]` on the board (`- [~] S3-02 ... — owner: backend`). It counts as open, only one at a time, and `/bdh-stack:done` ticks it to `[x]`; `/team-status` shows it as "Working on".
 
 `/team-status` costs no tokens: it reads `.bdh-stack/tasks.md`, the statistics the Team map module collects, Claude Code's own history of past agent runs (read-only, kept for a minute in your temp folder), and `git status`, and prints about ten lines. It is not named `/status` because Claude Code has its own `/status`. It needs a Claude Code version that supports plugin hooks modules, and Node for the sprint cost. Without Node it still prints the board and git.
 

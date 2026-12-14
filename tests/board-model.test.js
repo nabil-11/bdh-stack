@@ -335,3 +335,42 @@ test('an open task that waits on itself or in a cycle stays blocked', async () =
   const s = await board('- [ ] T1 a — blocked by: T2\n- [ ] T2 b — blocked by: T1\n- [ ] T3 c — blocked by: T3\n');
   assert.deepEqual([s.t1, s.t2, s.t3], ['blocked', 'blocked', 'blocked']);
 });
+
+test('[~] is an open task in progress: doing, with its status computed as before', async () => {
+  const { parse, downstream } = await load();
+  const { tasks, groups } = parse(
+    '## Sprint 1: Go\n- [x] S1-01 One — owner: backend — blocked by: nothing\n- [~] S1-02 Two — owner: backend — blocked by: S1-01\n- [ ] S1-03 Three — owner: qa — blocked by: S1-02\n- [~] S1-04 Four — owner: qa — blocked by: legal\n',
+  );
+  assert.deepEqual(tasks.map(t => t.doing), [false, true, false, true]);
+  assert.deepEqual(tasks.map(t => t.status), ['done', 'ready', 'blocked', 'blocked']);
+  assert.equal(groups[0].tasks.length, 4);
+  assert.equal(tasks[1].title, 'S1-02 Two');
+  assert.deepEqual(downstream(tasks, 2).map(t => t.label), ['s1-03']);
+});
+
+test('a [~] task is not done: it keeps its dependents blocked, and ticking it frees them', async () => {
+  const { parse } = await load();
+  const board = '- [~] A1 First — owner: backend — blocked by: nothing\n- [ ] A2 Second — owner: qa — blocked by: A1\n';
+  assert.equal(parse(board).tasks[1].status, 'blocked');
+  assert.equal(parse(board.replace('[~]', '[x]')).tasks[1].status, 'ready');
+});
+
+test('[~] reads with CRLF line endings and under a BOM', async () => {
+  const { parse } = await load();
+  const { tasks } = parse('\uFEFF## Sprint 1: Go\r\n- [~] S1-01 One — owner: backend — blocked by: nothing\r\n- [ ] S1-02 Two — owner: qa — blocked by: nothing\r\n');
+  assert.deepEqual(tasks.map(t => [t.doing, t.status, t.owner]), [[true, 'ready', 'backend'], [false, 'ready', 'qa']]);
+});
+
+test('diffBoard: flipping [ ] to [~] and back raises no event; [~] to [x] unblocks the dependent', async () => {
+  const { parse, diffBoard } = await load();
+  const mk = m => parse(`## Sprint 1: Go\n- [${m}] S1-01 One — owner: qa — blocked by: nothing\n- [ ] S1-02 Two — owner: qa — blocked by: S1-01\n`);
+  assert.deepEqual(diffBoard(mk(' '), mk('~')), []);
+  assert.deepEqual(diffBoard(mk('~'), mk(' ')), []);
+  assert.deepEqual(diffBoard(mk('~'), mk('x')).map(e => e.kind), ['ready']);
+});
+
+test('[~] with no label or a label range is doing; [~ ] and [ ~] are not tasks', async () => {
+  const { parse } = await load();
+  const { tasks } = parse('## Sprint 1: Go\n- [~] plain — owner: qa\n- [~] S1-01..S1-03 Range — owner: qa\n- [~ ] bad\n- [ ~] bad\n');
+  assert.deepEqual(tasks.map(t => [t.doing, t.status]), [[true, 'ready'], [true, 'ready']]);
+});

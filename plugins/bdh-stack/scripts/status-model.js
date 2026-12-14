@@ -78,7 +78,7 @@ export function summarize(text) {
   const sprints = groups.filter(g => g.kind === 'sprint' && g.tasks.length)
   const current = sprints.find(open) ?? (sprints.length ? sprints[sprints.length - 1] : undefined) ?? groups.find(open) ?? null
   const scope = current ? current.tasks : tasks
-  const next = scope.find(t => t.status === 'ready') ?? tasks.find(t => t.status === 'ready' && t.group !== current?.name) ?? null
+  const next = scope.find(t => t.status === 'ready' && !t.doing) ?? tasks.find(t => t.status === 'ready' && !t.doing && t.group !== current?.name) ?? null
   const blocked = scope.filter(t => t.status === 'blocked')
   return {
     updated,
@@ -87,6 +87,7 @@ export function summarize(text) {
     sprint: count(scope),
     board: count(tasks),
     next,
+    doing: tasks.find(t => t.doing && t.status !== 'done') ?? null,
     blocked: blocked.slice(0, MAX_BLOCKED).map(t => ({ label: labelOf(t), name: nameOf(t), owner: t.owner, waitsOn: waitsOn(t, tasks) })),
     blockedMore: Math.max(0, blocked.length - MAX_BLOCKED),
   }
@@ -116,6 +117,8 @@ export function formatStatus({ board, stats = null, git = null, project = '' }) 
   const s = summarize(board)
   if (s.tasks.length === 0) return [head, 'The board has no tasks yet: run /bdh-stack:team to scan the project and add some.', gitText].join('\n')
   const lines = [head + (s.updated ? ` · board updated ${s.updated}` : '')]
+  const doing = s.doing
+  lines.push(doing ? `Working on: ${labelOf(doing) ? `${labelOf(doing)} ` : ''}${nameOf(doing)} (${doing.owner})` : `Working on: nothing${s.next ? ` · next: ${labelOf(s.next) || nameOf(s.next)}` : ''}`)
   const name = s.group?.name ?? 'Board'
   lines.push(`${name}${s.group?.goal ? `: ${clip(s.group.goal, 60)}` : ''}`)
   const c = s.sprint
@@ -123,9 +126,11 @@ export function formatStatus({ board, stats = null, git = null, project = '' }) 
   if (s.next) {
     const label = labelOf(s.next)
     lines.push(`Next: ${label ? `${label} ` : ''}${nameOf(s.next)} (${s.next.owner})${s.next.group !== s.group?.name && s.group ? ` [${s.next.group}]` : ''}`)
-    lines.push(`  run: /bdh-stack:team ${label || nameOf(s.next)}   (/bdh-stack:next once it exists)`)
+    lines.push(`  run: /bdh-stack:next ${label || nameOf(s.next)}`)
   } else if (c.done === c.total) {
     lines.push('Next: nothing open here. Run /bdh-stack:done, then plan the next sprint with /bdh-stack:team.')
+  } else if (c.ready > 0) {
+    lines.push('Next: nothing else is ready; finish the task in progress, then run /bdh-stack:done.')
   } else lines.push('Next: nothing is ready; every open task is blocked (below).')
   if (s.blocked.length) {
     lines.push(`Blocked (${c.blocked}):`)

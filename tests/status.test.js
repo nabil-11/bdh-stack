@@ -63,10 +63,10 @@ test('the report: current sprint, progress, next task, blocked, cost and git', a
   const lines = out.split('\n');
   assert.ok(lines.length <= 25);
   assert.match(lines[0], /^bdh-stack status · demo · board updated 2026-12-11$/);
-  assert.equal(lines[1], 'Sprint 2: Next steps');
+  assert.equal(lines[2], 'Sprint 2: Next steps');
   assert.match(out, /Progress: 1\/4 done \(25%\) · 1 ready · 2 blocked · whole board 3\/7 \(43%\)/);
   assert.match(out, /Next: S2-02 Reset page \(designer\)/);
-  assert.match(out, /run: \/bdh-stack:team S2-02/);
+  assert.match(out, /run: \/bdh-stack:next S2-02/);
   assert.match(out, /Blocked \(2\):/);
   assert.match(out, /S2-03 Reset tests \(qa\) waits on S2-02/);
   assert.match(out, /S2-04 Launch \(release\) waits on the repo going public/);
@@ -131,7 +131,7 @@ test('a board with no sprint heading and no labels still reports', async () => {
   assert.match(out, /^Tasks$/m);
   assert.match(out, /Progress: 1\/2 done \(50%\)/);
   assert.match(out, /Next: Write docs \(designer\)/);
-  assert.match(out, /run: \/bdh-stack:team Write docs/);
+  assert.match(out, /run: \/bdh-stack:next Write docs/);
 });
 
 test('with no ready task in the sprint, the next one comes from the rest of the board', async () => {
@@ -191,4 +191,21 @@ test('the program: a board with a BOM and CRLF, in a folder with spaces, with ba
   } finally {
     fs.rmSync(base, { recursive: true, force: true });
   }
+});
+
+test('Working on: the [~] task right after the header, else nothing and the next label', async () => {
+  const { formatStatus } = await model();
+  const doing = formatStatus({ board: BOARD.replace('- [ ] S2-02', '- [~] S2-02'), git: GIT }).split('\n');
+  assert.equal(doing[1], 'Working on: S2-02 Reset page (designer)');
+  assert.equal(doing[2], 'Sprint 2: Next steps');
+  const none = formatStatus({ board: BOARD, git: GIT }).split('\n');
+  assert.equal(none[1], 'Working on: nothing · next: S2-02');
+  assert.doesNotMatch(none.join('\n'), /once it exists/);
+});
+
+test('a lone [~] task: status does not claim every open task is blocked', async () => {
+  const { formatStatus } = await model();
+  const out = formatStatus({ board: '## Sprint 1: Go\n- [~] S1-01 One — owner: qa — blocked by: nothing\n', git: null });
+  assert.match(out, /Working on: S1-01 One \(qa\)/);
+  assert.doesNotMatch(out, /every open task is blocked/);
 });
