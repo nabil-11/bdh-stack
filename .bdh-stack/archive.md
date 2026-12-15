@@ -44,3 +44,9 @@ Ships: the 0.13.0 planet, restyled as an AI and technology globe
 - [x] Redraw `docs/team-map.svg` — owner: designer — evidence: dropped: the pane is now one button and the image is deleted in 0.10.0 — blocked by: nothing
 - [x] Bring the board up to date: a done Sprint 2 for the Team map pane and planet, and a note that Sprint 1's board page was replaced — owner: team-lead — evidence: `.bdh-stack/tasks.md:5-11`, `git show --stat 09fceeb` — blocked by: nothing — closed: done sprints moved to archive.md
 - [x] Try the 0.10.0 pane button, planet window and Stats inside a real Claude Code chat in VS Code: window opens, tabs work, stats fill in after a reply — owner: qa — evidence: only tested outside Claude Code (headless Edge, unit tests) — blocked by: nothing — closed: merged into S2-02
+
+## Sprint R: Planet window from scratch
+Ships: a redesigned planet window: clear Now / Next / Blocked, token spend, clean layout and colours, same data
+- [x] R-01 What users of a Claude Code team view value most: features, layout, colours — owner: commercial — evidence: plugins/bdh-stack/scripts/planet.html — blocked by: nothing
+- [x] R-02 Redesign the planet window from scratch with the needed features, keeping the board and stats contracts — owner: designer — evidence: plugins/bdh-stack/scripts/planet.html — blocked by: R-01
+- [x] R-03 Test the new window: all tabs, mini view, toasts, zoom, errors, speed — owner: qa — evidence: tests/ — blocked by: R-02

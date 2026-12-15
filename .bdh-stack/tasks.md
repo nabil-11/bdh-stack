@@ -2,7 +2,7 @@
 
 Finished sprints and closed items are in `.bdh-stack/archive.md`.
 
-Updated: 2026-12-14
+Updated: 2026-12-15
 
 ## Sprint 2: Launch gates and the receipt
 Ships: a clean install that works, the planet proven in a real chat, a sprint cost for every run, `/bdh-stack:status`, and safer agent limits, in 0.12.0
@@ -15,12 +15,6 @@ Ships: a clean install that works, the planet proven in a real chat, a sprint co
 - [x] S2-07 Add the keep-output-small rule and the label-first rule to every agent — owner: backend — evidence: Bash results up to 424k chars per run — blocked by: nothing
 - [x] S2-08 Test the new commands and rules — owner: qa — evidence: `tests/` — blocked by: S2-04, S2-05, S2-06, S2-07
 
-## Sprint R: Planet window from scratch
-Ships: a redesigned planet window: clear Now / Next / Blocked, token spend, clean layout and colours, same data
-- [x] R-01 What users of a Claude Code team view value most: features, layout, colours — owner: commercial — evidence: plugins/bdh-stack/scripts/planet.html — blocked by: nothing
-- [x] R-02 Redesign the planet window from scratch with the needed features, keeping the board and stats contracts — owner: designer — evidence: plugins/bdh-stack/scripts/planet.html — blocked by: R-01
-- [x] R-03 Test the new window: all tabs, mini view, toasts, zoom, errors, speed — owner: qa — evidence: tests/ — blocked by: R-02
-
 ## Sprint 3: Leaner runs
 Ships: `/bdh-stack:next` with an in-progress marker, short task lines, a fix-loop cap and sprint archiving, in 0.15.0
 - [x] S3-01 Baseline from apex history: single-task backend run median 2.50M tokens (p75 4.36M), cache-write 95k, $0.82 — owner: researcher — evidence: .bdh-stack/measure/baseline.json — blocked by: nothing
@@ -30,6 +24,9 @@ Ships: `/bdh-stack:next` with an in-progress marker, short task lines, a fix-loo
 - [ ] S3-05 Make done archive finished sprints and print the next `/bdh-stack:next` line — owner: backend — evidence: `skills/done/SKILL.md` — blocked by: S3-02
 - [ ] S3-06 Set release and team-lead effort to medium, after the owner approves — owner: backend — evidence: `agents/release.md`, `agents/team-lead.md` — blocked by: nothing
 - [ ] S3-07 Re-run .bdh-stack/measure/base.mjs on runs after 0.15.0 (20+ single-task backend runs, no batched or 4h+ runs) and compare — owner: researcher — evidence: S3-01 — blocked by: S3-01, S3-02, S3-03
+- [ ] S3-08 Neural pipeline view replaces the globe as the main planet tab; globe moves last — owner: designer — evidence: `plugins/bdh-stack/scripts/planet.html` globe hides tasks — blocked by: nothing
+- [ ] S3-10 AI core and circuit bus views (prototype B and C) as tabs beside Pipeline; Earth stays — owner: designer — evidence: prototype artifact CfNEueNDArVGX5LHH6gM5v — blocked by: S3-08
+- [ ] S3-09 Test the neural pipeline view — owner: qa — evidence: `tests/` — blocked by: S3-08, S3-10
 
 ## Backlog
 - [ ] Test the paths no run has covered: a private starting-facts profile, a sprint closing through `/bdh-stack:done`, `hire` step 6, and Claude acting on the note restored after `/clear` — owner: qa — evidence: one test file (`tests/frontmatter.test.js`), no parser, planet or handoff tests, 0 real runs of `start` or `hire` — blocked by: nothing

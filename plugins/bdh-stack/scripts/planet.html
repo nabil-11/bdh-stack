@@ -308,6 +308,45 @@ aside{background:var(--panel);border-left:1px solid var(--line);overflow-y:auto;
 .fmsg b{display:block;font-size:18px;margin-bottom:4px}
 .fmsg p{margin:0 0 14px;color:var(--mute);font-size:13px}
 
+/* ---- pipeline tab: a task list, with the animation kept to a gutter on the left (text never moves) ---- */
+.pv{--pg:60px;display:flex;flex-direction:column;container-type:inline-size}
+.pv[hidden]{display:none}
+.ptool{flex:none;display:grid;gap:8px;padding:8px 12px;border-bottom:1px solid var(--line);background:var(--panel)}
+.ptool[hidden]{display:none}
+.pprog{display:flex;align-items:center;gap:12px;font-size:12px;color:var(--ink2);min-height:20px}
+.pprog .pn{white-space:nowrap}
+.pprog .pb{flex:1}
+.pprog b{font:600 13px var(--mono);color:var(--ink);font-variant-numeric:tabular-nums}
+.pchips{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px}
+.pchip{display:grid;align-content:center;gap:6px;min-height:36px;padding:4px 8px;text-align:left;border:1px solid var(--line2);border-radius:var(--r1);background:var(--card);color:var(--ink2);font:600 12px var(--font)}
+.pchip:hover{background:var(--card2);color:var(--ink)}
+.pchip[aria-pressed=true]{border-color:var(--acc);color:var(--acc)}
+.pchip .pc{display:none;margin-left:6px;color:var(--mute);font:12px var(--mono)}
+@container (min-width:480px){.pchip .pc{display:inline}}
+.pscroll{flex:1;min-height:0;overflow:auto;overscroll-behavior:contain;background-image:radial-gradient(rgba(56,214,245,.05) 1px,transparent 1px);background-size:22px 22px;background-attachment:local}
+.pwrap{position:relative;min-height:100%;padding-bottom:16px}
+#pcv{position:absolute;left:0;top:0;pointer-events:none}
+.plh{margin:0;display:flex;align-items:center;gap:8px;padding:12px 12px 4px calc(var(--pg) + 8px);font:600 12px var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--acc)}
+.plh span{color:var(--mute);letter-spacing:0;text-transform:none;font-weight:400}
+.pe{margin:0;padding:6px 12px 6px calc(var(--pg) + 8px);font-size:12px;color:var(--mute)}
+.prow{display:grid;grid-template-columns:16px minmax(0,1fr) auto;grid-template-areas:"i t o" "i m m";gap:2px 10px;align-items:start;width:calc(100% - var(--pg));min-height:40px;margin-left:var(--pg);padding:6px 12px 6px 8px;text-align:left;border-radius:var(--r1)}
+.prow:hover{background:var(--card)}
+.prow.sel{background:var(--card2);box-shadow:inset 0 0 0 1.5px var(--acc)}
+.prow .ico{grid-area:i;margin-top:2px}
+.prow .pt{grid-area:t;font:600 13px/1.3 var(--font);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere}
+.prow .pt em{font:600 12px var(--mono);font-style:normal;color:var(--mute);margin-right:6px}
+.prow .po{grid-area:o;max-width:88px;font:12px/18px var(--mono);color:var(--ink2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.prow .pm{grid-area:m;display:flex;align-items:center;flex-wrap:wrap;gap:0 6px;font-size:12px;line-height:18px;color:var(--c,var(--ink2))}
+.prow .pm b{font:600 12px var(--mono)}
+.prow.s-done .pt{color:var(--mute);font-weight:500}
+.prow.s-done .pm{color:var(--mute)}
+.rd{width:8px;height:8px;border-radius:50%;background:var(--acc);box-shadow:0 0 8px rgba(56,214,245,.8);flex:none;animation:glow 1.6s ease-in-out infinite}
+.pdn{display:flex;align-items:center;gap:6px;width:calc(100% - var(--pg));min-height:36px;margin-left:var(--pg);padding:4px 8px;border-radius:var(--r1);font:600 12px var(--mono);color:var(--ink2)}
+.pdn:hover{background:var(--card);color:var(--ink)}
+.pnone{display:grid;justify-items:center;gap:8px;padding:32px 24px;text-align:center}
+.pnone b{font-size:15px}
+.pnone p{margin:0;color:var(--mute);font-size:13px}
+
 /* ---- agents tab ---- */
 .sv{overflow:auto;padding:16px 20px 32px;display:grid;gap:16px;align-content:start}
 .sv[hidden]{display:none}
@@ -398,6 +437,19 @@ body.cam .mini{display:flex;flex-direction:column;gap:12px;height:100vh;height:1
 .mini .tall .row{min-height:36px;padding:2px 6px;pointer-events:none}
 @media(min-height:420px){.mini .tall{display:grid}}
 
+.mini .mtabs{flex:none}
+.mini .mtabs button{min-height:36px}
+.mslot{flex:1;min-height:0;position:relative;overflow:hidden;border:1px solid var(--line);border-radius:var(--r2);background:radial-gradient(ellipse at 50% 46%,#10161f 0,var(--bg) 70%)}
+.mslot[hidden]{display:none}
+body.cam .mini .tall,body.cam .mini .mctx{display:none}
+body.cam .pv{--pg:40px}
+body.cam .ptool{padding:6px 8px}
+body.cam .pchips{display:flex;overflow-x:auto;scrollbar-width:none}
+body.cam .pchip{flex:1 0 64px}
+body.cam .prow{padding:6px 8px 6px 6px}
+body.cam .plh,body.cam .pe{padding-left:calc(var(--pg) + 6px)}
+body.cam .insp{max-height:50%;padding:8px 12px}
+
 /* ---- toasts ---- */
 .toasts{position:fixed;top:132px;right:calc(var(--side) + 16px);z-index:60;display:flex;flex-direction:column;gap:8px;width:min(340px,calc(100vw - 24px));pointer-events:none}
 .toast{--kc:var(--ink2);pointer-events:auto;position:relative;display:flex;align-items:center;gap:10px;width:100%;text-align:left;padding:10px 12px 12px 15px;overflow:hidden;
@@ -444,8 +496,98 @@ body.cam .tm{display:none}
   .now-side{margin-left:0;flex-wrap:wrap}
   .tools{flex:0 0 auto}
 }
+
+/* ---- Core and Bus tabs: one column, centred at 440px, built for a 360px pane ---- */
+.cv2{display:flex;flex-direction:column}
+.cscroll{flex:1;min-height:0;overflow:auto;overscroll-behavior:contain;padding:12px}
+.cin{max-width:440px;margin:0 auto;display:grid;gap:12px}
+.chd{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;min-height:24px;font:600 13px var(--mono);color:var(--ink2)}
+.chd .run{display:inline-flex;align-items:center;gap:6px;color:var(--doing);animation:breathe 2.4s ease-in-out infinite}
+.bdot{width:8px;height:8px;border-radius:50%;background:currentColor;flex:none}
+@keyframes breathe{50%{opacity:.5}}
+.crow{display:grid;grid-template-columns:minmax(0,1fr) 112px;gap:12px;align-items:center}
+.cring{position:relative;width:100%;max-width:220px;aspect-ratio:1;justify-self:center}
+.cring svg{width:100%;height:100%;display:block}
+.cring circle{fill:none}
+.rk-t{stroke:var(--line);stroke-width:12}
+.rk-d{stroke:var(--acc);stroke-width:12}
+.rk-p{stroke:var(--doing);stroke-width:12;animation:breathe 2.4s ease-in-out infinite}
+.rk-tick{stroke:var(--line2);stroke-width:5;stroke-dasharray:1.5 8.4}
+.rk-scan{stroke:var(--acc);stroke-width:2;stroke-linecap:round;stroke-dasharray:36 556}
+.rk-tick,.rk-scan{transform-box:fill-box;transform-origin:center}
+.rk-tick{animation:rot 14s linear infinite}
+.rk-scan{animation:rot 3s linear infinite}
+@keyframes rot{to{transform:rotate(360deg)}}
+.cmid{position:absolute;inset:0;display:grid;place-content:center;text-align:center;gap:4px;pointer-events:none}
+.cmid b{font:600 34px/1 var(--mono)}
+.cmid span{font:12px var(--mono);color:var(--ink2)}
+.cst{display:grid;gap:4px}
+.cs{display:flex;align-items:center;justify-content:space-between;gap:6px;min-height:40px;padding:4px 10px;border:1px solid var(--line2);border-radius:var(--r1);background:var(--card);color:var(--ink2);font:600 13px var(--font);text-align:left}
+.cs b{font:600 12px var(--mono);color:var(--ink2)}
+.cs:hover{background:var(--card2);color:var(--ink)}
+.cs[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:var(--bg)}
+.cs[aria-pressed=true] b{color:var(--bg)}
+.ccard{border:1px solid var(--line2);background:var(--card);border-radius:var(--r2);padding:12px;display:grid;gap:8px}
+.ccard.nx{border-color:var(--acc)}
+.cl{display:flex;align-items:center;justify-content:space-between;gap:8px;font:600 12px var(--mono);letter-spacing:.14em;color:var(--mute)}
+.ctask{display:flex;gap:8px;align-items:center;min-height:40px;width:100%;text-align:left;border-radius:var(--r1)}
+.ctask .tx{display:grid;gap:2px;flex:1}
+.ctask b{font:600 14px/1.3 var(--font);overflow-wrap:anywhere}
+.ctask b em,.crw .t em{font:600 12px var(--mono);font-style:normal;color:var(--ink2);margin-right:6px}
+.ctask small,.crw small{font-size:12px;color:var(--ink2)}
+.cnone{margin:0;font-size:13px;color:var(--mute);min-height:24px}
+.eq{display:flex;gap:2px;align-items:flex-end;height:16px;flex:none}
+.eq i{width:3px;height:100%;background:var(--doing);transform-origin:bottom;border-radius:1px}
+.eq i:nth-child(1){transform:scaleY(.35)}.eq i:nth-child(2){transform:scaleY(.7)}.eq i:nth-child(3){transform:scaleY(1)}.eq i:nth-child(4){transform:scaleY(.55)}.eq i:nth-child(5){transform:scaleY(.8)}
+.eq.on i{animation:eq 1s ease-in-out infinite}
+.eq.on i:nth-child(2){animation-duration:.8s}.eq.on i:nth-child(3){animation-duration:1.2s}.eq.on i:nth-child(4){animation-duration:.9s}.eq.on i:nth-child(5){animation-duration:1.1s}
+@keyframes eq{50%{transform:scaleY(.25)}}
+.ctabs{display:flex;gap:4px;border-bottom:1px solid var(--line)}
+.ctabs button{min-height:40px;padding:4px 12px;font:600 13px var(--font);color:var(--mute);border-bottom:2px solid transparent;border-radius:var(--r1) var(--r1) 0 0}
+.ctabs button:hover{color:var(--ink);background:var(--card)}
+.ctabs button[aria-selected=true]{color:var(--ink);border-bottom-color:var(--acc)}
+.crw{display:grid;grid-template-columns:16px minmax(0,1fr) auto;gap:8px;align-items:center;min-height:44px;width:100%;padding:4px 8px;text-align:left;border-bottom:1px solid var(--line);border-radius:0}
+.crw:hover{background:var(--card)}
+.crw.on{background:var(--card2);box-shadow:inset 2px 0 var(--acc)}
+.crw .t{display:block;font-size:14px;line-height:1.3;overflow-wrap:anywhere}
+.crw small{display:block}
+.crw .ow{font-size:12px;color:var(--ink2);white-space:nowrap}
+.crw.bc{min-height:48px;border:1px solid var(--line2);border-radius:var(--r2);background:var(--card);margin-bottom:8px;padding:6px 10px}
+.crw.bc.doing{border-color:var(--doing)}
+.bchips{display:grid;grid-template-columns:repeat(5,minmax(0,1fr))}
+.bch{justify-self:center;width:60px;height:64px;display:grid;place-items:center;align-content:center;gap:2px;border:1px solid var(--line2);border-radius:var(--r2);background:var(--card);color:var(--ink)}
+.bch small{font:600 12px var(--mono);letter-spacing:.08em;color:var(--ink2)}
+.bch b{font:600 18px/1 var(--mono)}
+.bch:hover{background:var(--card2)}
+.bch[aria-pressed=true]{border-color:var(--acc);background:#0F2A33}
+.bd{display:flex;gap:4px;height:8px}
+.bd i{width:8px;height:8px;border-radius:50%}
+.bd .d{background:var(--doing)}
+.bd .b{background:var(--blocked);border-radius:2px}
+.bbus{width:100%;height:28px;display:block;margin-top:2px}
+.bbus path{fill:none;stroke-width:2;vector-effect:non-scaling-stroke}
+.bp,.bl{stroke:var(--line2)}
+.bp.on{stroke:var(--acc)}
+.bk{stroke:var(--acc);stroke-dasharray:6 44;animation:pk 1.4s linear infinite}
+.bk.b2{animation-delay:-.7s;opacity:.6}
+@keyframes pk{to{stroke-dashoffset:-50}}
+.bsh{margin:0;font:600 13px var(--mono);letter-spacing:.16em;text-transform:uppercase;color:var(--acc)}
+.bsub{margin:0;font-size:12px;color:var(--mute)}
+.blog{border:1px solid var(--line2);background:var(--panel);border-radius:var(--r2);padding:8px 12px;font:12px/1.6 var(--mono);color:var(--ink2)}
+.blog h4{margin:0 0 4px;font:600 12px var(--mono);letter-spacing:.14em;color:var(--mute)}
+.blog ol{list-style:none;margin:0;padding:0}
+.blog li{display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px}
+.blog time{color:var(--mute)}
+.blog li span{overflow-wrap:anywhere}
+.blog p{margin:0}
+.blog .bw{color:var(--ink)}
+.cur{display:inline-block;width:7px;height:12px;background:var(--acc);vertical-align:-2px;margin-left:4px;animation:blink 1s steps(2,start) infinite}
+@keyframes blink{50%{opacity:0}}
+body.vh .cv2 *{animation-play-state:paused!important}
+body.cam .mtabs button{flex:1;justify-content:center;padding:6px 4px}
 @media(prefers-reduced-motion:reduce){
-  .dot,.ad,.ad::after,.row .d.run,.row .d.run::after,.ico.st-doing,.spin{animation:none!important}
+  .cv2 *{animation:none!important}
+  .dot,.ad,.ad::after,.row .d.run,.row .d.run::after,.ico.st-doing,.spin,.rd{animation:none!important}
   .rchip .ad::after,.row .d.run::after,.acard.running .ad::after{display:none}
   .tip,.node,.tabs button,.sw i,.sw i::after,.band,.ed{transition:none}
   .node:hover{transform:none}
@@ -469,9 +611,12 @@ body.cam .tm{display:none}
   <header class="top">
     <div class="brand"><i class="orb"></i><div><h1 id="h1">Team planet</h1><p class="meta" id="meta">Reading the board…</p></div></div>
     <div class="tabs" role="tablist" aria-label="View">
-      <button type="button" role="tab" id="tab-planet" data-tab="planet" aria-controls="planetView"><svg class="ti" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="4" fill="none" stroke="currentColor" stroke-width="1.5"/><ellipse cx="8" cy="8" rx="7.2" ry="2.5" fill="none" stroke="currentColor" stroke-width="1.2" transform="rotate(-22 8 8)"/></svg>Planet</button>
+      <button type="button" role="tab" id="tab-pipeline" data-tab="pipeline" aria-controls="pipeView"><svg class="ti" viewBox="0 0 16 16" aria-hidden="true"><circle cx="3" cy="3.5" r="1.7" fill="currentColor"/><circle cx="3" cy="12.5" r="1.7" fill="none" stroke="currentColor" stroke-width="1.3"/><path d="M3 5.2v5.6M3 8h4M7 8h2M7 3.5h7M7 12.5h7M7 8h7" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg>Pipeline</button>
+      <button type="button" role="tab" id="tab-core" data-tab="core" aria-controls="coreView"><svg class="ti" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6" fill="none" stroke="currentColor" stroke-width="1.4" stroke-dasharray="7 2.4"/><circle cx="8" cy="8" r="2.4" fill="currentColor"/></svg>Core</button>
+      <button type="button" role="tab" id="tab-bus" data-tab="bus" aria-controls="busView"><svg class="ti" viewBox="0 0 16 16" aria-hidden="true"><path d="M2 9h12M4 3v6M8 5v4M12 3v6M8 9v5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>Bus</button>
       <button type="button" role="tab" id="tab-workflow" data-tab="workflow" aria-controls="flowView"><svg class="ti" viewBox="0 0 16 16" aria-hidden="true"><path d="M1.5 6.5h3.4v3H1.5zM11.1 2h3.4v3h-3.4zM11.1 11h3.4v3h-3.4z" fill="currentColor"/><path d="M4.9 8h2.1q1.4 0 1.4-1.4V5.5q0-1.5 1.4-1.5h1.3M4.9 8h2.1q1.4 0 1.4 1.4v1.1q0 1.5 1.4 1.5h1.3" fill="none" stroke="currentColor" stroke-width="1.3"/></svg>Workflow</button>
       <button type="button" role="tab" id="tab-stats" data-tab="stats" aria-controls="statsView"><svg class="ti" viewBox="0 0 16 16" aria-hidden="true"><path d="M2 14V8.5h3V14zM6.5 14V2.5h3V14zM11 14V6h3v8z" fill="currentColor"/></svg>Agents</button>
+      <button type="button" role="tab" id="tab-planet" data-tab="planet" aria-controls="planetView"><svg class="ti" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="4" fill="none" stroke="currentColor" stroke-width="1.5"/><ellipse cx="8" cy="8" rx="7.2" ry="2.5" fill="none" stroke="currentColor" stroke-width="1.2" transform="rotate(-22 8 8)"/></svg>Planet</button>
     </div>
     <div class="tools">
       <span class="live" id="live" role="status"><i class="dot"></i><span id="livet">Live</span></span>
@@ -491,7 +636,34 @@ body.cam .tm{display:none}
 
   <section class="world" id="world">
     <div class="views">
-      <div class="view" id="planetView" role="tabpanel" aria-labelledby="tab-planet">
+      <div class="view pv" id="pipeView" role="tabpanel" aria-labelledby="tab-pipeline">
+        <div class="ptool" id="ptool" hidden></div>
+        <div class="pscroll" id="pscroll">
+          <div class="pwrap" id="pwrap"><canvas id="pcv" aria-hidden="true"></canvas><div id="prows" role="group" aria-label="Tasks by workflow stage. Arrow keys move between tasks."></div></div>
+        </div>
+        <div class="insp" id="pinsp" role="region" aria-label="Task details" hidden></div>
+      </div>
+
+      <div class="view cv2" id="coreView" role="tabpanel" aria-labelledby="tab-core" hidden>
+        <div class="cscroll"><div class="cin">
+          <div class="chd" id="chd"></div>
+          <div class="crow"><div class="cring" id="cring"></div><div class="cst" id="cst" role="group" aria-label="Workflow stages. Press one to filter by it."></div></div>
+          <div class="ccard" id="cnow"></div>
+          <div class="ccard nx" id="cnext"></div>
+          <div id="clist"></div>
+        </div></div>
+        <div class="insp" id="cinsp" role="region" aria-label="Task details" hidden></div>
+      </div>
+      <div class="view cv2" id="busView" role="tabpanel" aria-labelledby="tab-bus" hidden>
+        <div class="cscroll"><div class="cin">
+          <div class="chd" id="bhd"></div>
+          <div id="bchips"></div>
+          <div id="bstage"></div>
+          <div class="blog" id="blog"></div>
+        </div></div>
+        <div class="insp" id="binsp" role="region" aria-label="Task details" hidden></div>
+      </div>
+      <div class="view" id="planetView" role="tabpanel" aria-labelledby="tab-planet" hidden>
         <canvas id="cv" aria-label="The team board drawn as a globe: each workflow stage is a region, each task a light, each agent a satellite"></canvas>
         <div class="phint">
           <p class="lg" aria-hidden="true"><span><svg class="ico st-doing"><use href="#i-doing"/></svg>In progress</span><span><svg class="ico st-ready"><use href="#i-ready"/></svg>Ready</span><span><svg class="ico st-blocked"><use href="#i-blocked"/></svg>Blocked</span><span><svg class="ico st-done"><use href="#i-done"/></svg>Done</span></p>
@@ -544,10 +716,12 @@ body.cam .tm{display:none}
 </div>
 
 <main class="mini" id="mini" aria-label="Team summary. Click or press M to open the full view">
+  <div class="tabs mtabs" role="tablist" aria-label="View"><button type="button" role="tab" id="mtab-pipeline" data-tab="pipeline" aria-controls="mslot">Pipeline</button><button type="button" role="tab" id="mtab-core" data-tab="core" aria-controls="mslot">Core</button><button type="button" role="tab" id="mtab-bus" data-tab="bus" aria-controls="mslot">Bus</button><button type="button" role="tab" id="mtab-planet" data-tab="planet" aria-controls="mslot">Planet</button></div>
   <div class="mrow"><span class="mk">NOW</span><div id="mNow" class="mrow"></div></div>
   <div class="mrow"><span class="mk">NEXT</span><div id="mNext" class="mrow"></div></div>
   <div class="tall" id="mTall"></div>
   <div class="mctx" id="mCtx"></div>
+  <div class="mslot" id="mslot" role="tabpanel" hidden></div>
   <div class="mfoot"><div class="spr" id="mSpr"></div><span class="chipm" id="mSpend" hidden></span><span class="live"><i class="dot"></i><span id="mlive">Live</span></span><button class="ib sm" id="mbell" type="button" data-bell aria-pressed="true"><svg class="ico" aria-hidden="true"><use href="#i-bell"/></svg></button><button class="modebtn" id="toFull" type="button">Full view</button></div>
 </main>
 
@@ -555,7 +729,7 @@ body.cam .tm{display:none}
   <div role="dialog" aria-modal="true" aria-labelledby="helpT">
     <h2 id="helpT">Keyboard shortcuts</h2>
     <dl>
-      <dt><span class="kbd">1</span> <span class="kbd">2</span> <span class="kbd">3</span></dt><dd>Planet, Workflow, Agents</dd>
+      <dt><span class="kbd">1</span> <span class="kbd">2</span> <span class="kbd">3</span> <span class="kbd">4</span> <span class="kbd">5</span> <span class="kbd">6</span></dt><dd>Pipeline, Core, Bus, Workflow, Agents, Planet (small window: 1 to 4, no Workflow or Agents)</dd>
       <dt><span class="kbd">N</span></dt><dd>Go to the next move</dd>
       <dt><span class="kbd">M</span></dt><dd>Mini and full layout</dd>
       <dt><span class="kbd">+</span> <span class="kbd">-</span> <span class="kbd">0</span></dt><dd>Zoom the globe</dd>
@@ -568,11 +742,11 @@ body.cam .tm{display:none}
 <script>
 {
 /* Views and the address hash (one scheme, read by applyMode / written by setTab):
-     #planet   #workflow           the tab, full layout
-     #mini     #mini-workflow      the compact call window (#stats and #agents open the Agents tab; a hash with no tab word
-                                   uses the tab remembered in localStorage
+     #pipeline #core #bus #workflow #planet   the tab, full layout (#planet is the globe)
+     #mini     #mini-pipeline #mini-core #mini-bus   the compact call window (#stats and #agents open the Agents tab; a hash with no tab word
+                                   uses the tab remembered in localStorage, which starts as Pipeline
    Words are joined with "-" or "&". "sel=N" (a task number) also preselects a
-   task, for links and tests, e.g. #workflow&sel=3. Below 560 px wide the compact
+   task, for links and tests, e.g. #pipeline&sel=3. Below 560 px wide the compact
    layout is always used. The tab is remembered in localStorage "bdh-planet-tab". */
 
 // The workflow, in the order the team works. Same stages as board-model.js:
@@ -646,7 +820,7 @@ function slerp(a,b,t,h){const o=Math.acos(Math.max(-1,Math.min(1,dot(a,b)))),s=M
 const cv=$('cv'),ctx=cv.getContext('2d'),tip=$('tip');
 const FONT=getComputedStyle(document.body).fontFamily;
 const calm=matchMedia('(prefers-reduced-motion: reduce)').matches,coarse=matchMedia('(pointer: coarse)').matches;
-let mini=false,tab='planet',down=false,W=0,H=0,CX=0,CY=0,R=0,yaw=.6,pitch=.25,ty=null,tp=null,drag=null,hover=null,sel=null,selAg=null,focus=-1,filter='all',listMax=40,hits=[],last=performance.now(),pendingSel=0;
+let mini=false,tab='pipeline',down=false,W=0,H=0,CX=0,CY=0,R=0,yaw=.6,pitch=.25,ty=null,tp=null,drag=null,hover=null,sel=null,selAg=null,focus=-1,filter='all',listMax=40,hits=[],last=performance.now(),pendingSel=0;
 let cy,sy,cp,sp;
 let BX=0,BY=0,R0=60,Z=1,ZT=1,ox=0,oy=0,oxT=0,oyT=0,stHits=[],dots=[],tl=[];
 const MONO='ui-monospace,SFMono-Regular,Consolas,Menlo,monospace',CYAN='56,214,245',tick=('letterSpacing' in ctx);
@@ -657,7 +831,7 @@ function size(){const r=cv.getBoundingClientRect(),dpr=devicePixelRatio||1;W=r.w
   else{BX=W/2;BY=H*.47;R0=Math.max(60,Math.min(W,H*.92)*.34)}
   CX=BX+ox;CY=BY+oy;R=R0*Z}
 const cap=(s,n=14)=>{s=String(s);return s.length>n?s.slice(0,n-1)+'…':s};
-const ro=new ResizeObserver(()=>{size();if(tab==='workflow')flowFit()});ro.observe(cv);ro.observe($('fscroll'));
+const ro=new ResizeObserver(()=>{size();if(tab==='workflow')flowFit();if(tab==='pipeline')pipeMeasure()});ro.observe(cv);ro.observe($('fscroll'));
 function proj(v){const x=v[0]*cy+v[2]*sy,z=-v[0]*sy+v[2]*cy,y=v[1];return[CX+x*R,CY-(y*cp-z*sp)*R,y*sp+z*cp]}
 function vis(q){if(q[2]>0)return true;const dx=q[0]-CX,dy=q[1]-CY;return dx*dx+dy*dy>R*R}
 function line(fn,n){ctx.beginPath();let pen=false;for(let i=0;i<=n;i++){const q=proj(fn(i/n));if(vis(q)){pen?ctx.lineTo(q[0],q[1]):ctx.moveTo(q[0],q[1]);pen=true}else pen=false}ctx.stroke()}
@@ -892,33 +1066,43 @@ cv.addEventListener('dblclick',e=>{const h=pick(e);if(h?.x){zoomOnto(h.x.v,5);re
   zoomAt(1.8,mx,my)});
 
 // ---------- selection ----------
-function select(x){sel=x;selAg=null;if(tab==='planet')flyTo(x.v);render();if(tab==='workflow')flowReveal(x)}
+function select(x){sel=x;selAg=null;if(tab==='planet')flyTo(x.v);render();if(tab==='workflow')flowReveal(x);if(tab==='pipeline')pipeReveal(x)}
 function selectAgent(a){selAg=a;sel=null;if(tab==='planet')flyTo(CEN[a.s].v);render()}
 function showOnPlanet(x){sel=x;selAg=null;setTab('planet');flyTo(x.v);render()}
 function showInFlow(x){sel=x;selAg=null;setTab('workflow');render();flowReveal(x,true)}
+function showInPipe(x){sel=x;selAg=null;setTab('pipeline');render();pipeReveal(x)}
 
 // ---------- tabs and the address hash ----------
-const KEY='bdh-planet-tab';
+const KEY='bdh-planet-tab2'; // a new key: the old one held 'planet' for everyone, which would hide the new default
 const readHash=()=>{const w=location.hash.slice(1).toLowerCase().split(/[-&,]+/);
-  return{mini:w.includes('mini'),tab:w.includes('stats')||w.includes('agents')?'stats':w.includes('workflow')?'workflow':w.includes('planet')?'planet':null,sel:+((w.find(s=>/^sel=\d+$/.test(s))||'').slice(4))||0}};
+  return{mini:w.includes('mini'),tab:w.includes('stats')||w.includes('agents')?'stats':w.includes('workflow')?'workflow':w.includes('pipeline')?'pipeline':w.includes('core')?'core':w.includes('bus')?'bus':w.includes('planet')?'planet':null,sel:+((w.find(s=>/^sel=\d+$/.test(s))||'').slice(4))||0}};
 let wantMini=false;
 function writeHash(){try{history.replaceState(null,'','#'+[wantMini?'mini':'',tab].filter(Boolean).join('-'))}catch{}}
 function setTab(t,fromHash){
   const was=tab;tab=t;
   if(!fromHash)writeHash();
   try{localStorage.setItem(KEY,tab)}catch{}
-  $('planetView').hidden=tab!=='planet';$('flowView').hidden=tab!=='workflow';$('statsView').hidden=tab!=='stats';document.body.classList.toggle('t-stats',tab==='stats');
+  $('pipeView').hidden=tab!=='pipeline';$('coreView').hidden=tab!=='core';$('busView').hidden=tab!=='bus';$('planetView').hidden=tab!=='planet';$('flowView').hidden=tab!=='workflow';$('statsView').hidden=tab!=='stats';document.body.classList.toggle('t-stats',tab==='stats');
   if(tab==='stats'){renderStats();if(was!=='stats'||!sTried)fetchStats()}
   document.querySelectorAll('[data-tab]').forEach(b=>{const on=b.dataset.tab===tab;b.setAttribute('aria-selected',on);b.tabIndex=on?0:-1});
   if(tab==='workflow'){if(flowDirty)flowBuild();flowFit();flowMark();renderInsp();if(sel)flowReveal(sel,true)}
-  else{size();renderPdet()}
+  else if(tab==='pipeline'){pipeBuild();renderPinsp();if(sel)pipeReveal(sel)}
+  else if(tab==='planet'){size();renderPdet()}
+  else renderCB();
+  if(tab!=='pipeline')renderPinsp();renderCBinsp()
 }
+// In the compact layout the Pipeline and Planet views live inside the mini window; in the full layout they go back.
+function placeViews(){const slot=$('mslot'),vs0=document.querySelector('.views');
+  for(const v of[$('planetView'),$('pipeView'),$('coreView'),$('busView')]){const to=mini?slot:vs0;if(v.parentNode!==to)to.insertBefore(v,to.firstChild)}
+  slot.hidden=!mini}
 function applyMode(){const nar=innerWidth<560,h=readHash();wantMini=h.mini;mini=h.mini||nar;
   document.body.classList.toggle('cam',mini);document.body.classList.toggle('narrow',nar);
-  let t=h.tab;if(!t){try{t=localStorage.getItem(KEY)}catch{}}if(t!=='workflow'&&t!=='stats')t='planet';
-  size();setTab(t,true);if(tab==='workflow')flowFit()}
-document.addEventListener('keydown',e=>{const b=e.target.closest?.('[role=tab]');if(!b||(e.key!=='ArrowLeft'&&e.key!=='ArrowRight'&&e.key!=='Home'&&e.key!=='End'))return;
-  e.preventDefault();const ORD=['planet','workflow','stats'],i0=ORD.indexOf(b.dataset.tab),t=ORD[e.key==='Home'?0:e.key==='End'?2:Math.max(0,Math.min(2,i0+(e.key==='ArrowLeft'?-1:1)))];setTab(t);render();
+  let t=h.tab;if(!t){try{t=localStorage.getItem(KEY)}catch{}}if(!['workflow','stats','planet','core','bus'].includes(t))t='pipeline';
+  if(mini&&(t==='workflow'||t==='stats'))t='pipeline';
+  placeViews();size();setTab(t,true);if(tab==='workflow')flowFit()}
+const tabOrd=()=>mini?['pipeline','core','bus','planet']:['pipeline','core','bus','workflow','stats','planet'];
+document.addEventListener('keydown',e=>{const b=e.target.closest?.('[role=tab]');if(!b||b.dataset.tab==null||(e.key!=='ArrowLeft'&&e.key!=='ArrowRight'&&e.key!=='Home'&&e.key!=='End'))return;
+  e.preventDefault();const ORD=tabOrd(),L=ORD.length-1,i0=ORD.indexOf(b.dataset.tab),t=ORD[e.key==='Home'?0:e.key==='End'?L:Math.max(0,Math.min(L,i0+(e.key==='ArrowLeft'?-1:1)))];setTab(t);render();
   const g=b.closest('[role=tablist]').querySelector(`[data-tab="${t}"]`);g?.focus()});
 
 // ---------- workflow tree ----------
@@ -1070,13 +1254,115 @@ function detailHtml(x,where){const open=x.deps.map(i=>byId.get(i)).filter(a=>a&&
   <h3>${esc(x.t)}</h3>
   <div><h4>Blockers${open.length?' '+open.length:''} <small>${upN?`${upN} upstream`:''}</small></h4>${waits}</div>
   <div><h4>Frees${free.length?' '+free.length:''} <small>${dnN?`${dnN} downstream`:''}</small></h4>${relList(free,'No task waits on it.')}</div>${inspUsage(x)}
-  <div class="acts full">${startB}${where==='flow'?`<button class="btn ghost sm" type="button" data-planet="${x.id}">Show on globe</button>`:`<button class="btn ghost sm" type="button" data-flow="${x.id}">Show in workflow</button>`}</div></div>`}
+  <div class="acts full">${startB}${where==='flow'||where==='pipe'?`<button class="btn ghost sm" type="button" data-planet="${x.id}">Show on globe</button>`:`<button class="btn ghost sm" type="button" data-flow="${x.id}">Show in workflow</button>`}${where==='pipe'?`<button class="btn ghost sm" type="button" data-flow="${x.id}">Show in workflow</button>`:`<button class="btn ghost sm" type="button" data-pipe="${x.id}">Show in pipeline</button>`}</div></div>`}
 function renderInsp(){const el=$('insp');
   if(!sel||tab!=='workflow'){el.hidden=true;el.innerHTML='';return}
   el.hidden=false;el.innerHTML=detailHtml(sel,'flow')}
+function renderPinsp(){const el=$('pinsp');
+  if(!sel||tab!=='pipeline'){el.hidden=true;el.innerHTML='';return}
+  el.hidden=false;el.innerHTML=detailHtml(sel,'pipe')}
 function renderPdet(){const el=$('pdet');
   if(!sel||tab!=='planet'){el.hidden=true;el.innerHTML='';return}
   el.hidden=false;el.innerHTML=detailHtml(sel,'planet')}
+
+// ---------- pipeline tab ----------
+// Each stage is a layer; each task a full-width row. Only the narrow gutter on the left is animated: a node per task,
+// right-angle circuit traces between dependent tasks, light pulses along traces into and out of active tasks.
+// The loop runs only while this tab is visible, the page is not hidden and motion is not reduced.
+let PG=60,PX0=12,LANES=[24,32,40,48,56];
+const pscroll=$('pscroll'),prows=$('prows'),pwrap=$('pwrap'),pcv=$('pcv'),pctx=pcv.getContext('2d'),ptool=$('ptool');
+let PN=[],PE=[],pH=0,pRun=false,pLast=0;const pdone=new Set(),PFX=[];
+// Active (pulsing) tasks: the in-progress ones; for an owner with a running agent and none in progress, only their first ready task.
+function activeSet(){const out=new Set(T.filter(x=>x.p&&!x.d).map(x=>x.id));
+  for(const o of new Set(agentList().filter(a=>a.status==='running').map(a=>String(a.role||a.type||'')))){
+    if(T.some(t=>t.o===o&&t.p&&!t.d))continue;const f=T.find(t=>t.o===o&&t.st==='ready'&&!t.p&&!t.d);if(f)out.add(f.id)}
+  return out}
+const lbOf=x=>x.lab?String(x.lab).toUpperCase():'#'+x.id;
+// Replace a container's HTML only when it changed, and give focus back to the same button afterwards.
+function paint(root,h){if(root.dataset.h===h)return;const a=document.activeElement;let q='';
+  if(a&&root.contains(a)&&a.dataset)for(const k of['go','k','pdone','pall','ct','bk','start'])if(a.dataset[k]!=null){q=`[data-${k}="${a.dataset[k]}"]`;break}
+  root.dataset.h=h;root.innerHTML=h;if(q)root.querySelector(q)?.focus({preventScroll:true})}
+function pipeBuild(F){
+  F=F||facts();
+  const run=new Set(agentList().filter(a=>a.status==='running').map(a=>String(a.role||a.type||''))),rank={doing:0,ready:1,blocked:2,done:3},actS=activeSet();
+  ptool.hidden=!T.length;
+  const bar=['done','doing','ready','blocked'].map(k=>`<i class="b-${k}" style="width:${F.L.length?F.L.filter(x=>vs(x)===k).length/F.L.length*100:0}%"></i>`).join('');
+  paint(ptool,T.length?`<div class="pprog"><span class="pn" title="${esc(F.g||'')}">${esc(F.name)}</span><div class="pb" role="img" aria-label="${F.done} of ${F.L.length} tasks done in ${esc(F.name)}">${bar}</div><b>${F.done}/${F.L.length}</b></div>
+    <div class="pchips" role="group" aria-label="Workflow stages">${STAGES.map((s,k)=>{const L=T.filter(x=>x.s===k),n=L.filter(x=>!x.d).length;
+      return `<button class="pchip" type="button" data-k="${k}" aria-pressed="${focus===k}" aria-label="${s.n}, ${n} open"><b>${s.n}<span class="pc">${n}</span></b>${pbar(L)}</button>`}).join('')}</div>`:'');
+  const row=x=>{const v=vs(x),act=actS.has(x.id),op=x.deps.map(i=>byId.get(i)).filter(a=>a&&!a.d);
+    let st=ST[v];
+    if(v==='blocked')st=`Blocked · waits on <b>${op.length?op.slice(0,3).map(a=>esc(lbOf(a))).join(', ')+(op.length>3?' +'+(op.length-3):''):esc(x.by?clip(x.by,30):'a blocker')}</b>`;
+    else if(act&&run.has(x.o))st+=' · agent running';
+    return `<button class="prow s-${v}${sel===x?' sel':''}" type="button" data-go="${x.id}" data-r="${x.id}" aria-pressed="${sel===x}">${ico(v)}<span class="pt"><em>${esc(lbOf(x))}</em>${esc(bare(x))}</span><span class="po">${esc(nameOf(x.o))}</span><span class="pm">${act?'<i class="rd" aria-hidden="true"></i>':''}<span>${st}</span></span></button>`};
+  let h='',shown=0;
+  STAGES.forEach((s,k)=>{if(focus>=0&&focus!==k)return;
+    const all=T.filter(x=>x.s===k),live=all.filter(x=>!x.d&&match(x)).sort((a,b)=>rank[vs(a)]-rank[vs(b)]||a.id-b.id),dn=all.filter(x=>x.d&&match(x));
+    if(!live.length&&!dn.length){if(filter==='all'&&T.length)h+=`<section aria-label="${s.n}"><h3 class="plh">${s.n}<span>0 open</span></h3><p class="pe">Nothing here</p></section>`;return}
+    const open=filter==='done'||pdone.has(k)||(sel&&sel.d&&sel.s===k);
+    h+=`<section aria-label="${s.n}"><h3 class="plh">${s.n}<span>${all.filter(x=>!x.d).length} open</span></h3>${live.map(row).join('')}`;shown+=live.length;
+    if(dn.length){if(filter==='all')h+=`<button class="pdn" type="button" data-pdone="${k}" aria-expanded="${!!open}">Done (${dn.length}) <span aria-hidden="true">${open?'▾':'▸'}</span></button>`;
+      if(open)h+=dn.map(row).join('');shown+=1}
+    h+='</section>'});
+  if(T.length&&!shown)h=`<div class="pnone"><b>Nothing to show here</b><p>No tasks match this filter.</p><button class="btn ghost sm" type="button" data-pall>Show all tasks</button></div>`;
+  paint(prows,T.length?h:'');
+  pipeMeasure();
+}
+// Reads where each row is, picks a lane for each trace so traces do not overlap, and redraws the gutter.
+function pipeMeasure(){
+  if(tab!=='pipeline')return;
+  PG=mini?40:60;PX0=mini?10:12;LANES=mini?[19,25,31,37]:[24,32,40,48,56];
+  const base=prows.getBoundingClientRect().top,pos=new Map();
+  prows.querySelectorAll('.prow').forEach(el=>{const r=el.getBoundingClientRect(),x=byId.get(+el.dataset.r);if(x)pos.set(x.id,{x,id:x.id,y:r.top-base+r.height/2})});
+  const act=activeSet();
+  PN=[...pos.values()];PN.forEach(n=>{n.act=act.has(n.id)});
+  PE=[];PN.forEach(b=>b.x.deps.forEach(i=>{const a=pos.get(i);if(a)PE.push({a,b,y0:Math.min(a.y,b.y),y1:Math.max(a.y,b.y)})}));
+  PE.sort((p,q)=>p.y0-q.y0);const ends=[];
+  PE.forEach((e,i)=>{let l=ends.findIndex(v=>v<e.y0-6);if(l<0)l=ends.length<LANES.length?ends.length:ends.indexOf(Math.min(...ends));ends[l]=e.y1;
+    const lx=LANES[l];e.pts=[[PX0,e.a.y],[lx,e.a.y],[lx,e.b.y],[PX0,e.b.y]];e.len=Math.abs(lx-PX0)*2+(e.y1-e.y0);e.ph=(i*.37)%1;
+    e.blk=!e.a.x.d&&!e.b.x.d&&e.b.x.st==='blocked';e.pulse=!e.blk?(e.a.act||e.b.act):(e.a.act)});
+  const dpr=devicePixelRatio||1;pH=Math.min(8000,Math.max(1,pwrap.scrollHeight));
+  if(pcv.width!==PG*dpr||pcv.height!==Math.round(pH*dpr)){pcv.width=PG*dpr;pcv.height=Math.round(pH*dpr);pcv.style.width=PG+'px';pcv.style.height=pH+'px'}
+  pipeDraw(performance.now(),false);pipeKick();
+}
+const pipeOn=()=>tab==='pipeline'&&!calm&&!document.hidden&&(PFX.length>0||PN.some(n=>n.act));
+function pipeKick(){if(pRun||!pipeOn())return;pRun=true;requestAnimationFrame(pipeTick)}
+function pipeTick(now){if(!pipeOn()){pRun=false;pipeDraw(now,false);return}
+  if(now-pLast>=33){pLast=now;pipeDraw(now,true)}requestAnimationFrame(pipeTick)}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&tab==='pipeline')pipeKick()});
+function roundPath(c,pts,r){c.beginPath();c.moveTo(pts[0][0],pts[0][1]);
+  for(let i=1;i<pts.length-1;i++)c.arcTo(pts[i][0],pts[i][1],pts[i+1][0],pts[i+1][1],r);
+  c.lineTo(pts[pts.length-1][0],pts[pts.length-1][1])}
+function pointAt(e,d){const p=e.pts;let left=d;for(let i=0;i<p.length-1;i++){const dx=p[i+1][0]-p[i][0],dy=p[i+1][1]-p[i][1],l=Math.abs(dx)+Math.abs(dy);
+    if(left<=l||i===p.length-2){const t=l?Math.min(1,left/l):0;return[p[i][0]+dx*t,p[i][1]+dy*t]}left-=l}return p[0]}
+function pipeDraw(now,anim){
+  const dpr=devicePixelRatio||1,c=pctx;c.setTransform(dpr,0,0,dpr,0,0);c.clearRect(0,0,PG,pH);c.lineCap='round';c.lineJoin='round';
+  const RED='248,113,113';
+  for(const e of PE){const hot=!!sel&&(e.a.x===sel||e.b.x===sel),fin=e.a.x.d;
+    c.setLineDash(e.blk?[3,3]:[]);
+    if(hot){c.strokeStyle=`rgba(${CYAN},.18)`;c.lineWidth=5;roundPath(c,e.pts,4);c.stroke()}
+    c.strokeStyle=e.blk?`rgba(${RED},${hot?1:.75})`:`rgba(${CYAN},${hot?.95:fin?.2:.42})`;c.lineWidth=hot?2:1.4;roundPath(c,e.pts,4);c.stroke()}
+  c.setLineDash([]);
+  if(anim)for(const e of PE){if(!e.pulse)continue;const col=e.blk?RED:CYAN,sp=.055,d=((now*sp+e.ph*e.len)%(e.len+24));
+    for(let j=0;j<7;j++){const dd=d-j*4;if(dd<0||dd>e.len)continue;const q=pointAt(e,dd),a=1-j/7;
+      c.fillStyle=`rgba(${j?col:'255,255,255'},${a*.9})`;c.beginPath();c.arc(q[0],q[1],j?2.4*(1-j/9):2.6,0,7);c.fill()}}
+  for(const n of PN){const x=n.x,v=vs(x),y=n.y,sl=sel===x,br=anim?.5+.5*Math.sin(now/450+n.id):.7;
+    if(n.act){const g=c.createRadialGradient(PX0,y,0,PX0,y,13);g.addColorStop(0,`rgba(${CYAN},${.45*br})`);g.addColorStop(1,`rgba(${CYAN},0)`);c.fillStyle=g;c.beginPath();c.arc(PX0,y,13,0,7);c.fill()}
+    c.lineWidth=1.6;
+    if(v==='done'){c.fillStyle='rgba(91,100,120,.85)';c.beginPath();c.arc(PX0,y,3.4,0,7);c.fill()}
+    else if(v==='blocked'){c.strokeStyle=COL.blocked;c.beginPath();c.moveTo(PX0,y-6);c.lineTo(PX0+6,y);c.lineTo(PX0,y+6);c.lineTo(PX0-6,y);c.closePath();c.stroke()}
+    else if(v==='doing'){c.strokeStyle=COL.doing;c.beginPath();c.arc(PX0,y,6.4,0,7);c.stroke();c.fillStyle=n.act?`rgb(${CYAN})`:COL.doing;c.beginPath();c.arc(PX0,y,3,0,7);c.fill()}
+    else{c.strokeStyle=COL.ready;c.beginPath();c.arc(PX0,y,5.4,0,7);c.stroke();if(n.act){c.fillStyle=`rgb(${CYAN})`;c.beginPath();c.arc(PX0,y,2.4,0,7);c.fill()}}
+    if(sl){c.strokeStyle=`rgb(${CYAN})`;c.lineWidth=1.2;c.beginPath();c.arc(PX0,y,10,0,7);c.stroke()}}
+  for(let i=PFX.length-1;i>=0;i--){const f=PFX[i],p=(now-f.t0)/1400;if(p>=1||!anim&&p>1){PFX.splice(i,1);continue}if(p<0)continue;
+    const n=PN.find(m=>m.id===f.id);if(!n)continue;
+    c.strokeStyle=f.k==='blocked'||f.k==='fail'?`rgba(${RED},${1-p})`:f.k==='done'?`rgba(255,255,255,${1-p})`:`rgba(74,222,128,${1-p})`;c.lineWidth=2;c.beginPath();c.arc(PX0,n.y,6+ease(p)*18,0,7);c.stroke()}
+}
+function pipeReveal(x){if(!x||tab!=='pipeline')return;const el=prows.querySelector(`[data-r="${x.id}"]`);el?.scrollIntoView({block:'nearest',behavior:calm?'auto':'smooth'})}
+prows.addEventListener('keydown',e=>{const b=e.target.closest('.prow');if(!b||!['ArrowDown','ArrowUp','Home','End'].includes(e.key))return;
+  const l=[...prows.querySelectorAll('.prow')],i=l.indexOf(b),t=e.key==='Home'?l[0]:e.key==='End'?l[l.length-1]:l[i+(e.key==='ArrowDown'?1:-1)];
+  if(t){e.preventDefault();t.focus()}});
+ro.observe(prows);
 
 // ---------- facts shared by the header, the side panel and the mini window ----------
 const cnt=st=>T.filter(x=>x.st===st).length;
@@ -1140,7 +1426,8 @@ function render(){
     +(all.length>listMax?`<button class="chip" type="button" data-more>Show ${Math.min(40,all.length-listMax)} more of ${all.length-listMax}</button>`:'')
     ||'<p class="note">Nothing here.</p>';
   if(flowDirty)flowBuild();else{renderGroups();usageNodes();flowMark()}
-  updateCov();flowFitHead();renderInsp();renderPdet();updateSpop();
+  if(tab==='pipeline')pipeBuild(F);
+  updateCov();flowFitHead();renderInsp();renderPinsp();renderPdet();updateSpop();renderCB();renderCBinsp();
 }
 function renderNow(F){
   const d=doingT(),nm=nextMove(),runs=agentList().filter(a=>a.status==='running').sort((a,b)=>(a.startTime||0)-(b.startTime||0));
@@ -1189,11 +1476,66 @@ function renderMini(F){
 }
 function flowFitHead(){fhead.querySelectorAll('.sh').forEach(b=>b.classList.toggle('on',+b.dataset.k===focus))}
 
+// ---------- Core and Bus tabs ----------
+// Both read the same data as the Pipeline (T, vs, chain, nextMove, focus, filter, sel). Each part is painted only when its
+// HTML changes, so the ring keeps turning between updates. They render only while their tab is open.
+let ctab='ready',bstage=-1;
+const LOG=[],KLOG={done:'done',start:'started',astart:'agent started',run:'agent finished',fail:'agent failed',sprint:'sprint done'};
+const hhmm=t=>new Date(t).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit',hour12:false});
+function logAdd(ev){try{const id=ev.lab?String(ev.lab).toUpperCase():ev.id!=null?'#'+ev.id:'';
+  LOG.push({t:Date.now(),txt:[KLOG[ev.kind],id,ev.title].filter(Boolean).join(' · ')});if(LOG.length>12)LOG.shift();if(tab==='bus')renderBus()}catch{}}
+const stN=k=>{const L=T.filter(x=>x.s===k);return{L,n:L.length,done:L.filter(x=>x.d).length,doing:L.filter(x=>x.p&&!x.d).length,open:L.filter(x=>!x.d).length,bl:L.filter(x=>!x.d&&!x.p&&x.st==='blocked').length}};
+const runningN=()=>agentList().filter(a=>a.status==='running').length;
+const freesTxt=x=>{const n=chain(x.id).filter(k=>!k.d).length;return n?`frees ${n} task${n>1?'s':''}`:''};
+const runTxt=x=>{const r=runsOfRole(x.o)[0];return r?`running <span class="rt" data-st="${+r.startTime||0}">${dur(runNow(r)||0)}</span>`:''};
+function crow(x,cls){const v=vs(x);
+  const sub=v==='doing'?['In progress',runTxt(x)].filter(Boolean).join(' · '):v==='blocked'?esc('Blocked · '+whyOf(x)):esc(ST[v]);
+  return `<button class="crw${cls?' '+cls:''}${v==='doing'?' doing':''}${sel===x?' on':''}" type="button" data-go="${x.id}" title="${esc(x.t)}">${ico(v)}<span><span class="t"><em>${esc(lbOf(x))}</em>${esc(bare(x))}</span><small>${sub}</small></span><span class="ow">${esc(nameOf(x.o))}</span></button>`}
+function renderCB(){if(tab==='core')renderCore();else if(tab==='bus')renderBus()}
+function renderCBinsp(){for(const[k,id]of[['core','cinsp'],['bus','binsp']]){const el=$(id);
+  if(!sel||tab!==k){el.hidden=true;el.innerHTML='';continue}el.hidden=false;el.innerHTML=detailHtml(sel,'pipe')}}
+function renderCore(){
+  if(tab!=='core')return;
+  const F=facts(),run=runningN(),tot=T.length,dn=T.filter(x=>x.d).length,pct=tot?Math.round(dn/tot*100):0,sts=STAGES.map((_,k)=>stN(k));
+  paint($('chd'),tot?`<span>${esc(F.name)}</span>${run?`<span class="run"><i class="bdot"></i>${run} agent${run>1?'s':''} running</span>`:''}`:'<span>No tasks yet</span>');
+  const C=2*Math.PI*84,SEG=C/5-8;let sv='';
+  sts.forEach((s,k)=>{const a=s.n?SEG*s.done/s.n:0,b=s.n?SEG*s.doing/s.n:0,rot=(-90+k*72+4/C*360).toFixed(2),c=(d,o)=>`<circle class="${d}" cx="110" cy="110" r="84" stroke-dasharray="${o}"/>`;
+    sv+=`<g transform="rotate(${rot} 110 110)">${c('rk-t',SEG.toFixed(1)+' '+C.toFixed(1))}${a>0?c('rk-d',a.toFixed(1)+' '+C.toFixed(1)):''}${b>0?`<circle class="rk-p" cx="110" cy="110" r="84" stroke-dasharray="${b.toFixed(1)} ${C.toFixed(1)}" stroke-dashoffset="${(-a).toFixed(1)}"/>`:''}</g>`});
+  const lab=`${dn} of ${tot} tasks done, ${pct} percent. ${sts.map((s,k)=>`${STAGES[k].n} ${s.done} of ${s.n}`).join(', ')}.`;
+  paint($('cring'),`<svg viewBox="0 0 220 220" role="img" aria-label="${esc(lab)}"><circle class="rk-tick" cx="110" cy="110" r="104"/>${sv}<circle class="rk-scan" cx="110" cy="110" r="94"/></svg><div class="cmid" aria-hidden="true"><b>${pct}%</b><span>${dn} of ${tot} done</span></div>`);
+  paint($('cst'),sts.map((s,k)=>`<button class="cs" type="button" data-k="${k}" aria-pressed="${focus===k}" aria-label="${STAGES[k].n}: ${s.done} of ${s.n} done"><span>${STAGES[k].n}</span><b>${s.n?s.done+'/'+s.n:'—'}</b></button>`).join(''));
+  const dg=T.filter(x=>x.p&&!x.d);
+  paint($('cnow'),`<div class="cl"><span>NOW</span>${dg.length?`<span class="eq${run?' on':''}" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>`:''}</div>`+
+    (dg.length?dg.map(x=>`<button class="ctask" type="button" data-go="${x.id}">${ico('doing')}<span class="tx"><b><em>${esc(lbOf(x))}</em>${esc(bare(x))}</b><small>${[esc(nameOf(x.o)),runTxt(x),esc(freesTxt(x))].filter(Boolean).join(' · ')}</small></span></button>`).join(''):'<p class="cnone">Nothing in progress</p>'));
+  const nm=nextMove(),open=tot-dn;
+  paint($('cnext'),`<div class="cl"><span>NEXT MOVE</span></div>`+(nm?`<button class="ctask" type="button" data-go="${nm.nx.id}">${ico('ready')}<span class="tx"><b><em>${esc(lbOf(nm.nx))}</em>${esc(bare(nm.nx))}</b><small>${[esc(nameOf(nm.nx.o)),esc(freesTxt(nm.nx))].filter(Boolean).join(' · ')}</small></span></button><div class="acts"><button class="btn sm" type="button" data-start="${nm.nx.id}">Start</button></div>`
+    :`<p class="cnone">${tot?(open?'Nothing ready. Everything open is blocked.':'Every task is done.'):'The board is empty.'}</p>`));
+  const rd=T.filter(x=>!x.d&&!x.p&&x.st==='ready'&&match(x)),bl=T.filter(x=>!x.d&&!x.p&&x.st==='blocked'&&match(x)),cur=ctab==='blocked'?bl:rd;
+  const tb=(k,n,l)=>`<button type="button" role="tab" id="ct-${k}" data-ct="${k}" aria-selected="${ctab===k}" aria-controls="cpanel" tabindex="${ctab===k?0:-1}">${l} (${n})</button>`;
+  paint($('clist'),`<div class="ctabs" role="tablist" aria-label="Ready or blocked tasks">${tb('ready',rd.length,'Ready')}${tb('blocked',bl.length,'Blocked')}</div><div id="cpanel" role="tabpanel" aria-labelledby="ct-${ctab}">${cur.length?cur.map(x=>crow(x)).join(''):`<p class="cnone">Nothing ${ctab}</p>`}</div>`);
+}
+$('clist').addEventListener('keydown',e=>{const b=e.target.closest?.('[data-ct]');if(!b||!['ArrowLeft','ArrowRight','Home','End'].includes(e.key))return;
+  e.preventDefault();ctab=e.key==='ArrowLeft'||e.key==='Home'?'ready':'blocked';renderCore();$('ct-'+ctab)?.focus()});
+function busStage(){if(bstage>=0&&bstage<STAGES.length)return bstage;const d=doingT();if(d)return d.s;const k=STAGES.findIndex((_,k)=>T.some(x=>x.s===k&&!x.d));return k<0?0:k}
+function renderBus(){
+  if(tab!=='bus')return;
+  const F=facts(),run=runningN(),k=busStage(),sts=STAGES.map((_,i)=>stN(i));
+  paint($('bhd'),T.length?`<span>${esc(F.name)} · ${F.done}/${F.L.length}</span>${run?'<span class="run"><i class="bdot"></i>running</span>':''}`:'<span>No tasks yet</span>');
+  const chips=sts.map((s,i)=>`<button class="bch" type="button" data-bk="${i}" aria-pressed="${k===i}" aria-label="${STAGES[i].n}: ${s.open} open${s.doing?', '+s.doing+' in progress':''}${s.bl?', '+s.bl+' blocked':''}"><small>${AB[i]}</small><b>${s.open}</b><span class="bd" aria-hidden="true">${s.doing?'<i class="d"></i>':''}${s.bl?'<i class="b"></i>':''}</span></button>`).join('');
+  const X=i=>10+i*20,pins=sts.map((_,i)=>`<path class="bp${i===k?' on':''}" d="M${X(i)} 0V${i===k?28:16}"/>`).join('');
+  paint($('bchips'),`<div class="bchips" role="group" aria-label="Workflow stage">${chips}</div><svg class="bbus" viewBox="0 0 100 28" preserveAspectRatio="none" aria-hidden="true" focusable="false"><path class="bl" d="M10 16H90"/>${pins}<path class="bk" d="M10 16H90"/><path class="bk b2" d="M90 16H10"/></svg>`);
+  const rank={doing:0,ready:1,blocked:2},L=sts[k].L.filter(x=>!x.d).sort((a,b)=>rank[vs(a)]-rank[vs(b)]);
+  paint($('bstage'),`<h3 class="bsh">${STAGES[k].n}</h3><p class="bsub">${L.length} open · tap a chip to switch</p>`+(L.length?L.map(x=>crow(x,'bc')).join(''):'<p class="cnone">Nothing open in this stage</p>'));
+  const lg=LOG.slice(-4).reverse(),d=doingT();
+  paint($('blog'),`<h4>AGENT LOG</h4>`+(lg.length?`<ol>${lg.map(e=>`<li><time>${hhmm(e.t)}</time><span>${esc(e.txt)}</span></li>`).join('')}</ol>`:'<p>No activity yet</p>')+(d?`<p class="bw">› waiting for ${esc(lbOf(d))}<i class="cur"></i></p>`:''));
+}
+document.addEventListener('visibilitychange',()=>document.body.classList.toggle('vh',document.hidden));
+
 // ---------- help, clicks, keys ----------
 let helpFrom=null;
 function openHelp(){if(!$('help').hidden)return;helpFrom=document.activeElement;$('help').hidden=false;$('helpx').focus()}
 function closeHelp(){if($('help').hidden)return;$('help').hidden=true;try{helpFrom&&helpFrom.focus&&helpFrom.focus()}catch{}}
-function goNext(){const nm=nextMove();if(!nm)return;if(tab==='stats'){setTab('planet')}select(nm.nx)}
+function goNext(){const nm=nextMove();if(!nm)return;if(tab==='stats'){setTab('pipeline')}select(nm.nx)}
 function flash(ev){mountToast(ev)}
 function startCmd(id){const x=byId.get(+id);if(!x)return;const cmd='/bdh-stack:next'+(x.lab?' '+x.lab.toUpperCase():'');
   const ok=()=>flash({kind:'info',id:x.id,lab:x.lab,title:cmd,meta:'Copied. Paste it in Claude Code.',noopen:1}),no=()=>flash({kind:'note',id:null,title:'Could not copy',meta:'Type '+cmd+' in Claude Code.',noopen:1});
@@ -1207,16 +1549,21 @@ document.addEventListener('click',e=>{
   else if(d.start){startCmd(d.start)}
   else if(d.planet){const x=byId.get(+d.planet);if(x)showOnPlanet(x)}
   else if(d.flow){const x=byId.get(+d.flow);if(x)showInFlow(x)}
+  else if(d.pipe){const x=byId.get(+d.pipe);if(x)showInPipe(x)}
+  else if(d.pdone!=null){const k=+d.pdone;if(sel&&sel.d&&sel.s===k)sel=null;pdone.has(k)?pdone.delete(k):pdone.add(k);render()}
+  else if(d.pall!=null){filter='all';focus=-1;render()}
   else if(d.ag){const a=AG[d.ag];if(a)selectAgent(a)}
   else if(d.blk!=null){blkOpen=!blkOpen;render()}
   else if(d.f){filter=d.f;listMax=40;render()}
   else if(d.more!=null){listMax+=40;render()}
+  else if(d.ct){ctab=d.ct;renderCore()}
+  else if(d.bk!=null){bstage=+d.bk;renderBus()}
   else if(d.tab){setTab(d.tab);render()}
   else if(d.rs){rsort=d.rs;renderStats()}
   else if(d.ac!=null){selRun=selRun===d.ac?'':d.ac;renderStats()}
   else if(d.gmore!=null){gCap.set(d.gmore,(gCap.get(d.gmore)||gMax)+gMax);renderStats()}
   else if(d.gostats!=null){closePop();setTab('stats');render()}
-  else if(d.k!=null){const k=+d.k;focus=focus===k?-1:k;if(focus>=0){if(tab==='planet')flyTo(CEN[k].v);else flowStage(k)}render()}
+  else if(d.k!=null){const k=+d.k;focus=focus===k?-1:k;if(focus>=0){if(tab==='planet')flyTo(CEN[k].v);else if(tab==='pipeline')pscroll.scrollTo({top:0});else if(tab==='workflow')flowStage(k)}render()}
   else if(d.grp!=null){grp=d.grp;flowDirty=true;render()}
   else if(d.showdone!=null){showDone=true;flowDirty=true;render()}
   else if(d.z){if(d.z==='fit')zoomBy(null);else zoomBy(d.z==='+'?.15:-.15)}
@@ -1228,7 +1575,7 @@ document.addEventListener('click',e=>{
   else if(b.id==='helpx'){closeHelp()}
   else if(b.id==='toMini'){location.hash='#mini-'+tab}
   else if(b.id==='toFull'){location.hash='#'+tab}});
-$('mini').addEventListener('click',e=>{if(e.target.closest('button')||document.body.classList.contains('narrow'))return;location.hash='#'+tab});
+$('mini').addEventListener('click',e=>{if(e.target.closest('button,#mslot')||document.body.classList.contains('narrow'))return;location.hash='#'+tab});
 addEventListener('keydown',e=>{
   if(e.key==='Escape'){if(!$('help').hidden){closeHelp();return}if(popOpen){closePop();$('spend').focus();return}sel=null;selAg=null;focus=-1;render();return}
   if(!$('help').hidden&&e.key==='Tab'){e.preventDefault();$('helpx').focus();return}
@@ -1236,7 +1583,7 @@ addEventListener('keydown',e=>{
   const k=e.key;
   if(k==='?'){openHelp()}
   else if(!$('help').hidden)return;
-  else if((k==='1'||k==='2'||k==='3')&&!mini){setTab(['planet','workflow','stats'][+k-1]);render()}
+  else if(/^[1-6]$/.test(k)&&+k<=tabOrd().length){setTab(tabOrd()[+k-1]);render()}
   else if(k==='n'||k==='N'){goNext()}
   else if((k==='m'||k==='M')&&!document.body.classList.contains('narrow')){location.hash=mini?'#'+tab:'#mini-'+tab}
   else return;
@@ -1387,9 +1734,9 @@ function pushToast(ev){if(muted)return;if(tshow.length>=TMAX){if(tq.length<TQMAX
 const FX=[],FXD={ready:1500,unblocked:1500,blocked:1700,done:1100,run:1400,fail:1400,sprint:1900};
 const ease=t=>t<.5?2*t*t:1-Math.pow(-2*t+2,2)/2;
 const fxP=(id,k,now)=>{for(const f of FX)if(f.id===id&&f.k===k){const p=(now-f.t0)/f.d;return p>=0&&p<1?p:-1}return-1};
-function pushFx(ev){if(calm||tab!=='planet'||document.hidden)return;if(FX.length>40)FX.shift();
+function pushFx(ev){if(calm||document.hidden)return;if(tab==='pipeline'){if(ev.id!=null&&PFX.length<30){PFX.push({id:ev.id,k:ev.kind,t0:performance.now()});pipeKick()}return}if(tab!=='planet')return;if(FX.length>40)FX.shift();
   const k=ev.kind==='unblocked'?'ready':ev.kind==='fail'?'run':ev.kind;FX.push({k,id:ev.id,role:ev.role,t0:performance.now(),d:FXD[ev.kind]||1200})}
-function emit(list){for(const ev of list.slice(0,EVBURST)){evLog.push(ev);if(evLog.length>EVCAP)evLog.shift();pushToast(ev);pushFx(ev)}}
+function emit(list){for(const ev of list.slice(0,EVBURST)){if(KLOG[ev.kind])logAdd(ev);evLog.push(ev);if(evLog.length>EVCAP)evLog.shift();pushToast(ev);pushFx(ev)}}
 function drawFx(now,zs){if(!FX.length)return;
   for(let i=FX.length-1;i>=0;i--){const f=FX[i],p=(now-f.t0)/f.d;if(p>=1){FX.splice(i,1);continue}if(p<0)continue;
     ctx.save();ctx.lineCap='round';
@@ -1420,12 +1767,13 @@ function drawFx(now,zs){if(!FX.length)return;
 let snap=null;
 const kOf=x=>x.lab?'L:'+String(x.lab).toLowerCase():'T:'+x.t;
 function detect(){try{
-  const cur=T.map(x=>({k:kOf(x),st:x.st,g:x.g,id:x.id,x})),prev=snap;snap=cur;if(!prev)return;
+  const cur=T.map(x=>({k:kOf(x),st:x.st,g:x.g,id:x.id,x,p:!!(x.p&&!x.d)})),prev=snap;snap=cur;if(!prev)return;
   const pm=new Map(prev.map(p=>[p.k,p])),pid=new Map(prev.map(p=>[p.id,p])),ck=new Set(cur.map(c=>c.k)),evs=[];
   const ev=(kind,x,extra)=>({kind,id:x.id,lab:x.lab||'',title:clip(x.t),g:x.g,meta:nameOf(x.o)+' · '+STAGES[x.s].n,...extra});
   for(const c of cur){let p=pm.get(c.k);
     if(!p&&!c.x.lab){const q=pid.get(c.id);if(q&&!q.x.lab&&q.g===c.g&&!ck.has(q.k))p=q}
     if(!p){if(c.st==='ready')evs.push(ev('ready',c.x));continue}
+    if(c.p&&!p.p)logAdd(ev('start',c.x));
     if(p.st===c.st)continue;
     if(c.st==='ready')evs.push(ev(p.st==='blocked'?'unblocked':'ready',c.x));
     else if(c.st==='blocked')evs.push(ev('blocked',c.x));
@@ -1443,6 +1791,7 @@ function detectRuns(){try{
   const list=S&&Array.isArray(S.agents)?S.agents:[],cur=new Map();
   for(const a of list)if(a&&a.id!=null)cur.set(String(a.id),String(a.status||''));
   const prev=runSeen;runSeen=cur;if(!prev)return;const evs=[];
+  for(const a of list){if(a&&a.id!=null&&String(a.status||'')==='running'&&prev.get(String(a.id))!=='running'){const r=a.role||a.type||'';logAdd({kind:'astart',title:nameOf(r||'agent')+(a.description?' · '+clip(String(a.description).trim(),40):'')})}}
   for(const a of list){if(!a||a.id==null)continue;const s=String(a.status||'');if(s!=='completed'&&s!=='failed')continue;
     const was=prev.get(String(a.id));if(was===s)continue;
     if(was===undefined&&!(+a.endTime&&Date.now()-a.endTime<90000))continue;
@@ -1471,7 +1820,7 @@ async function poll(){
     $('lost').hidden=true;if(down){down=false;document.body.classList.remove('lost');render()}
     if(text!==lastText){lastText=text;loaded=true;build(JSON.parse(text));detect();
       if(pendingSel){const x=byId.get(pendingSel);pendingSel=0;if(x){sel=x;if(tab==='planet')flyTo(x.v)}}
-      render();if(tab==='stats')renderStats();if(tab==='workflow'&&sel)flowReveal(sel,true)}
+      render();if(tab==='stats')renderStats();if(tab==='workflow'&&sel)flowReveal(sel,true);if(tab==='pipeline'&&sel)pipeReveal(sel)}
   }catch{$('lost').hidden=false;if(!down){down=true;document.body.classList.add('lost');render()}}
   busy=false;
 }
