@@ -55,6 +55,15 @@ Ships: no dead files or code, a README that matches the window, lighter polling,
 - [x] S5-09 Contrast, keyboard and reduced-motion pass on the new page — owner: qa — evidence: tokens promise 4.5:1 — blocked by: S4-08
 - [x] S5-10 One-time link code (#c=) instead of the key in links — owner: backend — evidence: `planet.js` /pair, `register.tsx` — blocked by: nothing
 
+## Sprint 6: The planet, back in 3D
+Ships: a three.js planet with bloom on the Team tab, Workflow and Bus back as views, one dark mission-control design with shipped fonts, in 0.19.0
+- [x] S6-01 CEO: five tabs, one question each (Team, Workflow, Bus, Tasks, Cost) — owner: ceo — evidence: owner wants Workflow and Bus back — blocked by: nothing
+- [x] S6-02 Design spec: dark glass system, Space Grotesk, Inter, JetBrains Mono, Workflow and Bus anatomy — owner: designer — evidence: owner: fonts too basic — blocked by: S6-01
+- [x] S6-03 Vendor three.js r187, its bloom add-ons and the fonts; serve them from /vendor; font-src in the CSP — owner: backend — evidence: `planet.js` VENDOR — blocked by: nothing
+- [x] S6-04 Team 3D: hex-grid planet, bloom, orbit bands, state satellites, holo tags, telemetry HUD — owner: designer — evidence: 3D review scored the first pass 5/10 — blocked by: S6-03
+- [x] S6-05 Workflow and Bus views, selection kept across views — owner: designer — evidence: `planet.html` — blocked by: S6-02
+- [x] S6-06 Tests: vendor files, fonts, unique ids, five tabs; browser check at 440 and 1400 px — owner: qa — evidence: `tests/planet-page.test.js` — blocked by: S6-04, S6-05
+
 ## Backlog
 - [ ] Decide whether to drop unshown stats.json fields in 0.19 — owner: ceo — evidence: `stats-model.js:260-269` — blocked by: nothing
 - [ ] Test uncovered paths: private profile, done closing a sprint, hire step 6, note after /clear — owner: qa — evidence: 0 real runs of start or hire — blocked by: nothing

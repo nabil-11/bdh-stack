@@ -313,7 +313,26 @@ test('the read key: /board.json and /stats.json need it, / does not, and the pag
     assert.ok(!html.includes(key));
     const csp = page.headers.get('content-security-policy');
     assert.equal(csp, pageCsp(html));
-    assert.match(csp, /script-src 'sha256-[A-Za-z0-9+/=]+'/);
+    assert.match(csp, /script-src 'self' 'sha256-[A-Za-z0-9+/=]+'/, 'the inline scripts by hash; self only for three.js from /vendor');
+    // three.js is served from the plugin, with no key, as JavaScript; nothing else under /vendor
+    for (const p of ['/vendor/three.module.js', '/vendor/three.core.js', '/vendor/three-bloom.js']) {
+      const r = await fetch(base + p);
+      assert.equal(r.status, 200, p);
+      assert.match(r.headers.get('content-type'), /^text\/javascript/);
+      assert.match(await r.text(), /three\.js authors/i);
+    }
+    // the fonts (OFL), as woff2, and the page may load them
+    for (const p of ['/vendor/inter.woff2', '/vendor/space-grotesk-500.woff2', '/vendor/space-grotesk-600.woff2', '/vendor/jetbrains-mono-500.woff2']) {
+      const r = await fetch(base + p);
+      assert.equal(r.status, 200, p);
+      assert.equal(r.headers.get('content-type'), 'font/woff2', p);
+      assert.equal(Buffer.from(await r.arrayBuffer()).subarray(0, 4).toString('latin1'), 'wOF2', p);
+    }
+    assert.match(csp, /font-src 'self'/);
+    // the bloom file imports three only from the file next to it
+    const bloomSrc = await (await fetch(base + '/vendor/three-bloom.js')).text();
+    assert.deepEqual([...bloomSrc.matchAll(/^import[^;]*from\s*'([^']+)'/gm)].map(m => m[1]), ['./three.module.js']);
+    for (const p of ['/vendor/three.LICENSE', '/vendor/../planet.js', '/vendor/']) assert.equal((await fetch(base + p)).status, 404, p);
     assert.ok(!/script-src[^;]*unsafe-inline/.test(csp));
     for (const d of ["frame-ancestors 'none'", "base-uri 'none'", "form-action 'none'"]) assert.ok(csp.includes(d), d);
     // Every inline script is hashed in the CSP, and the page has no inline handler.

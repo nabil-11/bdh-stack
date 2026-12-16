@@ -21,6 +21,9 @@
 // Programs are started without a shell, so an address can never run a command.
 //
 //   /            the page (planet.html); holds no data, so it needs no key
+//   /vendor/three.module.js, /vendor/three.core.js   three.js for the 3D Team view (MIT),
+//                and /vendor/*.woff2, the page's fonts (OFL), shipped in scripts/vendor;
+//                no key, cached an hour
 //   /board.json  { project, updated, writable, groups, tasks } read from
 //                <projectRoot>/.bdh-stack/tasks.md on every request, or
 //                { missing: true, writable } when the file is not there. Each task
@@ -317,8 +320,11 @@ export function pageCsp(html) {
     .map(m => `'sha256-${createHash('sha256').update(m[1] ?? '', 'utf8').digest('base64')}'`)
   return [
     "default-src 'none'",
-    `script-src ${hashes.join(' ') || "'none'"}`,
+    // 'self' lets the page import three.js from /vendor/ (the server's only scripts).
+    `script-src 'self' ${hashes.join(' ') || "'none'"}`,
     "style-src 'unsafe-inline'",
+    // the page's fonts, shipped in vendor/ (OFL)
+    "font-src 'self'",
     "connect-src 'self'",
     "frame-ancestors 'none'",
     "base-uri 'none'",
@@ -326,6 +332,20 @@ export function pageCsp(html) {
   ].join('; ')
 }
 const DATA_CSP = "default-src 'none'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'"
+// The only script files the server gives out: three.js (MIT, see vendor/three.LICENSE),
+// which the page imports for its 3D Team view. three.module.js imports ./three.core.js.
+export const VENDOR = {
+  '/vendor/three.module.js': 'three.module.js',
+  '/vendor/three.core.js': 'three.core.js',
+  // bloom post-processing: three.js add-ons joined into one file that imports ./three.module.js
+  '/vendor/three-bloom.js': 'three-bloom.js',
+  // fonts (SIL OFL 1.1, see vendor/*.LICENSE): Space Grotesk, Inter, JetBrains Mono
+  '/vendor/space-grotesk-500.woff2': 'space-grotesk-latin-500-normal.woff2',
+  '/vendor/space-grotesk-600.woff2': 'space-grotesk-latin-600-normal.woff2',
+  '/vendor/inter.woff2': 'inter-latin-wght-normal.woff2',
+  '/vendor/jetbrains-mono-500.woff2': 'jetbrains-mono-latin-500-normal.woff2',
+}
+const vendorCache = {}
 
 // `token`: the secret a POST /stats must carry; none (or a short one) means
 // statistics are not taken. `readKey`: the key GET /board.json and /stats.json
@@ -614,6 +634,18 @@ export function makeServer(root, { token = '', readKey = '', history = null, his
         // hashes a script after turning CRLF into LF, so serve LF and hash that.
         const html = (await readFile(join(HERE, 'planet.html'), 'utf8')).replace(/\r\n?/g, '\n')
         return send(res, 200, 'text/html; charset=utf-8', html, pageCsp(html))
+      }
+      if (Object.hasOwn(VENDOR, path)) {
+        // three.js and the fonts: fixed files shipped with the plugin, read once. They hold no data, so they need no key.
+        const body = (vendorCache[path] ??= await readFile(join(HERE, 'vendor', VENDOR[path])))
+        res.writeHead(200, {
+          'content-type': path.endsWith('.woff2') ? 'font/woff2' : 'text/javascript; charset=utf-8',
+          'cache-control': 'max-age=3600',
+          'x-content-type-options': 'nosniff',
+          'referrer-policy': 'no-referrer',
+          'content-security-policy': DATA_CSP,
+        })
+        return res.end(req.method === 'HEAD' ? undefined : body)
       }
       if ((path === '/board.json' || path === '/stats.json') && !readAllowed(req)) return send(res, 401, 'text/plain; charset=utf-8', 'Unauthorized')
       if (path === '/board.json') {

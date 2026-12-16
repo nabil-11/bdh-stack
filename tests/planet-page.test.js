@@ -48,11 +48,25 @@ test('the theme script runs in the head, before the body, and only accepts light
   assert.match(html, /:root:not\(\[data-theme=dark\]\)/, 'the system light theme does not override a chosen dark');
 });
 
-test('tabs Team/Tasks/Cost with keys 1, 2, 3 and arrow keys', () => {
+test('every id in the page is unique (an SVG symbol sharing a tab id breaks getElementById)', () => {
+  const ids = [...html.replace(/<script>[\s\S]*?<\/script>/g, '').matchAll(/\sid="([^"]+)"/g)].map(m => m[1]);
+  const dup = ids.filter((x, i) => ids.indexOf(x) !== i);
+  assert.deepEqual(dup, []);
+});
+
+test('the fonts and three.js come only from /vendor on this server', () => {
+  const urls = [...html.matchAll(/url\(([^)]+)\)/g)].map(m => m[1]).filter(u => !u.startsWith('#'));
+  assert.ok(urls.length >= 4);
+  for (const u of urls) assert.match(u, /^\/vendor\/[a-z0-9-]+\.woff2$/);
   const s = scripts[1][1];
-  for (const t of ['team', 'tasks', 'cost']) assert.match(html, new RegExp(`id="t-${t}"`)), assert.match(html, new RegExp(`id="p-${t}"`));
-  assert.match(s, /TABS\s*=\s*\['team','tasks','cost'\]/);
-  assert.match(s, /'123'\.indexOf\(e\.key\)/);
+  assert.deepEqual([...s.matchAll(/import\('([^']+)'\)/g)].map(m => m[1]), ['/vendor/three.module.js', '/vendor/three-bloom.js']);
+});
+
+test('tabs Team/Workflow/Bus/Tasks/Cost with keys 1 to 5 and arrow keys', () => {
+  const s = scripts[1][1];
+  for (const t of ['team', 'flow', 'bus', 'tasks', 'cost']) assert.match(html, new RegExp(`id="t-${t}"`)), assert.match(html, new RegExp(`id="p-${t}"`));
+  assert.match(s, /TABS\s*=\s*\['team','flow','bus','tasks','cost'\]/);
+  assert.match(s, /'12345'\.indexOf\(e\.key\)/);
   assert.match(s, /ArrowRight/);
   assert.match(s, /ArrowLeft/);
   assert.match(html, /role="tablist"/);
@@ -91,21 +105,24 @@ test('the page polls with If-None-Match, handles 304, and pairs with a one-time 
   assert.doesNotMatch(s, /localStorage\.setItem\([^)]*[kK]ey/);
 });
 
-test('motion: reduced-motion guard, rAF only inside count/burst/step, and no class clash with buttons', () => {
+test('motion: reduced-motion guard, rAF only inside count/burst/step/wloop/wkick, and no class clash with buttons', () => {
   const s = scripts[1][1];
   assert.match(html, /@media \(prefers-reduced-motion:reduce\)\{\*\{animation:none!important;transition:none!important\}\}/);
   assert.match(s, /const RM=matchMedia\('\(prefers-reduced-motion:reduce\)'\)/);
   assert.match(s, /function snap\(\)\{const m=new Map\(\);if\(RM\.matches\|\|document\.hidden\)return m/);
   assert.match(s, /function play\(old,ch\)\{if\(RM\.matches\|\|document\.hidden\)return/);
   // every requestAnimationFrame call sits in count(), burst() or step(); none at the top level
-  const fns = [...s.matchAll(/^function (count|burst|step)\b[^\n]*(?:\n  [^\n]*)*/gm)].map(m => [m.index, m.index + m[0].length]);
+  const fns = [...s.matchAll(/^function (count|burst|step|wloop|wkick)\b[^\n]*(?:\n  [^\n]*)*/gm)].map(m => [m.index, m.index + m[0].length]);
   const raf = [...s.matchAll(/requestAnimationFrame/g)].map(m => m.index);
   assert.ok(raf.length >= 3);
-  for (const i of raf) assert.ok(fns.some(([a, b]) => i >= a && i < b), 'requestAnimationFrame outside count/burst/step at ' + i);
+  for (const i of raf) assert.ok(fns.some(([a, b]) => i >= a && i < b), 'requestAnimationFrame outside count/burst/step/wloop/wkick at ' + i);
   // the loop stops when idle or hidden
   assert.match(s, /raf=P\.length&&!document\.hidden\?requestAnimationFrame\(step\):0/);
+  // the 3D world's loop stops when it is off screen, hidden or motion is reduced
+  assert.match(s, /function wloop\(t\)\{WS\.raf=0;if\(!WS\.on\|\|document\.hidden\)return/);
+  assert.match(s, /WS\.raf=!RM\.matches\?requestAnimationFrame\(wloop\):0/);
   // no timer drives animation
-  assert.doesNotMatch(s, /setInterval\([^)]*(?:play|burst|step|count)/);
+  assert.doesNotMatch(s, /setInterval\([^)]*(?:play|burst|step|count|wloop|wkick)/);
   // the floating "ghost" row must not share a class with a button: `.btn.ghost` would become position:fixed
   if (/(^|\n)\.ghost\{[^}]*position:fixed/.test(html)) {
     assert.doesNotMatch(html, /class="[^"]*\bbtn\b[^"]*\bghost\b|class="[^"]*\bghost\b[^"]*\bbtn\b/, 'a button uses the .ghost class that is position:fixed');
