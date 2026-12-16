@@ -18,7 +18,7 @@
   color-scheme:dark;
   --bg:#070A10;--panel:rgba(16,22,34,.62);--card:rgba(22,30,46,.70);--card2:rgba(34,46,70,.55);--solid:#0E1420;--line:rgba(120,160,220,.14);--line2:rgba(120,200,255,.28);
   --ink:#E8EEF8;--ink2:#B4BFD4;--mute:#8392AB;
-  --acc:#38D6F5;--acc2:#8B7CFF;--doing:#7AA2FF;--ready:#4ADE80;--blocked:#FF6B7A;--warn:#FBBF24;--done:#6B7A93;
+  --acc:#38D6F5;--acc2:#8B7CFF;--doing:#7AA2FF;--ready:#4ADE80;--blocked:#FF6B7A;--warn:#FBBF24;--done:#6B7A93;--dep:#2B9CB5;--depok:#59B189;
   --st0:#A78BFA;--st1:#7DD3FC;--st2:#38D6F5;--st3:#5EEAD4;--st4:#C4B5FD;
   --glow:0 0 12px rgba(56,214,245,.35);--grid:rgba(138,160,200,.10);--halo:rgba(56,214,245,.10);
   --r1:8px;--r2:12px;--r3:16px;--ease:cubic-bezier(.2,.8,.2,1);
@@ -31,13 +31,13 @@
 :root[data-theme=light]{color-scheme:light;
   --bg:#EEF2F8;--panel:rgba(255,255,255,.78);--card:rgba(255,255,255,.9);--card2:rgba(225,232,243,.9);--solid:#FFFFFF;--line:rgba(30,50,90,.12);--line2:rgba(20,80,130,.28);
   --ink:#0F1726;--ink2:#334058;--mute:#56627A;
-  --acc:#0A7C93;--acc2:#5B4BD6;--doing:#2F5BD3;--ready:#15803D;--blocked:#C0263A;--warn:#92600A;--done:#7F8AA0;
+  --acc:#0A7C93;--acc2:#5B4BD6;--doing:#2F5BD3;--ready:#15803D;--blocked:#C0263A;--warn:#92600A;--done:#6B778E;--dep:#0A7C93;--depok:#45856A;
   --st0:#6D4FD6;--st1:#1F6FB2;--st2:#0A7C93;--st3:#0F766E;--st4:#7C5BD6;
   --glow:0 4px 14px rgba(15,23,38,.10);--grid:rgba(30,50,90,.06);--halo:rgba(10,124,147,.06);--glass:rgba(238,242,248,.8);--btnh:#0B8EA8;--onacc:#FFFFFF}
 @media (prefers-color-scheme:light){:root:not([data-theme=dark]){color-scheme:light;
   --bg:#EEF2F8;--panel:rgba(255,255,255,.78);--card:rgba(255,255,255,.9);--card2:rgba(225,232,243,.9);--solid:#FFFFFF;--line:rgba(30,50,90,.12);--line2:rgba(20,80,130,.28);
   --ink:#0F1726;--ink2:#334058;--mute:#56627A;
-  --acc:#0A7C93;--acc2:#5B4BD6;--doing:#2F5BD3;--ready:#15803D;--blocked:#C0263A;--warn:#92600A;--done:#7F8AA0;
+  --acc:#0A7C93;--acc2:#5B4BD6;--doing:#2F5BD3;--ready:#15803D;--blocked:#C0263A;--warn:#92600A;--done:#6B778E;--dep:#0A7C93;--depok:#45856A;
   --st0:#6D4FD6;--st1:#1F6FB2;--st2:#0A7C93;--st3:#0F766E;--st4:#7C5BD6;
   --glow:0 4px 14px rgba(15,23,38,.10);--grid:rgba(30,50,90,.06);--halo:rgba(10,124,147,.06);--glass:rgba(238,242,248,.8);--btnh:#0B8EA8;--onacc:#FFFFFF}}
 *{box-sizing:border-box;min-width:0}
@@ -153,11 +153,11 @@ h2:first-child{margin-top:0}
 /* workflow: one column per stage, tasks as nodes, dependency edges behind them */
 .flow{position:relative;display:grid;grid-template-columns:repeat(5,minmax(170px,1fr));gap:14px;overflow-x:auto;padding:2px 2px 8px}
 .fedges{position:absolute;left:0;top:0;pointer-events:none;overflow:visible;z-index:0}
-.fe{fill:none;stroke:color-mix(in srgb,var(--acc) 45%,transparent);stroke-width:1.6;transition:opacity .12s,stroke .12s}
-.fe.done{stroke:color-mix(in srgb,var(--ready) 45%,transparent)}
+.fe{fill:none;stroke:var(--dep);stroke-width:1.6;transition:opacity .12s,stroke .12s}
+.fe.done{stroke:var(--depok)}
 .fe.blk{stroke:var(--blocked);stroke-dasharray:5 4;opacity:.8}
 .flow.hl .fe{opacity:.2}.flow.hl .fe.on{opacity:1;stroke:var(--acc)}
-.fedges marker path{fill:color-mix(in srgb,var(--acc) 70%,transparent)}
+.fedges marker path{fill:var(--dep)}
 .fp{fill:var(--acc);filter:drop-shadow(0 0 4px var(--acc))}
 .fcol{position:relative;z-index:1;display:flex;flex-direction:column;gap:10px}
 .fcol>h3{position:sticky;top:0;display:flex;align-items:center;justify-content:space-between;padding:10px 12px 8px;border-top:2px solid var(--sc);border-radius:4px 4px 0 0;
@@ -177,7 +177,7 @@ h2:first-child{margin-top:0}
 .fn .step{margin-left:auto;font:500 11px var(--mono);color:var(--mute)}
 .fn .tt{font-weight:500;font-size:13.5px;line-height:1.35;display:-webkit-box;-webkit-line-clamp:2;line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .fn .r2{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--ink2);flex-wrap:wrap}
-.fn .dep{font:500 11px var(--mono);color:var(--mute)}
+.fn .dep{font:500 11px var(--mono);color:var(--mute)}.fn .dw{display:none}
 @keyframes rise{from{opacity:0;transform:translateY(8px)}}
 
 /* bus: a circuit board; one trace per role off the main bus, tasks as chips, handoffs as vias between traces */
@@ -185,25 +185,25 @@ h2:first-child{margin-top:0}
 .bus{display:block}
 .bus text{font-family:var(--font);fill:var(--ink2)}
 .bus .ln{font:600 13px var(--disp);fill:var(--ink)}
-.bus .ls{font:600 9.5px var(--font);letter-spacing:.16em;fill:var(--mute)}
-.bus .col{font:500 10px var(--mono);fill:var(--mute)}
+.bus .ls{font:600 10.5px var(--font);letter-spacing:.16em;fill:var(--mute)}
+.bus .col{font:500 11px var(--mono);fill:var(--mute)}
 .bus .main{stroke:url(#bmg);stroke-width:6;stroke-linecap:round;fill:none}
-.bus .tr{stroke:var(--line2);stroke-width:2;fill:none;stroke-linejoin:round}
+.bus .tr{stroke:var(--mute);stroke-width:2;fill:none;stroke-linejoin:round}
 .bus .tr.done{stroke:color-mix(in srgb,var(--ready) 40%,var(--done))}
 .bus .tr.live{stroke:var(--doing)}
 .bus .tr.cut{stroke:var(--blocked);stroke-dasharray:3 3}
-.bus .via{fill:var(--solid);stroke:var(--line2);stroke-width:1.5}
+.bus .via{fill:var(--solid);stroke:var(--mute);stroke-width:1.5}
 .bus .hand{fill:none;stroke:var(--acc2);stroke-width:1.5;stroke-linejoin:round;opacity:.75}
-.bus .hand.ok{stroke:color-mix(in srgb,var(--ready) 50%,var(--done));opacity:.6}
+.bus .hand.ok{stroke:var(--depok)}
 .bus .hand.blk{stroke:var(--blocked);stroke-dasharray:4 3}
 .bus .x{stroke:var(--blocked);stroke-width:2;stroke-linecap:round}
 .bus .pk{fill:var(--acc);filter:drop-shadow(0 0 4px var(--acc))}
 .bus .pk.b,.bus .pk.r{fill:var(--doing);filter:drop-shadow(0 0 4px var(--doing))}
-.bus .rail{stroke:var(--line2);stroke-width:1.5;fill:none;opacity:.55}
+.bus .rail{stroke:var(--mute);stroke-width:1.5;fill:none}
 .bus .crit{stroke:var(--acc);stroke-width:4.5;fill:none;stroke-linejoin:round;stroke-linecap:round;filter:drop-shadow(0 0 5px var(--acc))}
 .bus .via.cv{stroke:var(--acc)}
 .bus .cpr{fill:none;stroke:var(--acc);stroke-width:1.5;opacity:.8;filter:drop-shadow(0 0 4px var(--acc))}
-.bus .xs{stroke:var(--warn);stroke-width:1.5;stroke-dasharray:2 2;fill:none}.bus .xv{fill:var(--solid);stroke:var(--warn);stroke-width:1.5}.bus .xl{font:500 9px var(--mono);fill:var(--warn)}
+.bus .xs{stroke:var(--warn);stroke-width:1.5;stroke-dasharray:2 2;fill:none}.bus .xv{fill:var(--solid);stroke:var(--warn);stroke-width:1.5}.bus .xl{font:500 10.5px var(--mono);fill:var(--warn)}
 .bus .xs.ok,.bus .xv.ok{stroke:var(--ready)}.bus .xl.ok{fill:var(--ready)}
 .bus .ring{fill:none;stroke:var(--doing);stroke-width:2;transform-box:fill-box;transform-origin:center;animation:bpulse 1.6s ease-out infinite}
 @keyframes bpulse{from{transform:scale(1);opacity:.9}to{transform:scale(2.6);opacity:0}}
@@ -222,13 +222,13 @@ h2:first-child{margin-top:0}
 .chipg.sel rect.body{stroke:var(--acc);stroke-width:2.5;filter:drop-shadow(0 0 8px var(--acc))}
 .chipg .pin{stroke:var(--line2);stroke-width:1.5}
 .chipg .cid{font:600 10.5px var(--mono);fill:var(--ink)}
-.chipg .ctt{font:500 10px var(--font);fill:var(--ink2)}
+.chipg .ctt{font:500 10.5px var(--font);fill:var(--ink2)}
 /* Timeline: a Gantt on a step axis. Row heights here are ROW (32) and TOP (36) in tlGantt. Classes are tl- prefixed on purpose (a bare generic name once collided with the header). */
 .tl-note{margin:-6px 0 12px;font-size:12.5px}
 .tlw{overflow-x:auto;border-radius:var(--r3)}
 .tl{display:flex;width:max-content;min-width:100%}
 .tll{position:sticky;left:0;z-index:3;flex:none;width:clamp(250px,28vw,420px);background:var(--solid);border-right:1px solid var(--line2)}
-.tl-lh{height:36px;display:flex;align-items:flex-end;padding:0 12px 6px;font:600 10px var(--font);letter-spacing:.14em;color:var(--mute);text-transform:uppercase}
+.tl-lh{height:36px;display:flex;align-items:flex-end;padding:0 12px 6px;font:600 11px var(--font);letter-spacing:.14em;color:var(--mute);text-transform:uppercase}
 .tl-lg,.tl-lr{display:flex;align-items:center;gap:8px;height:32px;padding:0 12px;width:100%;min-width:0}
 .tl-lg{font:600 13px var(--disp);color:var(--ink);background:color-mix(in srgb,var(--acc) 8%,var(--solid));border-top:1px solid var(--line);text-align:left;cursor:pointer}
 .tl-lg::before{content:"";flex:none;border-style:solid;border-width:4px 0 4px 6px;border-color:transparent transparent transparent var(--acc);transition:transform .15s}
@@ -241,10 +241,12 @@ h2:first-child{margin-top:0}
 .tl-tt{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .tl-lr .ico{flex:none;color:var(--c)}.tl-lr.s-done .tl-tt{color:var(--ink2)}
 .tl-lr.tl-cp .tl-id{color:var(--acc)}
+.tl-cp .tl-id::before{content:"\25C6\00a0";font-size:9px}
+.tl-cy .tl-id::after{content:"\00a0\21BB cycle";font:600 10.5px var(--font);color:var(--warn)}
 .tl-lr.sel{background:color-mix(in srgb,var(--acc) 14%,transparent);box-shadow:inset 2px 0 0 var(--acc)}
 .tlsv{display:block;flex:none}
 .tlsv text{font-family:var(--font);fill:var(--ink2)}
-.tlsv .tl-ch{font:500 10px var(--mono);fill:var(--mute);letter-spacing:.08em}
+.tlsv .tl-ch{font:500 11px var(--mono);fill:var(--mute);letter-spacing:.08em}
 .tlsv .tl-band{fill:rgba(120,160,220,.05)}
 .tlsv .tl-gb{fill:color-mix(in srgb,var(--acc) 8%,transparent)}
 .tlsv .tl-now{stroke:var(--acc);stroke-width:1.6;stroke-dasharray:4 3;fill:none;filter:drop-shadow(0 0 4px var(--acc))}
@@ -256,13 +258,15 @@ h2:first-child{margin-top:0}
 .tl-b:focus{outline:none}
 .tl-b:focus-visible .tl-body{stroke:var(--acc);stroke-width:3}
 .tl-b .tl-body{fill:color-mix(in srgb,var(--c) 14%,var(--solid));stroke:var(--c);stroke-width:1.2}
-.tl-b.s-done .tl-body{fill:var(--c);fill-opacity:.75;stroke:none}
+.tl-b.s-done .tl-body{fill:var(--c);stroke:var(--c);stroke-width:1}
 .tl-b.s-todo .tl-body{fill:color-mix(in srgb,var(--solid) 60%,transparent)}
 .tl-b.s-doing .tl-body{fill:color-mix(in srgb,var(--doing) 20%,var(--solid));filter:drop-shadow(0 0 5px var(--doing))}
 .tl-b.s-blocked .tl-body{fill:color-mix(in srgb,var(--blocked) 14%,var(--solid));stroke-dasharray:4 3}
 .tl-b.tl-cp .tl-body{stroke:var(--acc);stroke-width:2;filter:drop-shadow(0 0 5px var(--acc))}
 .tl-b.sel .tl-body{stroke:var(--acc);stroke-width:3;filter:drop-shadow(0 0 6px var(--acc))}
-.tl-b.tl-cy .tl-body{stroke:var(--warn)}
+.tl-b.tl-cy .tl-body{stroke:var(--warn);stroke-dasharray:2 2}
+.tl-cpm{fill:var(--acc);stroke:var(--solid);stroke-width:1.5;pointer-events:none}
+.tlsv .tl-cym{font:700 11px var(--font);fill:var(--warn);pointer-events:none}
 .tl-stripe{fill:url(#tl-st);pointer-events:none}
 #tl-st line{stroke:var(--doing);stroke-width:5;opacity:.4}
 .tl-b svg{color:var(--c);overflow:visible}
@@ -271,11 +275,11 @@ h2:first-child{margin-top:0}
 .tlsv .tl-run circle{fill:var(--acc)}
 .tlsv .tl-run text{font:700 9px var(--mono);fill:var(--onacc)}
 .tlsv .tl-rd{fill:var(--acc)}
-.tl-e{fill:none;stroke:color-mix(in srgb,var(--acc) 50%,transparent);stroke-width:1.4;stroke-linejoin:round}
-.tl-e.ok{stroke:color-mix(in srgb,var(--ready) 55%,var(--done));opacity:.7}
+.tl-e{fill:none;stroke:var(--dep);stroke-width:1.4;stroke-linejoin:round}
+.tl-e.ok{stroke:var(--depok)}
 .tl-e.blk{stroke:var(--blocked);stroke-dasharray:4 3}
-.tl-e.cp{stroke:var(--acc);stroke-width:3;filter:drop-shadow(0 0 4px var(--acc))}
-.tl-an path{fill:color-mix(in srgb,var(--acc) 75%,transparent)}.tl-aok path{fill:color-mix(in srgb,var(--ready) 55%,var(--done))}.tl-ablk path{fill:var(--blocked)}.tl-acp path{fill:var(--acc)}
+.tl-e.cp{stroke:var(--acc);stroke-width:3.6;filter:drop-shadow(0 0 4px var(--acc))}
+.tl-an path{fill:var(--dep)}.tl-aok path{fill:var(--depok)}.tl-ablk path{fill:var(--blocked)}.tl-acp path{fill:var(--acc)}
 .tl-hl .tl-e{opacity:.1}.tl-hl .tl-e.tl-on{opacity:1;stroke-width:2.2}
 .tl-hl .tl-b,.tl-hl .tl-lr{opacity:.25}.tl-hl .tl-b.tl-on,.tl-hl .tl-lr.tl-on{opacity:1}
 #p-timeline.tl-fa [data-id].f0{opacity:.25}#p-timeline.tl-fa [data-id].f1{opacity:.6}
@@ -560,6 +564,7 @@ kbd{font:500 11px var(--mono);padding:1px 6px;border-radius:6px;border:1px solid
   .wl{max-width:150px;padding:4px 9px 4px 6px}.wl .av{width:18px;height:18px;font-size:8px}.wl b{font-size:11.5px}.wl i{font-size:10px}
   .flow{grid-template-columns:1fr;gap:6px;overflow:visible}
   .fedges{display:none}
+  .fn .dw{display:inline}
   .fcol{gap:8px}
   .fcol>h3{position:sticky;top:0;z-index:2;background:var(--bg);border-radius:8px}
   .fnone,.fcol:has(.fnone){display:none}
@@ -658,6 +663,8 @@ const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const strip=s=>String(s).replace(/`/g,'');
 const clip=(s,n)=>s.length>n?s.slice(0,n-1)+'…':s;
+// two lines of about n characters: break at a word, ellipsis only at the very end
+const wrap2=(s,n)=>{s=String(s).trim();if(s.length<=n)return[s,''];let i=s.lastIndexOf(' ',n);if(i<n*.4)i=n;return[s.slice(0,i).trim(),clip(s.slice(i).trim(),n)]};
 const NAMES={ceo:'CEO',commercial:'Commercial','team-lead':'Team lead',researcher:'Researcher',designer:'Designer',backend:'Backend',qa:'QA',security:'Security',release:'Release'};
 const nameOf=o=>(Object.hasOwn(NAMES,o)&&NAMES[o])||String(o).replace(/(^|[-_\s])(\w)/g,(_m,s,c)=>(s?' ':'')+c.toUpperCase());
 // Same stages as board-model.js: an owner no stage lists builds.
@@ -792,7 +799,7 @@ function fnode(x,num,k){const v=vs(x),w=x.deps.map(i=>byId.get(i)).filter(Boolea
   return `<button type="button" class="fn s-${v}" data-id="${x.id}" style="--i:${Math.min(k,12)}" aria-label="${esc(tag(x)+' '+bare(x)+'. '+WORD[v]+'. '+nameOf(x.o)+(w.length?'. Waits on '+w.map(tag).join(', '):''))}">
   <span class="r1">${ico(v)}<span class="id">${esc(tag(x))}</span>${num.get(x.id)?`<span class="step">#${num.get(x.id)}</span>`:''}</span>
   <span class="tt">${esc(bare(x))}</span>
-  <span class="r2">${av(x.o)}<span>${esc(nameOf(x.o))}</span>${w.length?`<span class="dep">↳ ${esc(w.map(tag).join(', '))}</span>`:''}${un.length?`<span class="dep">→ ${un.length}</span>`:''}</span></button>`}
+  <span class="r2">${av(x.o)}<span>${esc(nameOf(x.o))}</span>${w.length?`<span class="dep">↳ <span class="dw">waits on </span>${esc(w.map(tag).join(', '))}</span>`:''}${un.length?`<span class="dep">→ ${un.length}</span>`:''}</span></button>`}
 // The edges are drawn after layout, from the nodes' boxes: a curve from the task waited on to the task that waits. Not when narrow (the ↳ chips say it).
 function drawEdges(){const fl=$('flow'),sv=$('fedges');if(!fl||!sv||tab!=='flow'||$('p-flow').hidden)return;
   if(NARROW.matches){sv.innerHTML='';return}
@@ -866,7 +873,7 @@ function renderBus(){
   return head+(NARROW.matches?busCards(m):busBoard(m))}
 const pk=(p,dur,cls,delay,at)=>RM.matches?'':`<circle r="3.2" class="pk ${cls||''}" ${at||''}><animateMotion dur="${dur}s" begin="${delay||0}s" repeatCount="indefinite" path="${p}"/></circle>`;
 function busBoard(m){
-  const CHW=108,CHH=34,SLOT=60,LX=190,BX=150,TOP=40,hasDone=m.L.some(x=>x.d),nc=Math.max(1,(hasDone?1:0)+m.nWaves),runs=busRuns(m.owners);
+  const CHW=168,CHH=46,SLOT=70,LX=190,BX=150,TOP=40,hasDone=m.L.some(x=>x.d),nc=Math.max(1,(hasDone?1:0)+m.nWaves),runs=busRuns(m.owners);
   const cOf=x=>x.d?0:(hasDone?m.wave.get(x.id):m.wave.get(x.id)-1);
   // cells: chips of one role in one wave stack in slots (the critical path first, so its trace stays straight)
   const cells=new Map(),rank=x=>(m.critIds.has(x.id)?0:vs(x)==='doing'?1:vs(x)==='blocked'?2:3);
@@ -891,7 +898,7 @@ function busBoard(m){
   g+=`<path class="main" d="M${BX},${TOP-8} V${H-14}"/>`;
   let vias='',pks='';
   for(const o of m.owners){const y=y0.get(o),mine=m.L.filter(x=>x.o===o),end=Math.max(...mine.map(R)),rs=runs.get(o)||[];
-    g+=`<text class="ln" x="16" y="${y-2}">${esc(clip(nameOf(o),14))}</text><text class="ls" x="16" y="${y+14}">${STAGES[stageOf(o)][0].toUpperCase()}</text>`;
+    g+=`<text class="ln" x="16" y="${y-2}">${esc(clip(nameOf(o),16))}</text><text class="ls" x="16" y="${y+14}">${STAGES[stageOf(o)][0].toUpperCase()}</text>`;
     g+=`<path class="rail" d="M${BX+5},${y} H${end}"/>`;
     if(rs.length){const t0=Math.min(...rs.map(r=>+r.startTime||Date.now()));
       g+=`<circle class="ring" cx="${BX}" cy="${y}" r="7"/><text class="lr" x="16" y="${y+28}">● ${rs.length} run${rs.length>1?'s':''} · <tspan class="rt" data-t0="${t0}">${dur(Date.now()-t0)}</tspan></text>`;
@@ -915,11 +922,11 @@ function busBoard(m){
   g+=vias+pks;
   // chips last, on top
   for(const x of m.L){const v=vs(x),X=L(x),Yc=Y(x)-CHH/2,cp=m.critIds.has(x.id),w=m.waits.get(x.id),ex=m.extOf.get(x.id),wv=x.d?'Done':'Wave '+m.wave.get(x.id);let pins='';
-    for(let k=0;k<4;k++){const px=X+16+k*25;pins+=`<line class="pin" x1="${px}" y1="${Yc-5}" x2="${px}" y2="${Yc}"/><line class="pin" x1="${px}" y1="${Yc+CHH}" x2="${px}" y2="${Yc+CHH+5}"/>`}
+    for(let k=0;k<4;k++){const px=X+20+k*40;pins+=`<line class="pin" x1="${px}" y1="${Yc-5}" x2="${px}" y2="${Yc}"/><line class="pin" x1="${px}" y1="${Yc+CHH}" x2="${px}" y2="${Yc+CHH+5}"/>`}
     const xs=ex.length?`<path class="xs${ex.every(s=>s.done)?' ok':''}" d="M${X+4},${Yc} V${Yc-11}"/><circle class="xv${ex.every(s=>s.done)?' ok':''}" cx="${X+4}" cy="${Yc-11}" r="2.5"/><text class="xl" x="${X+10}" y="${Yc-8}">${esc(clip(ex.map(s=>s.label).join(', '),19))}</text>`:'';
     const lab=`${tag(x)} ${bare(x)}. ${WORD[v]}. ${nameOf(x.o)}. ${wv}.${cp?' On the critical path.':''}${m.cyc.has(x.id)?' In a dependency cycle.':''}${w.length?' Waits on '+busWait(w)+'.':''}`;
     g+=`<g class="chipg s-${v}${cp?' cp':''}${m.cyc.has(x.id)?' cy':''}" data-id="${x.id}" data-rel="${[...m.rel.get(x.id)].join(',')}" tabindex="0" role="button" aria-label="${esc(lab)}"><title>${esc(lab)}</title>${pins}${cp?`<rect class="cpr" x="${X-3}" y="${Yc-3}" width="${CHW+6}" height="${CHH+6}" rx="9"/>`:''}<rect class="body" x="${X}" y="${Yc}" width="${CHW}" height="${CHH}" rx="7"/>
-      <svg x="${X+7}" y="${Yc+5}" width="11" height="11" class="s-${v}" style="color:var(--c)"><use href="#i-${v}"/></svg><text class="cid" x="${X+22}" y="${Yc+14}">${esc(clip(tag(x),11))}</text><text class="ctt" x="${X+8}" y="${Yc+27}">${esc(clip(bare(x),17))}</text>${xs}</g>`}
+      <svg x="${X+7}" y="${Yc+5}" width="11" height="11" class="s-${v}" style="color:var(--c)"><use href="#i-${v}"/></svg><text class="cid" x="${X+22}" y="${Yc+14}">${esc(clip(tag(x),11))}</text>${(()=>{const[a,b]=wrap2(bare(x),26);return `<text class="ctt" x="${X+8}" y="${Yc+28}">${esc(a)}</text>${b?`<text class="ctt" x="${X+8}" y="${Yc+40}">${esc(b)}</text>`:''}`})()}${cp?`<path class="tl-cpm" d="M${X+CHW-9},${Yc+3} l6,6 l-6,6 l-6,-6z"/>`:''}${m.cyc.has(x.id)?`<text class="xl cym" x="${X+CHW-8}" y="${Yc+40}" text-anchor="end">↻ cycle</text>`:''}${xs}</g>`}
   return `<div class="busw glass"><svg class="bus" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" role="group" aria-label="Circuit of the sprint: one trace per role, one column per wave of parallel work">${g}</svg></div>`}
 function busCards(m){const runs=busRuns(m.owners);
   return `<div class="bcards">${m.owners.map(o=>{const mine=m.seq.filter(x=>x.o===o),n=mine.length,w=n*34+24,rs=runs.get(o)||[];let s=`<path class="tr" d="M6,13 H${w-6}"/>`;
@@ -994,11 +1001,11 @@ function tlGroupBtn(g,i,on){return `<button type="button" class="tl-lg" data-tg=
 function tlList(m){
   return `<div class="tlv">${m.groups.map((g,i)=>{const on=tlIsOpen(g,m);
     return `<section class="tlg glass" aria-label="${esc(g.name)}">${tlGroupBtn(g,i,on)}${on?`<ul>${g.rows.map(x=>{const v=vs(x),s=m.step.get(x.id),af=tlAfter(x),r=m.runs.get(x.id);
-      return `<li class="tl-n s-${v}${m.critIds.has(x.id)?' tl-cp':''}" data-id="${x.id}" tabindex="0" role="button" aria-label="${esc(tlLabel(m,x))}"><span class="tl-sb">${x.d?'Done':'S'+s}</span>${ico(v)}${x.lab?`<span class="tl-id">${esc(tag(x))}</span>`:''}<span class="tl-tt">${esc(bare(x))}</span>${av(x.o)}${af||r?`<span class="tl-aft">${esc([af,tlRunText(r)].filter(Boolean).join(' · '))}</span>`:''}</li>`}).join('')}</ul>`:''}</section>`}).join('')}</div>`}
+      return `<li class="tl-n s-${v}${m.critIds.has(x.id)?' tl-cp':''}${m.cyc.has(x.id)?' tl-cy':''}" data-id="${x.id}" tabindex="0" role="button" aria-label="${esc(tlLabel(m,x))}"><span class="tl-sb">${x.d?'Done':'S'+s}</span>${ico(v)}${x.lab?`<span class="tl-id">${esc(tag(x))}</span>`:''}<span class="tl-tt">${esc(bare(x))}</span>${av(x.o)}${af||r?`<span class="tl-aft">${esc([af,tlRunText(r)].filter(Boolean).join(' · '))}</span>`:''}</li>`}).join('')}</ul>`:''}</section>`}).join('')}</div>`}
 // geometry: the CSS row heights (.tl-lr, .tl-lg, .tl-lh) are ROW and TOP. A step is COLW wide; the past strip is PW wide.
 function tlGantt(m){
   const ROW=32,TOP=36,PW=150,COLW=180,X0=8,BH=20,DW=14,BW=COLW-24,nc=Math.max(1,m.nSteps),W=X0+PW+nc*COLW+16,sx=X0+PW;
-  const bx=x=>x.d?X0+6+(m.nPast>1?m.past.get(x.id)*(PW-DW-12)/(m.nPast-1):0):sx+(m.step.get(x.id)-1)*COLW+12,bw=x=>x.d?DW:BW;
+  const bx=x=>x.d?X0+(PW-DW)/2:sx+(m.step.get(x.id)-1)*COLW+12,bw=x=>x.d?DW:BW;
   // lines top to bottom: a summary row per group, then its tasks when it is open
   const lines=[],yOf=new Map(),gy=new Map();
   m.groups.forEach((g,i)=>{const on=tlIsOpen(g,m);gy.set(g.name,TOP+lines.length*ROW+ROW/2);lines.push({g,i,on});
@@ -1007,9 +1014,9 @@ function tlGantt(m){
   let s=`<defs><pattern id="tl-st" width="10" height="10" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="10"/>${RM.matches?'':'<animate attributeName="x" from="0" to="10" dur="0.9s" repeatCount="indefinite"/>'}</pattern>`
     +[['n','tl-an'],['ok','tl-aok'],['blk','tl-ablk'],['cp','tl-acp']].map(([k,c])=>`<marker id="tl-ar-${k}" class="${c}" viewBox="0 0 10 10" refX="8" refY="5" markerUnits="userSpaceOnUse" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 1L9 5L0 9z"/></marker>`).join('')+`</defs>`;
   // column bands and headers
-  s+=`<text class="tl-ch" x="${X0+PW/2}" y="14" text-anchor="middle">DONE</text>`;
+  s+=`<text class="tl-ch" x="${X0+PW/2}" y="14" text-anchor="middle"><title>Done tasks: no order, no dates</title>DONE</text>`;
   for(let c=0;c<nc;c++){if(c%2===0)s+=`<rect class="tl-band" x="${sx+c*COLW}" y="${TOP}" width="${COLW}" height="${H-TOP}"/>`;
-    s+=`<text class="tl-ch" x="${sx+c*COLW+COLW/2}" y="14" text-anchor="middle">${m.nSteps?'STEP '+(c+1):'NOTHING LEFT'}</text>`}
+    s+=`<text class="tl-ch" x="${sx+c*COLW+COLW/2}" y="14" text-anchor="middle"><title>Steps show order, not dates</title>${m.nSteps?'STEP '+(c+1):'NOTHING LEFT'}</text>`}
   lines.forEach((l,k)=>{if(l.g)s+=`<rect class="tl-gb" x="0" y="${TOP+k*ROW}" width="${W}" height="${ROW}"/>`});
   s+=`<path class="tl-now" d="M${sx},${TOP-8} V${H-4}"/><text class="tl-nowt" x="${sx-5}" y="${TOP-12}" text-anchor="end">now</text>`;
   // summary bars: from the first to the last step of the group, filled by how much is done
@@ -1024,8 +1031,8 @@ function tlGantt(m){
     if(!x.d){const wt=v==='blocked'?waits(x).replace(/^waits on /,'← '):'';
       c=`<svg x="${X+6}" y="${y-5.5}" width="11" height="11"><use href="#i-${v}"/></svg><text class="tl-bt" x="${X+22}" y="${y+3.5}"><tspan class="tl-bi">${esc(clip(tag(x),9))}</tspan>${wt?`<tspan class="tl-bw" dx="6">${esc(clip(wt,13))}</tspan>`:''}</text>`}
     if(r)c+=x.d?`<circle class="tl-rd" cx="${X+w}" cy="${t}" r="3.5"/>`:`<g class="tl-run"><circle cx="${X+w-9}" cy="${y}" r="7"/><text x="${X+w-9}" y="${y+3}" text-anchor="middle">${r.runs}</text></g>`;
-    s+=`<g class="tl-b s-${v}${cp?' tl-cp':''}${m.cyc.has(x.id)?' tl-cy':''}" data-id="${x.id}" tabindex="0" role="button" aria-label="${esc(lab)}"><title>${esc(lab)}</title><rect class="tl-body" x="${X}" y="${t}" width="${w}" height="${BH}" rx="${x.d?4:6}"/>${v==='doing'?`<rect class="tl-stripe" x="${X}" y="${t}" width="${w}" height="${BH}" rx="6"/>`:''}${c}</g>`}
-  const left=`<div class="tll" aria-hidden="false"><div class="tl-lh">Task</div>${lines.map(l=>l.g?tlGroupBtn(l.g,l.i,l.on):`<div class="tl-lr s-${vs(l.x)}${m.critIds.has(l.x.id)?' tl-cp':''}" data-id="${l.x.id}" title="${esc(tag(l.x)+' '+bare(l.x))}" aria-hidden="true">${ico(vs(l.x))}${l.x.lab?`<span class="tl-id">${esc(tag(l.x))}</span>`:''}<span class="tl-tt">${esc(bare(l.x))}</span>${av(l.x.o)}</div>`).join('')}</div>`;
+    s+=`<g class="tl-b s-${v}${cp?' tl-cp':''}${m.cyc.has(x.id)?' tl-cy':''}" data-id="${x.id}" tabindex="0" role="button" aria-label="${esc(lab)}"><title>${esc(lab)}</title><rect class="tl-body" x="${X}" y="${t}" width="${w}" height="${BH}" rx="${x.d?4:6}"/>${cp?`<path class="tl-cpm" d="M${X},${t-5} l5,5 l-5,5 l-5,-5z"/>`:''}${m.cyc.has(x.id)?`<text class="tl-cym" x="${X+w-3}" y="${t-2}" text-anchor="end">↻</text>`:''}${v==='doing'?`<rect class="tl-stripe" x="${X}" y="${t}" width="${w}" height="${BH}" rx="6"/>`:''}${c}</g>`}
+  const left=`<div class="tll" aria-hidden="false"><div class="tl-lh">Task</div>${lines.map(l=>l.g?tlGroupBtn(l.g,l.i,l.on):`<div class="tl-lr s-${vs(l.x)}${m.critIds.has(l.x.id)?' tl-cp':''}${m.cyc.has(l.x.id)?' tl-cy':''}" data-id="${l.x.id}" title="${esc(tag(l.x)+' '+bare(l.x))}" aria-hidden="true">${ico(vs(l.x))}${l.x.lab?`<span class="tl-id">${esc(tag(l.x))}</span>`:''}<span class="tl-tt">${esc(bare(l.x))}</span>${av(l.x.o)}</div>`).join('')}</div>`;
   return `<div class="tlw glass"><div class="tl">${left}<svg class="tlsv" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" role="group" aria-label="Gantt chart of the project by step: one row per task, one column per step of work">${s}</svg></div></div>`}
 // hover or focus a task: light what it waits on (all the way up) and what waits on it (all the way down), dim the rest (class toggles only, no re-render)
 function tlHl(id){const root=$('p-timeline'),tl=root.querySelector('.tl');if(!tl||tlHot===String(id||''))return;tlHot=String(id||'');

@@ -125,8 +125,22 @@ function raise($: any, text: string): string {
   }
 }
 
+// A read of at most `max` characters. Where the capped read is not supported (it throws, or does not
+// answer with text), the whole file is read and cut here. Throws when the file cannot be read at all.
+async function readCapped($: any, path: string, max: number): Promise<string> {
+  try {
+    const t = await $.fs.read(path, { offset: 0, length: max })
+    if (typeof t === 'string') return t.length > max ? t.slice(0, max) : t
+  } catch {
+    // fall back to the plain read
+  }
+  const all = await $.fs.read(path)
+  if (typeof all !== 'string') throw new Error('read did not return text')
+  return all.length > max ? all.slice(0, max) : all
+}
+
 async function readNotifyState($: any, root: string) {
-  const md = await $.fs.read(`${root}/${PROJECT}`, { offset: 0, length: 20000 }).catch(() => '')
+  const md = await readCapped($, `${root}/${PROJECT}`, 20000).catch(() => '')
   const env = await $.env.get('BDH_NOTIFY').catch(() => undefined)
   return notifyState(md, env)
 }
@@ -161,21 +175,27 @@ const runsKey = () => `${KEY_RUNS}${statsRoot}/${sessionId}`
 // sessions' records make the all-time totals, and the runs of old sessions go.
 async function loadStats($: any, root: string) {
   statsRoot = root
-  sessionId = await $.session.id()
-  const keys: string[] = await $.store.keys()
-  const kept = (await $.store.get(runsKey())) as { runs?: Record<string, Run>; main?: Tokens } | undefined
-  runs = keepNewest(kept?.runs && typeof kept.runs === 'object' ? kept.runs : {})
-  // Steps seen since this module loaded stay; a stored reading from before a reload wins when it is larger.
-  if (kept?.main && kept.main.total > mainTokens.total) mainTokens = kept.main
-  for (const k of keys) if (k.startsWith(`${KEY_RUNS}${root}/`) && k !== runsKey()) await $.store.delete(k)
-  const list: SessionRecord[] = []
-  for (const k of keys) {
-    if (!k.startsWith(`${KEY_RECORD}${root}/`) || k === recordKey()) continue
-    const r = (await $.store.get(k)) as SessionRecord | undefined
-    if (r && typeof r.sessionId === 'string') list.push(r)
+  try {
+    sessionId = await $.session.id()
+    const keys: string[] = await $.store.keys()
+    const kept = (await $.store.get(runsKey())) as { runs?: Record<string, Run>; main?: Tokens } | undefined
+    runs = keepNewest(kept?.runs && typeof kept.runs === 'object' ? kept.runs : {})
+    // Steps seen since this module loaded stay; a stored reading from before a reload wins when it is larger.
+    if (kept?.main && kept.main.total > mainTokens.total) mainTokens = kept.main
+    for (const k of keys) if (k.startsWith(`${KEY_RUNS}${root}/`) && k !== runsKey()) await $.store.delete(k)
+    const list: SessionRecord[] = []
+    for (const k of keys) {
+      if (!k.startsWith(`${KEY_RECORD}${root}/`) || k === recordKey()) continue
+      const r = (await $.store.get(k)) as SessionRecord | undefined
+      if (r && typeof r.sessionId === 'string') list.push(r)
+    }
+    others = list
+    myRecord = ((await $.store.get(recordKey())) as SessionRecord | undefined) ?? null
+  } catch {
+    // The store or the session id failed: empty stats; the other sessions' records are left out.
+    others = []
+    myRecord = null
   }
-  others = list
-  myRecord = ((await $.store.get(recordKey())) as SessionRecord | undefined) ?? null
 }
 
 async function collectStats($: any) {
@@ -200,7 +220,7 @@ async function collectStats($: any) {
       $.agent.list().catch(() => []),
       $.session.usage().catch(() => null),
       $.session.model().catch(() => null),
-      $.fs.read(`${statsRoot}/${BOARD}`, { offset: 0, length: MAX_BOARD_BYTES }).catch(() => ''),
+      readCapped($, `${statsRoot}/${BOARD}`, MAX_BOARD_BYTES).catch(() => ''),
     ])
     const text = typeof board === 'string' ? board : ''
     if (text !== boardText) {
@@ -428,8 +448,7 @@ async function statusText($: any): Promise<string> {
   }
   let board: string | null = null
   try {
-    const t = await $.fs.read(`${root}/${BOARD}`, { offset: 0, length: MAX_BOARD_BYTES })
-    board = typeof t === 'string' ? t : null
+    board = await readCapped($, `${root}/${BOARD}`, MAX_BOARD_BYTES)
   } catch {
     board = null
   }
@@ -508,32 +527,70 @@ async function openFromPane($: any) {
 
 export const register: Register = on => {
   on('session.start', async ($, e, next) => {
-    await $.command.register({
-      name: 'team-map',
-      description: 'Open the Team map pane, with the button for the planet window',
-    })
-    await $.command.register({
-      name: 'team-planet',
-      description: 'Open the team planet in a small window, or bring the open one to the front (new: another window, full: in your browser)',
-    })
-    // Not "status": Claude Code has its own /status.
-    await $.command.register({
-      name: 'team-status',
-      description: 'Print the board: progress, next task, blocked, sprint cost, git. No model call',
-    })
-    await $.command.register({
-      name: 'team-notify',
-      description: 'Check the notifications: on or off and why, the last 5, and send a test toast',
-    })
-    const root = await $.session.root()
-    if (!statsRoot) statsRoot = root
-    await loadNotes($) // the last notifications come back after a reload
-    await checkBoard($, root)
-    if (hasBoard) void $.ui.open({ id: PANE, title: TITLE })
-    $.clock.every(2000, async () => {
-      if (await checkBoard($, root)) $.ui.invalidate('ui.render')
-    })
-    $.clock.every(STATS_EVERY_MS, () => collectStats($))
+    let root = ''
+    try {
+      const commands = [
+        { name: 'team-map', description: 'Open the Team map pane, with the button for the planet window' },
+        {
+          name: 'team-planet',
+          description: 'Open the team planet in a small window, or bring the open one to the front (new: another window, full: in your browser)',
+        },
+        // Not "status": Claude Code has its own /status.
+        { name: 'team-status', description: 'Print the board: progress, next task, blocked, sprint cost, git. No model call' },
+        { name: 'team-notify', description: 'Check the notifications: on or off and why, the last 5, and send a test toast' },
+      ]
+      for (const c of commands) {
+        try {
+          await $.command.register(c)
+        } catch {
+          // one command that cannot register must not stop the others
+        }
+      }
+      try {
+        root = await $.session.root()
+        if (!statsRoot) statsRoot = root
+      } catch {
+        // tried again by the timer below
+      }
+      try {
+        await loadNotes($) // the last notifications come back after a reload
+      } catch {
+        // no earlier notifications
+      }
+      if (root) {
+        try {
+          await checkBoard($, root)
+        } catch {
+          // the timer looks again
+        }
+      }
+      try {
+        if (hasBoard) void $.ui.open({ id: PANE, title: TITLE })
+      } catch {
+        // no pane
+      }
+    } finally {
+      try {
+        $.clock.every(2000, async () => {
+          try {
+            if (!root) {
+              root = await $.session.root()
+              if (!statsRoot) statsRoot = root
+            }
+            if (await checkBoard($, root)) $.ui.invalidate('ui.render')
+          } catch {
+            // the next tick looks again
+          }
+        })
+      } catch {
+        // no board timer
+      }
+      try {
+        $.clock.every(STATS_EVERY_MS, () => collectStats($))
+      } catch {
+        // no stats timer
+      }
+    }
     return next(e)
   })
 

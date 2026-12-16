@@ -881,6 +881,24 @@ export async function askWindow(url, token) {
 // The window title a command may carry: control characters out, at most 120 characters.
 export const windowTitle = title => (typeof title === 'string' ? [...title.replace(/[\u0000-\u001f\u007f-\u009f]/g, '')].slice(0, 120).join('').trim() : '')
 
+// The fixed PowerShell text of --focus-window (the title is never in it; it is read from
+// $env:PLANET_WINDOW_TITLE). It finds the window whose title is EXACTLY that (case-sensitive,
+// so a window whose title only starts with it does not match), puts it back if it is
+// minimised (AppActivate alone does not), brings it to the front, and exits 0 when a window
+// was found and shown, 1 when there is none.
+const FOCUS_SCRIPT = [
+  `Add-Type -Namespace W -Name U -MemberDefinition '[DllImport("user32.dll")] public static extern bool IsIconic(IntPtr h); [DllImport("user32.dll")] public static extern bool ShowWindow(IntPtr h, int c); [DllImport("user32.dll")] public static extern bool SetForegroundWindow(IntPtr h);'`,
+  `$t = $env:PLANET_WINDOW_TITLE`,
+  `$p = Get-Process | Where-Object { $_.MainWindowHandle.ToInt64() -ne 0 -and $_.MainWindowTitle -ceq $t } | Select-Object -First 1`,
+  `if (-not $p) { exit 1 }`,
+  `$h = $p.MainWindowHandle`,
+  `$shown = $false`,
+  `if ([W.U]::IsIconic($h)) { $shown = [W.U]::ShowWindow($h, 9) }`,
+  `$front = [W.U]::SetForegroundWindow($h)`,
+  `if (-not ($shown -or $front)) { $front = (New-Object -ComObject WScript.Shell).AppActivate($p.Id) }`,
+  `exit [int](-not ($shown -or $front))`,
+].join('; ')
+
 // The command that brings the window with this title to the front, with no shell, as
 // [program, args, options]; null when there is no title or no way on this system.
 // Windows: the title travels ONLY in the environment (PLANET_WINDOW_TITLE), never in the
@@ -892,7 +910,7 @@ export function focusCommand(title, platform = process.platform, env = process.e
     return [
       // By full path, so no program in the current folder or on a user-set PATH entry can stand in for it.
       win32.join(env.SystemRoot || 'C:\\Windows', 'System32', 'WindowsPowerShell', 'v1.0', 'powershell.exe'),
-      ['-NoProfile', '-NonInteractive', '-Command', 'exit [int](-not (New-Object -ComObject WScript.Shell).AppActivate($env:PLANET_WINDOW_TITLE))'],
+      ['-NoProfile', '-NonInteractive', '-Command', FOCUS_SCRIPT],
       { env: { ...env, PLANET_WINDOW_TITLE: t }, windowsHide: true, cwd: tmpdir() },
     ]
   if (platform === 'darwin') return null
