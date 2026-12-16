@@ -940,14 +940,6 @@ export function notificationsOffLine(text) {
 }
 
 /**
- * True when project.md has a line `Notifications: off` (see notificationsOffLine).
- * @param {unknown} text
- */
-export function notificationsOff(text) {
-  return notificationsOffLine(text) > 0
-}
-
-/**
  * Whether notifications are on, and why: the project.md line (its number), the
  * environment variable BDH_NOTIFY (0, false, off, no), or the default (on).
  * @param {unknown} projectMd

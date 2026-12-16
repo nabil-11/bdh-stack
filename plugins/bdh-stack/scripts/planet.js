@@ -4,6 +4,7 @@
 //   node planet.js --open-window <url>
 //   node planet.js --open-browser <url>
 //   node planet.js --push <url>      (stats JSON on stdin; token in $PLANET_TOKEN)
+//   node planet.js --code <url>      (prints a one-time link code; token in $PLANET_TOKEN)
 //
 // It listens on 127.0.0.1 only (port 0, a free one, unless --port says), prints
 // one line, `PLANET_URL http://127.0.0.1:<port>/`, once it is listening, and
@@ -20,9 +21,17 @@
 // Programs are started without a shell, so an address can never run a command.
 //
 //   /            the page (planet.html); holds no data, so it needs no key
-//   /board.json  { project, updated, groups, tasks } read from
+//   /board.json  { project, updated, writable, groups, tasks } read from
 //                <projectRoot>/.bdh-stack/tasks.md on every request, or
-//                { missing: true } when the file is not there
+//                { missing: true, writable } when the file is not there. Each task
+//                also has line (1-based line of the file), rev (8 hex of the sha1
+//                of that line) and evidence. writable: the page may change tasks.
+//                groups: [{ name, goal, kind: 'sprint' | 'backlog' | 'other', next }] in
+//                file order; `name` is what POST /task/add takes as `group`, and `next`
+//                is the label a task added there gets ('S5-11'; '' unless a sprint).
+//                Both JSON files carry an ETag and answer 304 (no body) to a matching
+//                If-None-Match, after the key check. They stay `no-store`: the page
+//                sends If-None-Match itself.
 //   /stats.json  the latest statistics (see stats-model.js), or
 //                { available: false, reason } until some arrive
 //                Per board task: byTask[taskId] = { runs, tokens, costUsd, durationMs,
@@ -35,25 +44,64 @@
 //                worked out again with them. A project with no history gets none.
 //                Both JSON files need the run's read key in the x-planet-key
 //                header: $PLANET_READ_KEY, given by the module that started the
-//                server, which puts it in the link it opens (#k=<key>). Without
+//                server. The page gets it by trading the link's one-time code (#c=, see /pair). Without
 //                that variable (a dev run) they are open, and a warning is printed.
+//   POST /task/edit    { line, rev, title?, owner? }   change a task's title and/or owner
+//   POST /task/delete  { line, rev }   remove a task line; it is kept under
+//                      "## Deleted" in .bdh-stack/archive.md
+//   POST /task/restore { line, raw }   put a deleted line back before `line`
+//   POST /task/status  { line, rev, status: 'todo' | 'doing' | 'done' }   set the mark
+//                      to [ ], [~] or [x]; the rest of the line stays. 400 bad-status.
+//   POST /task/add     { group, title, owner, blockedBy? }   append a task as the last
+//                      task line of the group (a name from board.json's groups); a sprint
+//                      gives it the next label, "- [ ] S5-11 <title> — owner: <owner> —
+//                      evidence: added in the planet window — blocked by: <blockedBy or
+//                      nothing>". 200 { ok, task }; 400 bad-title | bad-owner |
+//                      bad-blocked | bad-body; 404 no-group.
+//                Each needs x-planet-key (the read key), x-planet-write: 1 and
+//                content-type: application/json, and a body of at most 16 KB. With no
+//                read key the answer is 403 { error: 'read-only' }; a wrong key or
+//                header, 403 { error: 'forbidden' }. Answers: 200 { ok: true, ... },
+//                400 { error: bad-title | bad-owner | bad-status | bad-blocked | bad-body },
+//                404 { error: 'no-task' | 'no-group' },
+//                409 { error: 'changed' } (the line changed since the page read it),
+//                413 too large, 500 { error: 'write-failed' }. No CORS headers are
+//                ever sent, so no other web page can make these calls.
+//   POST /code   (x-planet-token, like /stats) a one-time code for a link: { code }, 32 hex
+//                characters, good for 60 s and one use; at most 5 wait at a time. The module
+//                asks for it with `--code` and puts it in the link: <address>#c=<code>.
+//   POST /pair   { code } trades a code for the read key: 200 { key }. It needs
+//                x-planet-write: 1, content-type: application/json and (when sent) this
+//                server's own Origin, like the /task/* routes, but no key. A wrong,
+//                used or expired code: 401 { error: 'bad-code' }; after 10 wrong ones within a
+//                minute, more wrong ones get 429 { error: 'slow-down'}. A valid code still pairs.
 //   POST /stats  how they arrive: the hooks module runs `--push` with the JSON on
 //                stdin. It needs the run's secret in the x-planet-token header; the
 //                secret is $PLANET_TOKEN, given to the server by the module that
 //                started it. Without that variable the server takes no statistics.
-import { createHash } from 'node:crypto'
+import { createHash, randomBytes } from 'node:crypto'
 import { createServer } from 'node:http'
-import { open, readFile } from 'node:fs/promises'
+import { open, readFile, rename, rm, stat } from 'node:fs/promises'
 import { spawn } from 'node:child_process'
 import { existsSync } from 'node:fs'
-import { basename, join, resolve } from 'node:path'
+import { basename, dirname, join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { MAX_BOARD_BYTES, parse } from './board-model.js'
+import { MAX_BOARD_BYTES, addDeleted, addTaskLine, deleteTaskLine, editTaskLine, nextLabel, parse, removeDeleted, restoreTaskLine, setTaskStatus } from './board-model.js'
 import { checkToken, MAX_BODY, parsePosted, withHistory } from './stats-model.js'
 import { createHistory } from './history.js'
 
 const HERE = fileURLToPath(new URL('.', import.meta.url))
 const BOARD = join('.bdh-stack', 'tasks.md')
+const ARCHIVE = join('.bdh-stack', 'archive.md')
+// The largest body a task change may carry.
+export const MAX_WRITE_BODY = 16 * 1024
+// A one-time link code: its life, how many wait at once, and how many wrong ones
+// are allowed in a minute.
+export const CODE_TTL_MS = 60000
+const MAX_CODES = 5
+const MAX_PAIR_FAILS = 10
+const PAIR_WINDOW_MS = 60000
+const JSON_TYPE = 'application/json; charset=utf-8'
 
 function options(argv) {
   const out = { root: '', port: 0, open: true, watchStdin: false }
@@ -136,7 +184,7 @@ export function windowCommands(url, platform = process.platform, env = process.e
 // is parsed, then rebuilt from its parts, and only an input equal to the rebuilt
 // string passes: http:, the host exactly 127.0.0.1 (the server binds IPv4 only, so
 // not `localhost`), no user or password, a whole-number port, a plain path, no
-// query, and a hash of letters, digits and = & , - only (the read key rides in it).
+// query, and a hash of letters, digits and = & , - only (a one-time code rides in it).
 // Returns the rebuilt address, or null.
 export function safeLocalUrl(input) {
   if (typeof input !== 'string' || input.length > 400) return null
@@ -165,15 +213,21 @@ export async function openWindow(url) {
 }
 
 // Reads a request's body as text, at most `limit` bytes; null when it is longer.
-function readBody(req, limit) {
+// A body that is too long ends the connection, unless `keepOpen`: then what is
+// still coming is thrown away, so the caller can answer before closing it.
+function readBody(req, limit, keepOpen = false) {
   return new Promise(done => {
     let size = 0
+    let over = false
     const chunks = []
     req.on('data', c => {
+      if (over) return
       size += c.length
       if (size > limit) {
+        over = true
+        chunks.length = 0
         done(null)
-        req.destroy()
+        if (!keepOpen) req.destroy()
       } else chunks.push(c)
     })
     req.on('end', () => done(Buffer.concat(chunks).toString('utf8')))
@@ -193,6 +247,65 @@ export async function readBoardText(file) {
     await fh.close()
   }
 }
+
+// A file as text for a change that will write it back: all of it (a file over the
+// cap is refused, not cut short) and only if it is valid UTF-8 (so no byte is
+// changed by the round trip). null when the file is not there.
+async function readWhole(file) {
+  let size
+  try {
+    size = (await stat(file)).size
+  } catch (e) {
+    if (e?.code === 'ENOENT') return null
+    throw e
+  }
+  if (size > MAX_BOARD_BYTES) throw new Error('file too large to change')
+  const buf = await readFile(file)
+  const text = buf.toString('utf8')
+  if (!Buffer.from(text, 'utf8').equals(buf)) throw new Error('file is not valid UTF-8')
+  return text
+}
+
+// Renames a file over another; on Windows a program holding the target (an editor,
+// a virus scan) makes this fail for a moment, so try a few times.
+async function renameOver(from, to) {
+  for (let i = 0; ; i++) {
+    try {
+      return await rename(from, to)
+    } catch (e) {
+      if (i >= 5 || !['EPERM', 'EBUSY', 'EACCES'].includes(e?.code)) throw e
+      await new Promise(r => setTimeout(r, 25 * (i + 1)))
+    }
+  }
+}
+
+// Writes `after` over `file` without ever leaving it half written: the new text goes
+// to a temporary file in the same folder, which is renamed over the file. `before`
+// is the text the change was made from (null: the file was not there); when the file
+// is not that any more at the last moment, nothing is written and the answer is false.
+// The temporary file is removed whatever happens.
+export async function replaceFile(file, before, after) {
+  const tmp = join(dirname(file), `.${basename(file)}.${process.pid}.${randomBytes(4).toString('hex')}.tmp`)
+  try {
+    const fh = await open(tmp, 'wx')
+    try {
+      await fh.writeFile(after, 'utf8')
+      await fh.sync()
+    } finally {
+      await fh.close()
+    }
+    // Accepted race: a program that writes the file between this check and the rename
+    // is overwritten; the window is a few milliseconds and no lock is available.
+    if ((await readWhole(file)) !== before) return false
+    await renameOver(tmp, file)
+    return true
+  } finally {
+    await rm(tmp, { force: true }).catch(() => {})
+  }
+}
+
+// The status each answer of a board change has.
+const WRITE_ERRORS = { 'bad-title': 400, 'bad-owner': 400, 'bad-status': 400, 'bad-blocked': 400, 'bad-body': 400, 'no-task': 404, 'no-group': 404, changed: 409 }
 
 // The Content-Security-Policy of a page: its one inline script is allowed by its
 // sha256, not by 'unsafe-inline'. Styles stay 'unsafe-inline': the page sets
@@ -221,8 +334,10 @@ const DATA_CSP = "default-src 'none'; frame-ancestors 'none'; base-uri 'none'; f
 //
 // `history`: a reader of the project's past agent runs (createHistory); none means
 // the statistics are the module's alone. It is read at most every `historyEveryMs`.
-export function makeServer(root, { token = '', readKey = '', history = null, historyEveryMs = 60000 } = {}) {
+export function makeServer(root, { token = '', readKey = '', history = null, historyEveryMs = 60000, clock = Date.now } = {}) {
   const project = basename(root)
+  // Tasks can be changed only with a read key (a short one lets nobody in).
+  const writable = readKey.length >= 16
   let stats = null
   let historyAt = 0 // when the history was last looked at; 0 = never
   let finishedSeen = -1 // agents seen finished in the last statistics
@@ -264,8 +379,9 @@ export function makeServer(root, { token = '', readKey = '', history = null, his
     if (merged.key !== key) merged = { key, body: withHistory(stats, history.runs(tasks), tasks) }
     return merged.body
   }
-  const send = (res, status, type, body, csp = DATA_CSP) => {
+  const send = (res, status, type, body, csp = DATA_CSP, extra = {}) => {
     res.writeHead(status, {
+      ...extra,
       'content-type': type,
       'cache-control': 'no-store',
       'x-content-type-options': 'nosniff',
@@ -274,8 +390,203 @@ export function makeServer(root, { token = '', readKey = '', history = null, his
     })
     res.end(body)
   }
+  const json = (res, status, body) => send(res, status, JSON_TYPE, JSON.stringify(body))
+  // A JSON answer with an ETag: 304 with no body when the request already has it.
+  const tagged = (req, res, body) => {
+    const etag = `"${createHash('sha1').update(body, 'utf8').digest('hex').slice(0, 20)}"`
+    const same = String(req.headers['if-none-match'] ?? '')
+      .split(',')
+      .some(v => v.trim().replace(/^W\//, '') === etag || v.trim() === '*')
+    return send(res, same ? 304 : 200, JSON_TYPE, same ? '' : body, DATA_CSP, { etag })
+  }
+  // One-time link codes: random, kept in memory, each good once for CODE_TTL_MS.
+  let codes = [] // { code, expires }, oldest first
+  let misses = [] // when a wrong code was tried
+  const issueCode = () => {
+    if (!writable) return ''
+    const now = clock()
+    codes = codes.filter(c => c.expires > now)
+    const code = randomBytes(16).toString('hex')
+    codes.push({ code, expires: now + CODE_TTL_MS })
+    if (codes.length > MAX_CODES) codes.splice(0, codes.length - MAX_CODES)
+    return code
+  }
+  // True once for a code that was issued and has not expired; it is spent at once.
+  // Every waiting code is compared, in constant time, whatever the first answer.
+  const takeCode = provided => {
+    const now = clock()
+    codes = codes.filter(c => c.expires > now)
+    let hit = -1
+    codes.forEach((c, i) => {
+      if (checkToken(provided, c.code)) hit = i
+    })
+    if (hit < 0) return false
+    codes.splice(hit, 1)
+    return true
+  }
+  // The board file is changed by one request at a time.
+  let queue = Promise.resolve()
+  const alone = job => {
+    const run = queue.then(job)
+    queue = run.catch(() => {})
+    return run
+  }
+  const today = () => {
+    const d = new Date()
+    return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
+  }
+  // Changes archive.md: `change` gets its text (null: no file) and answers the new
+  // text, or null for no change. Tries again when the file moved under it.
+  const changeArchive = async change => {
+    const file = join(root, ARCHIVE)
+    for (let i = 0; i < 3; i++) {
+      const before = await readWhole(file)
+      const after = change(before)
+      if (after === null || after === before || (await replaceFile(file, before, after))) return
+    }
+    throw new Error('archive.md keeps changing')
+  }
+  const failed = error => ({ status: WRITE_ERRORS[error] ?? 400, body: { error } })
+  // The change a /task/* request asks for: { status, body }.
+  const changeBoard = async (path, body) => {
+    const file = join(root, BOARD)
+    const before = await readWhole(file)
+    if (before === null) return failed(path === '/task/add' ? 'no-group' : 'no-task')
+    if (path === '/task/restore') {
+      const r = restoreTaskLine(before, body.line, body.raw)
+      if (!r.ok) return failed(r.error)
+      // Only a line that is in archive.md's Deleted can come back: this route must not
+      // be a way to write any task line. (A line already on the board needs no write.)
+      if (r.text === before) return { status: 200, body: { ok: true } }
+      const archived = await readWhole(join(root, ARCHIVE))
+      if (archived === null || removeDeleted(archived, body.raw) === null) return failed('no-task')
+      if (!(await replaceFile(file, before, r.text))) return failed('changed')
+      try {
+        await changeArchive(text => (text === null ? null : removeDeleted(text, body.raw)))
+      } catch (e) {
+        // The archive could not be updated: put the board back as it was.
+        await replaceFile(file, r.text, before).catch(() => {})
+        throw e
+      }
+      return { status: 200, body: { ok: true } }
+    }
+    if (path === '/task/status') {
+      const r = setTaskStatus(before, body.line, body.rev, body.status)
+      if (!r.ok) return failed(r.error)
+      if (r.text !== before && !(await replaceFile(file, before, r.text))) return failed('changed')
+      return { status: 200, body: { ok: true, task: parse(r.text).tasks.find(t => t.line === body.line) } }
+    }
+    if (path === '/task/add') {
+      const r = addTaskLine(before, body)
+      if (!r.ok) return failed(r.error)
+      if (!(await replaceFile(file, before, r.text))) return failed('changed')
+      return { status: 200, body: { ok: true, task: parse(r.text).tasks.find(t => t.line === r.line) } }
+    }
+    if (path === '/task/edit') {
+      const r = editTaskLine(before, body.line, body.rev, { title: body.title, owner: body.owner })
+      if (!r.ok) return failed(r.error)
+      if (r.text !== before && !(await replaceFile(file, before, r.text))) return failed('changed')
+      return { status: 200, body: { ok: true, task: parse(r.text).tasks.find(t => t.line === body.line) } }
+    }
+    // /task/delete: the line is kept in archive.md first, so it is never lost.
+    const r = deleteTaskLine(before, body.line, body.rev)
+    if (!r.ok) return failed(r.error)
+    await changeArchive(text => addDeleted(text ?? '', r.raw, today()))
+    let written = false
+    try {
+      written = await replaceFile(file, before, r.text)
+    } finally {
+      if (!written) await changeArchive(text => (text === null ? null : removeDeleted(text, r.raw))).catch(() => {})
+    }
+    if (!written) return failed('changed')
+    return { status: 200, body: { ok: true, removed: r.removed, raw: r.raw, dangling: r.dangling } }
+  }
+  // POST /task/edit, /task/delete, /task/restore, /task/status, /task/add: see the top of this file.
+  const taskRoute = async (req, res, host, path) => {
+    // Any other method, OPTIONS included, is refused with no CORS headers, so a
+    // web page's preflight never succeeds.
+    if (req.method !== 'POST') {
+      res.setHeader('allow', 'POST')
+      return send(res, 405, 'text/plain; charset=utf-8', 'Method not allowed')
+    }
+    if (!readKey) return json(res, 403, { error: 'read-only' })
+    const origin = req.headers.origin
+    const allowed =
+      checkToken(req.headers['x-planet-key'], readKey) &&
+      req.headers['x-planet-write'] === '1' &&
+      /^application\/json\s*(;|$)/i.test(String(req.headers['content-type'] || '')) &&
+      (origin === undefined || String(origin).toLowerCase() === `http://${host}`)
+    if (!allowed) return json(res, 403, { error: 'forbidden' })
+    const tooLarge = () => {
+      res.setHeader('connection', 'close')
+      return json(res, 413, { error: 'too-large' })
+    }
+    if (Number(req.headers['content-length']) > MAX_WRITE_BODY) return tooLarge()
+    const text = await readBody(req, MAX_WRITE_BODY, true)
+    if (text === null) return tooLarge()
+    let body = null
+    try {
+      body = JSON.parse(text)
+    } catch {
+      // not JSON: answered below
+    }
+    if (!body || typeof body !== 'object' || Array.isArray(body)) return json(res, 400, { error: 'bad-body' })
+    let done
+    try {
+      done = await alone(() => changeBoard(path, body))
+    } catch {
+      return json(res, 500, { error: 'write-failed' })
+    }
+    return json(res, done.status, done.body)
+  }
+  const onlyPost = (req, res) => {
+    if (req.method === 'POST') return false
+    res.setHeader('allow', 'POST')
+    send(res, 405, 'text/plain; charset=utf-8', 'Method not allowed')
+    return true
+  }
+  // POST /code: a one-time code for the module that started this server.
+  const codeRoute = (req, res) => {
+    if (onlyPost(req, res)) return
+    if (!checkToken(req.headers['x-planet-token'], token)) return send(res, 403, 'text/plain; charset=utf-8', 'Forbidden')
+    if (!writable) return json(res, 403, { error: 'read-only' })
+    return json(res, 200, { code: issueCode(), expiresInMs: CODE_TTL_MS })
+  }
+  // POST /pair: the page trades a code for the read key.
+  const pairRoute = async (req, res, host) => {
+    if (onlyPost(req, res)) return
+    if (!writable) return json(res, 403, { error: 'read-only' })
+    const origin = req.headers.origin
+    const allowed =
+      req.headers['x-planet-write'] === '1' &&
+      /^application\/json\s*(;|$)/i.test(String(req.headers['content-type'] || '')) &&
+      (origin === undefined || String(origin).toLowerCase() === `http://${host}`)
+    if (!allowed) return json(res, 403, { error: 'forbidden' })
+    const text = await readBody(req, 1024, true)
+    let body = null
+    try {
+      body = text === null ? null : JSON.parse(text)
+    } catch {
+      // not JSON: answered below
+    }
+    if (!body || typeof body !== 'object' || Array.isArray(body)) return json(res, 400, { error: 'bad-body' })
+    // A valid code always pairs, so wrong guesses cannot lock the page out. The limit
+    // does not stop guessing: after MAX_PAIR_FAILS wrong codes in a minute the answer to
+    // a wrong one is 429 instead of 401, which only slows a client that reads the status.
+    // What keeps a code safe is its size (128 bits) and its life (60 s, one use). Misses
+    // are counted after the body is read, so parallel connections are counted too.
+    if (takeCode(body.code)) return json(res, 200, { key: readKey })
+    const now = clock()
+    misses = misses.filter(m => m > now - PAIR_WINDOW_MS)
+    if (misses.length >= MAX_PAIR_FAILS) {
+      res.setHeader('retry-after', String(Math.ceil(PAIR_WINDOW_MS / 1000)))
+      return json(res, 429, { error: 'slow-down' })
+    }
+    misses.push(now)
+    return json(res, 401, { error: 'bad-code' })
+  }
   const readAllowed = req => !readKey || checkToken(req.headers['x-planet-key'], readKey)
-  return createServer(async (req, res) => {
+  const server = createServer(async (req, res) => {
     try {
       // Only this machine's own address as the Host: other names are refused,
       // so a web page cannot reach the board through DNS rebinding.
@@ -294,6 +605,9 @@ export function makeServer(root, { token = '', readKey = '', history = null, his
         finishedSeen = finished
         return send(res, 204, 'text/plain; charset=utf-8', '')
       }
+      if (path === '/code') return codeRoute(req, res)
+      if (path === '/pair') return await pairRoute(req, res, host)
+      if (['/task/edit', '/task/delete', '/task/restore', '/task/status', '/task/add'].includes(path)) return await taskRoute(req, res, host, path)
       if (req.method !== 'GET' && req.method !== 'HEAD') return send(res, 405, 'text/plain; charset=utf-8', 'Method not allowed')
       if (path === '/') {
         // A git checkout on Windows may give the file CRLF endings. The browser
@@ -306,11 +620,17 @@ export function makeServer(root, { token = '', readKey = '', history = null, his
         let body
         try {
           const model = parse(await readBoardText(join(root, BOARD)))
-          body = { project, updated: model.updated, groups: model.groups, tasks: model.tasks }
+          body = {
+            project,
+            updated: model.updated,
+            writable,
+            groups: model.groups.map(g => ({ name: g.name, goal: g.goal, kind: g.kind, next: nextLabel(g.name, g.tasks) })),
+            tasks: model.tasks,
+          }
         } catch {
-          body = { missing: true }
+          body = { missing: true, writable }
         }
-        return send(res, 200, 'application/json; charset=utf-8', JSON.stringify(body))
+        return tagged(req, res, JSON.stringify(body))
       }
       if (path === '/stats.json') {
         let body = stats ?? { available: false, reason: token ? 'no statistics yet' : 'statistics are off in this planet' }
@@ -321,13 +641,18 @@ export function makeServer(root, { token = '', readKey = '', history = null, his
             body = stats // the module's own statistics still stand
           }
         }
-        return send(res, 200, 'application/json; charset=utf-8', JSON.stringify(body))
+        return tagged(req, res, JSON.stringify(body))
       }
       return send(res, 404, 'text/plain; charset=utf-8', 'Not found')
     } catch {
       return send(res, 500, 'text/plain; charset=utf-8', 'Server error')
     }
   })
+  // Resolves when no board change is running (the program waits for it before it stops).
+  server.idle = () => queue.catch(() => {})
+  // A one-time code made here, for the program that opens its own link ('' when tasks cannot be read).
+  server.issueCode = issueCode
+  return server
 }
 
 // --push: sends stdin to POST /stats of a running planet and exits 0 when it took
@@ -343,6 +668,20 @@ export async function push(url, token, text) {
   }
 }
 
+// --code: asks a running planet for a one-time link code (the same secret as --push,
+// from the environment); '' when it gives none.
+export async function fetchCode(url, token) {
+  const safe = safeLocalUrl(url)
+  if (!safe || !token) return ''
+  try {
+    const res = await fetch(new URL('code', safe), { method: 'POST', headers: { 'x-planet-token': token } })
+    const body = res.ok ? await res.json() : null
+    return typeof body?.code === 'string' && /^[0-9a-f]{32}$/.test(body.code) ? body.code : ''
+  } catch {
+    return ''
+  }
+}
+
 async function readStdin() {
   let text = ''
   process.stdin.setEncoding('utf8')
@@ -355,8 +694,14 @@ if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.ur
   const at = process.argv.indexOf('--open-window')
   const pushAt = process.argv.indexOf('--push')
   const browserAt = process.argv.indexOf('--open-browser')
+  const codeAt = process.argv.indexOf('--code')
   if (pushAt >= 0) {
     push(process.argv[pushAt + 1] ?? '', process.env.PLANET_TOKEN ?? '', await readStdin()).then(ok => process.exit(ok ? 0 : 1))
+  } else if (codeAt >= 0) {
+    fetchCode(process.argv[codeAt + 1] ?? '', process.env.PLANET_TOKEN ?? '').then(code => {
+      if (!code) process.exit(1)
+      process.stdout.write(code, () => process.exit(0))
+    })
   } else if (browserAt >= 0) {
     openBrowser(process.argv[browserAt + 1] ?? '').then(ok => {
       if (!ok) console.error('planet: --open-browser needs a http://127.0.0.1:<port>/ address')
@@ -390,9 +735,17 @@ function main() {
   server.listen(opt.port, '127.0.0.1', () => {
     const url = `http://127.0.0.1:${server.address().port}/`
     console.log(`PLANET_URL ${url}`)
-    if (opt.open) void openBrowser(readKey ? `${url}#k=${readKey}` : url)
+    // With a key, the link carries a one-time code, never the key itself.
+    if (opt.open) void openBrowser(readKey ? `${url}#c=${server.issueCode()}` : url)
   })
-  const stop = () => process.exit(0)
+  // Stop once a board change in progress is finished (at most 3 s), so no temporary
+  // file is left behind.
+  let stopping = false
+  const stop = () => {
+    if (stopping) return
+    stopping = true
+    void Promise.race([server.idle(), new Promise(r => setTimeout(r, 3000))]).then(() => process.exit(0))
+  }
   process.on('SIGINT', stop)
   process.on('SIGTERM', stop)
   if (opt.watchStdin) {

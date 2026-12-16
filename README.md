@@ -1,7 +1,7 @@
 # BDH-STACK
 
 [![Licence: MIT](https://img.shields.io/badge/licence-MIT-blue.svg)](LICENSE)
-[![Version 0.17.0](https://img.shields.io/badge/version-0.17.0-informational.svg)](plugins/bdh-stack/.claude-plugin/plugin.json)
+[![Version 0.18.0](https://img.shields.io/badge/version-0.18.0-informational.svg)](plugins/bdh-stack/.claude-plugin/plugin.json)
 [![test](https://github.com/nabil-11/bdh-stack/actions/workflows/test.yml/badge.svg)](https://github.com/nabil-11/bdh-stack/actions/workflows/test.yml)
 
 A [Claude Code](https://code.claude.com) plugin that builds a virtual team for each project, plans its sprints and release, and shows the board live beside your chat.
@@ -16,7 +16,7 @@ Most AI teams are a fixed list of roles. BDH-STACK works in two steps:
 - A team picked for your project: only the core roles it needs, plus specialists hired from the web.
 - One owner per task, and a board of sprints in `.bdh-stack/tasks.md`.
 - A devil's advocate for any choice: `/bdh-stack:devil`.
-- A Team map pane beside the chat with one button that opens the planet window: the board drawn live as a planet.
+- A Team map pane beside the chat with one button that opens the planet window: the board live, with its team, tasks and cost, where you can start, finish, edit, add and delete tasks.
 - Fewer tokens: each request runs only the roles it needs, and `/bdh-stack:done` cleans up between tasks.
 
 ## Contents
@@ -64,7 +64,7 @@ You can skip `start`. If a project has no `.bdh-stack/project.md`, `team` writes
 
 1. **Start.** `/bdh-stack:start` builds the team, you OK it, and Sprint 1 is written to `.bdh-stack/tasks.md`. `/team-map` opens the Team map pane beside the chat. In later sessions it opens by itself.
 2. **Ask.** `/bdh-stack:team add password reset` picks a size, then runs only the roles the request needs. Owners build, `qa` checks, and `security` joins because sign-in is sensitive.
-3. **Watch the planet.** Press **Open planet window** in the pane. Tasks move from to do to done as the team works.
+3. **Watch the board.** Press **Open planet window** in the pane. Tasks move from to do to done as the team works, and you can change them there.
 4. **Read the report.** The main session answers by role: what each did, the test results, what is open, and what you must decide. Nothing is committed or pushed.
 5. **Close.** `/bdh-stack:done` ticks the board, reports uncommitted work, and gives you one line to run: `/clear` or `/compact`. After `/clear`, a short handoff comes back on its own.
 
@@ -118,7 +118,7 @@ For a large request, see [Sprints](#sprints). The team does not commit, push, me
 | `/bdh-stack:devil <choice>` | Argues the opposite side, finds bugs, and gives the best solution |
 | `/bdh-stack:done [what comes next]` | Closes a task or sprint, then tells you to run `/clear` or `/compact` |
 | `/team-map` | Opens the Team map pane: one button, **Open planet window** |
-| `/team-planet` | Opens the team planet in a small window, like a call window. `/team-planet full` opens the whole page in your browser |
+| `/team-planet` | Opens the planet window (Team, Tasks and Cost tabs) in a small window, like a call window. `/team-planet full` opens the whole page in your browser |
 | `/team-status` | Prints the board in the chat with no model call: progress, the next ready task, what is blocked, the current sprint's cost, tokens and time, and the git branch |
 | `/team-notify` | Checks the notifications in one step: on or off and why, the last 5, and a test toast |
 
@@ -160,25 +160,50 @@ If the team already covers the work, it stops without searching. A new agent joi
 
 ## Team map
 
-The Team map is a small pane beside the chat with one button, **Open planet window**. The planet window is where you see the board (`.bdh-stack/tasks.md`): what is done, what is next and what is stuck.
+The Team map is a small pane beside the chat with one button, **Open planet window**. The planet window is where you see the board (`.bdh-stack/tasks.md`): what is done, what is next and what is stuck, and where you can change it.
 
 **The pane.** It holds the button and nothing else, on every surface, the terminal included. A dim line appears under it only when there is something to say: that the window is opening, an error, or that the project has no `.bdh-stack/tasks.md` yet (run `/bdh-stack:start`). Minimised to a widget, it is the same button.
 
 **When it opens.** At the start of a session, if the project already has a board, the pane opens by itself. If the board is created later in the session, or you closed the pane, run `/team-map`. Close it with the pane's own close control in Claude Code.
 
-**The planet window.** Press **Open planet window**, or run `/team-planet`: a small window with no browser bars opens, like a call window, with the planet in it. It uses Edge or Chrome (Chromium on Linux) when you have one, and your default browser otherwise. `/team-planet full` opens the whole page in your normal browser. The window follows `tasks.md` every 2 seconds, so it stays live while the team works, and you can edit the board by hand and it follows. It needs `node` on your PATH. The page is served from your own machine (127.0.0.1 only) by a small server that Claude Code starts with the first press of the button or `/team-planet`, and stops when the session ends; the page loads nothing from the internet. Opening it again reuses the same address.
+**The planet window.** Press **Open planet window**, or run `/team-planet`: a small window with no browser bars opens, like a call window. It uses Edge or Chrome (Chromium on Linux) when you have one, and your default browser otherwise. `/team-planet full` opens the whole page in your normal browser. The window reads `tasks.md` every 2 seconds while you look at it (every 30 seconds while it is hidden), so it stays live while the team works, and you can edit the board by hand and it follows. It needs `node` on your PATH. The page is served from your own machine (127.0.0.1 only) by a small server that Claude Code starts with the first press of the button or `/team-planet`, and stops when the session ends; the page loads nothing from the internet. Opening it again reuses the same address.
 
-**Three tabs.** The window has three views, and the page remembers the last one you used. **Planet** draws the board as a planet: each workflow stage is a continent, each task a light (green ready, red blocked, grey done) and each running agent a satellite; click a light for details. **Workflow** lays the same tasks out as a tree in the order the team works (Decide, Plan, Build, Check, Ship), with lines for what blocks what, so you can follow what finishing one task frees. **Agents** is a map of the agent runs like Claude Code's own: the main session on the left and each run as a card grouped by sprint, with its time and tokens (running ones count up live); click a card for its model, token split and cost.
+**The header.** A ring with the percentage of the current sprint's tasks that are done, the sprint's name and goal, and a **Now** line: `Now:` with the task being worked on and its owner, `Next:` with the task to run next, or `All done.` The window shows the sprint with work in progress, else the first sprint with an open task. When the board has two or more sprints, a sprint picker lets you look at another one (open sprints and finished sprints are listed apart; **Current** goes back to the automatic choice). A button on the right switches the theme between Auto (follows your system), Light and Dark. The page remembers the theme, the sprint you picked and the last tab you used, in your browser only.
 
-**The planet link.** The link that Claude Code opens carries a key made for this one session of the server. The page keeps it for its own tab, takes it out of the address bar at once and sends it with every request for the board and the statistics, so another program on your machine that finds the port cannot read them. A link from an earlier session, or one you pasted without its key, shows "This planet link has expired": run `/team-planet` again. The bare address printed in the chat does not carry the key.
+**Three tabs.**
 
-**Statistics.** While the planet window is open, the server also serves `/stats.json`: the Claude model and effort level of the session and of each agent run (`bdh-stack:backend`, `bdh-stack:designer`, and so on), tokens used (input, output, cache read and cache write) and cost. Tokens and cost are added up for the session, per agent run, per role and, when an agent's description names a board task (`T3`, or a clear phrase of its title), per task, with the time the runs took; it never guesses a task. Tasks show the time and tokens of the agent runs whose description names the task's label (for example `S4-20 frontend scaffold` for the task `S4-20`; labels like `T3`, `S4-01`, `BE-3` and `#12` work, and a label that two tasks share counts only when one of them is still open). Finished runs are remembered as last read, because Claude Code drops an agent from its list when it ends, and per-project totals are kept across sessions. Costs are the estimate `/cost` shows, priced at list rates, not your bill. Everything stays on this machine: the numbers pass from Claude Code to the local server (127.0.0.1 only, guarded by a secret made for each run) and into Claude Code's own local store, and nothing is sent anywhere. The numbers are collected every 5 seconds whenever the project has a `.bdh-stack/tasks.md`, whether or not the planet window is open (the newest 200 runs of a session are kept in Claude Code's own store), and are sent to the planet server while it runs; the Agents tab refreshes as often while it is open. The costs are `/cost` estimates, never a bill, and a model with no known price makes the total read low (the tab says so). The effort level shows once the first request of the session has been made.
+- **Team** is an org chart by stage: Decide, Plan, Build, Check, Ship (see [Stages](#stages)). It shows only the roles that have tasks in the sprint. Each role shows whether it is Working, Ready, Blocked or Idle, the task it has to do next, how many of its tasks are done, and a number: its step in the run order. A chip, such as `+4 idle`, counts the core roles with no task in this sprint. Under the chart, **Order** lists the open tasks in the order the team should run them: the one in progress first, then ready ones, then blocked ones, and never a task before the open tasks it waits on. It lists the first 12.
+- **Tasks** lists each sprint, then the Backlog, as a fold-out list. The current sprint is open. Each task shows its state in plain words (To do, Working, Blocked, Done), its label, its title and its owner; a blocked task says what it waits on. Buttons on each task: **Start** (marks it `[~]`, ready tasks only), **Done** (ticks it), **Reopen** (a done task goes back to to do), **Edit** (the title and the owner) and **Delete**. **Add task** at the bottom of a sprint or the Backlog takes a title, an owner and, if you want, what it waits on; in a sprint, the task gets the next label (`S5-11`) on its own.
+- **Cost** shows the estimated cost of this session, the cost per sprint (up to eight bars, only for sprints that have a cost), the agents running now with how long each has run, and one line with how much of the context and of your usage limits is used (when Claude Code reports them).
+
+**What you see.** Every task has one state, with a shape and a word, never colour alone:
+
+| State | Shape | Means |
+| --- | --- | --- |
+| To do | Ring | Ready: nothing it waits on is open |
+| Working | Play | Marked `[~]` on the board |
+| Blocked | Lock | Waits on an open task or on something you must do |
+| Done | Check | Ticked `[x]` |
+
+**Keys.**
+
+| Key | What it does |
+| --- | --- |
+| `1`, `2`, `3` | Go to Team, Tasks or Cost (not while you type in a field) |
+| Left, Right | Move between the tabs while the tab strip has focus |
+| `Esc` | Close an open Edit or Add task form |
+
+**Changing tasks.** Start, Done, Reopen, Edit, Delete and Add task write to `.bdh-stack/tasks.md` for you, so the board stays the one place the team reads. Each change rewrites the file in one step. If the line changed since the window read it (you or the team edited it by hand), the window says "This task changed, review it" and writes nothing. **Delete** asks you first. The line is kept in `.bdh-stack/archive.md` under `## Deleted`, and for 10 seconds a toast offers **Undo**, which puts the line back where it was. If other tasks were waiting on the deleted one, the toast names them. A window opened without its link from Claude (a bare address) can read nothing and change nothing.
+
+**The planet link.** The link that Claude Code opens carries a one-time code (`#c=`), good for 60 seconds and one use. The page trades it at once for a key made for this one session of the server, takes the code out of the address bar, and sends the key with every request, so another program on your machine that finds the port cannot read or change the board. The key itself is never in a link or in text Claude shows. A link that was already used, is older than 60 seconds or comes from an earlier session shows "This link was already used or expired": run `/team-planet` again. The address printed in the chat when no window could be opened is a fresh link of the same kind. It works once, for 60 seconds.
+
+**Notifications.** In the window, a short toast tells you when a task becomes done or blocked, or a sprint is finished. Claude Code also shows its own toast (6 seconds) when something changes on the board: a task became ready, a task became blocked, an agent run finished (with its time and tokens), or a sprint finished. A task that becomes done does not notify by itself. Examples: `Ready: S3-02`, `Done: S3-01 backend · 6m 10s · 67k tokens`. The first load is silent, so you only hear about changes after that. Changes are batched into one toast, and there is at most one toast every 10 seconds. Some surfaces (such as the VS Code extension) may not draw plugin toasts, and a toast is held while a pane opened to hold toasts (a dialog) is shown. Run `/team-notify` to check it: it shows whether notifications are on and why, the last 5 notifications with their time, and sends a test toast. To turn it off, add the line `Notifications: off` to `.bdh-stack/project.md`, or set the environment variable `BDH_NOTIFY` to `0`, `false`, `off` or `no` (any case). A `Notifications: off` line inside a fenced code block does not count. This switch is for Claude Code's toasts; the toasts in the window stay.
+
+**Statistics.** While the planet server runs, it also serves `/stats.json`, which feeds the Cost tab and which other tools can read with the same key. It holds the Claude model and effort level of the session and of each agent run (`bdh-stack:backend`, `bdh-stack:designer`, and so on), tokens used (input, output, cache read and cache write) and cost. Tokens and cost are added up for the session, per agent run, per role and, when an agent's description names a board task (`T3`, or a clear phrase of its title), per task, with the time the runs took; it never guesses a task. A task's runs are those whose description names its label (for example `S4-20 frontend scaffold` for the task `S4-20`; labels like `T3`, `S4-01`, `BE-3` and `#12` work, and a label that two tasks share counts only when one of them is still open). Of all this, the window shows only the session cost, the cost per sprint, the agents running now, and the context and limits line; the rest is in `/stats.json`. Finished runs are remembered as last read, because Claude Code drops an agent from its list when it ends, and per-project totals are kept across sessions. Costs are the estimate `/cost` shows, priced at list rates, not your bill, and a model with no known price makes the total read low. Everything stays on this machine: the numbers pass from Claude Code to the local server (127.0.0.1 only, guarded by a secret made for each run) and into Claude Code's own local store, and nothing is sent anywhere. The numbers are collected every 5 seconds whenever the project has a `.bdh-stack/tasks.md`, whether or not the planet window is open (the newest 200 runs of a session are kept in Claude Code's own store), and are sent to the planet server while it runs; the Cost tab asks for them every 5 seconds while it is visible.
 
 **Past runs and overhead.** The planet server also reads Claude Code's own history of this project, read-only: the transcripts of earlier agents under `~/.claude/projects/<this project's folder>/<session>/subagents/` (or `$CLAUDE_CONFIG_DIR`). It writes nothing there, reads only on this machine, and skips a project with no history. It reads when it starts, at most once a minute after that, and again a few seconds after an agent finishes. For each agent it counts the tokens of its assistant messages (a message that shows up in several lines is counted once), the time from its first to its last line, its last model and whether it finished. The newest 2000 runs are kept, and a transcript over 50 MB is skipped. These runs say `source: "history"` in `/stats.json`, and a run Claude Code has also reported live keeps its live reading. **Their cost is unknown** (there is no price table), so the cost of imported runs is left empty rather than guessed; their tokens and time are counted.
 
-Each run counts in one place: its task, else the sprint its description names with no task label (`Plan Sprint 4: ...`, `S4 planning`), which is that sprint's overhead, else "unmatched". `/stats.json` adds `byGroup` (per board group: tasks, tasks with usage, runs, tokens, cost, time, with the group's sprint overhead included), `coverage` (how many tasks have at least one run), and `overhead` (`bySprint`, `unmatched`, and `mainChat`, the main conversation without its agents). A description naming several tasks ("Build S1-01..S1-05", "Backend S3-02, S3-03, S3-07"; a range names every task in it) is never split between them: when all the tasks are in one group, the run is that group's overhead, and when they are in several groups it is unmatched. Each run in `/stats.json` says `scope` (`task`, `sprint` or `unmatched`) and `labels` (the board labels its description named, at most 10).
-
-**Notifications.** Claude Code shows a short toast (6 seconds) when something changes on the board: a task became ready, a task became blocked, an agent run finished (with its time and tokens), or a sprint finished. A task that becomes done does not notify by itself. Examples: `Ready: S3-02`, `Done: S3-01 backend · 6m 10s · 67k tokens`. The first load is silent, so you only hear about changes after that. Changes are batched into one toast, and there is at most one toast every 10 seconds. Some surfaces (such as the VS Code extension) may not draw plugin toasts, and a toast is held while a pane opened to hold toasts (a dialog) is shown. Run `/team-notify` to check it: it shows whether notifications are on and why, the last 5 notifications with their time, and sends a test toast. To turn it off, add the line `Notifications: off` to `.bdh-stack/project.md`, or set the environment variable `BDH_NOTIFY` to `0`, `false`, `off` or `no` (any case). A `Notifications: off` line inside a fenced code block does not count.
+Each run counts in one place: its task, else the sprint its description names with no task label (`Plan Sprint 4: ...`, `S4 planning`), which is that sprint's overhead, else "unmatched". `/stats.json` adds `byGroup` (per board group: tasks, tasks with usage, runs, tokens, cost, time, with the group's sprint overhead included; the Cost tab's per-sprint bars come from its cost), `coverage` (how many tasks have at least one run), and `overhead` (`bySprint`, `unmatched`, and `mainChat`, the main conversation without its agents). A description naming several tasks ("Build S1-01..S1-05", "Backend S3-02, S3-03, S3-07"; a range names every task in it) is never split between them: when all the tasks are in one group, the run is that group's overhead, and when they are in several groups it is unmatched. Each run in `/stats.json` says `scope` (`task`, `sprint` or `unmatched`) and `labels` (the board labels its description named, at most 10).
 
 ### Stages
 
@@ -214,7 +239,7 @@ A sprint is a small batch of tasks with one goal and one thing it ships. Nothing
 1. `/bdh-stack:start` asks `team-lead` for the smallest first sprint that delivers something real, using only the roles on your team.
 2. `/bdh-stack:team <request>` sizes the request itself. Small is one clear change and goes straight to its owner, with no new sprint. Medium is one feature. Large is several features or sprints.
 3. For more than a couple of files, `team-lead` writes the tasks: the goal, the files, one owner, what it depends on, and how it is checked. A front-end page and its server code are two tasks, with the contract between them written in the plan.
-4. The main session saves them in `.bdh-stack/tasks.md`, and keeps tasks already marked done.
+4. The main session saves them in `.bdh-stack/tasks.md`, and keeps tasks already marked done. Each task line stays at 200 characters or less; the details go in `.bdh-stack/plan.md`. `team-lead` reads only the open sprint and the Backlog, not finished sprints.
 5. `/bdh-stack:team` with no request scans the project and adds what it finds to the Backlog, with evidence for each item.
 
 Each task has exactly one owner. If two roles seem to share a task, it is split.
@@ -244,9 +269,9 @@ Ships: a user can reset a forgotten password by email
 | `## Sprint <n>: <goal>` | A sprint, with its goal |
 | `Ships:` | What comes out of the sprint. `/bdh-stack:done` compares it with what shipped |
 | `- [ ]` and `- [x]` | To do and done |
-| `owner:` | The one role that does the task. It decides the stage on the map |
+| `owner:` | The one role that does the task. It decides the stage on the Team tab |
 | `evidence:` | A `file:line` or a command that shows why the task exists or how to check it |
-| `blocked by:` | The task or fact it waits on, or `nothing`. A task that names tasks waits until they are all done and then turns ready on its own, and the map shows `waits on ...`. Free text that names no task keeps it blocked |
+| `blocked by:` | The task or fact it waits on, or `nothing`. A task that names tasks waits until they are all done and then turns ready on its own, and the window shows `waits on ...`. Free text that names no task keeps it blocked |
 | `## Backlog` | Work found but not planned into a sprint |
 
 ### Close a sprint
@@ -255,11 +280,12 @@ Ships: a user can reset a forgotten password by email
 
 When it closes a sprint it also:
 
+- Moves the finished sprint to `.bdh-stack/archive.md`, so `tasks.md` keeps only open work.
 - Compares what shipped with the sprint's goal.
 - Checks `.bdh-stack/team.md` against the next sprint and proposes who can stop. It edits `team.md` only after your OK.
 - Runs `/bdh-stack:hire` if the next sprint needs knowledge nobody has.
 
-It then gives you one line to run. You run it yourself, because a plugin cannot run `/clear` or `/compact`.
+It also prints the `/bdh-stack:next` line for the next ready task, if there is one. Then it gives you one line to run. You run it yourself, because a plugin cannot run `/clear` or `/compact`.
 
 | What comes next | What to run |
 | --- | --- |
@@ -294,7 +320,7 @@ flowchart LR
 | Sign-off | Specialists marked `before release` | Must agree before shipping |
 | Review | `team-lead` | Compares `git status` and `git diff` with the plan, and lists what is missing, with `file:line` |
 
-Anything a check reports goes back to the task's owner. Then only that check runs again.
+Anything a check reports goes back to the task's owner. Then only that check runs again. A fix loop is capped at 2 rounds per check; if it still fails after the second, the team stops and asks you.
 
 ### The release role
 
@@ -319,13 +345,16 @@ Each project keeps its own files in `.bdh-stack/`:
 | `project.md` | Concept, audience, stack, checks, rules and release |
 | `team.md` | Who is on the team, why, and when they join |
 | `specialists/<role>.md` | The brief for each hired agent |
-| `tasks.md` | The board: sprints, tasks and owners |
+| `tasks.md` | The board: the open sprints, the Backlog, tasks and owners. A task line is 200 characters or less |
+| `plan.md` | The details behind the tasks: goal, files, contract |
+| `archive.md` | Finished sprints, moved here by `/bdh-stack:done`, and tasks you deleted in the planet window, under `## Deleted` |
 | `handoff.md` | A short note that comes back once after `/clear` |
 
-Commit these files so the team stays with the project, and add this line to `.gitignore`:
+Commit these files so the team stays with the project, and add these lines to `.gitignore` (the second is the short-lived file the planet window writes a change to before it replaces `tasks.md`):
 
 ```text
 .bdh-stack/handoff*.md
+.bdh-stack/.*.tmp
 ```
 
 ## How it saves tokens
@@ -381,7 +410,7 @@ node --test
 claude plugin validate .
 ```
 
-CI runs `node --test` on every push and pull request (`.github/workflows/test.yml`). The tests check that every agent and skill has valid frontmatter.
+`claude plugin validate .` is a local check you run yourself before pushing; CI runs only `node --test` on every push and pull request (`.github/workflows/test.yml`). The tests check that every agent and skill has valid frontmatter.
 
 People who install from GitHub get a new release only when `version` in `plugins/bdh-stack/.claude-plugin/plugin.json` changes. Bump it to release, and update the version badge above.
 

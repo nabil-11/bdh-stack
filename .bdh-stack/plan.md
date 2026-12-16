@@ -1,0 +1,27 @@
+# Plan details
+
+## Full task lines (moved from tasks.md on 2026-12-16)
+
+- [x] S2-04 Price imported history runs at list prices so sprint cost is complete — owner: backend — evidence: `plugins/bdh-stack/scripts/stats-model.js` historyRun costUsd null — blocked by: nothing
+- [x] S2-06 Add maxTurns to team-lead, release, security, researcher and ceo, and test that backend's 60 stops a run — owner: backend — evidence: `plugins/bdh-stack/agents/*.md`, a 111-turn backend run in apex-laravel — blocked by: nothing
+- [x] S3-01 Baseline from apex history: single-task backend run median 2.50M tokens (p75 4.36M), cache-write 95k, $0.82 — owner: researcher — evidence: .bdh-stack/measure/baseline.json — blocked by: nothing
+- [x] S3-03 Require short task lines in new plans (200 chars, details in plan.md) and make team-lead read only the open sprint and backlog — owner: backend — evidence: apex-laravel `tasks.md` 72 KB — blocked by: nothing
+- [x] S3-08 (superseded by S4) Neural pipeline view replaces the globe as the main planet tab; globe moves last — owner: designer — evidence: `plugins/bdh-stack/scripts/planet.html` globe hides tasks — blocked by: nothing
+- [x] S3-10 (superseded by S4) AI core and circuit bus views (prototype B and C) as tabs beside Pipeline; Earth stays — owner: designer — evidence: prototype artifact CfNEueNDArVGX5LHH6gM5v — blocked by: S3-08
+- [x] S4-01 board-model: give each task line, rev (sha1 of raw line, 8 hex) and evidence; add pure editTaskLine and deleteTaskLine — owner: backend — evidence: `board-model.js:34-101` — blocked by: nothing
+- [x] S4-02 planet.js: POST /task/edit, /task/delete, /task/restore with atomic write, 409 on stale rev, write guard, `writable` in board.json; deleted lines go to archive.md "Deleted" — owner: backend — evidence: `planet.js:297` 405 — blocked by: S4-01
+- [x] S4-04 New planet.html shell: header orb as sprint % ring, one Now line, tabs Team/Tasks/Cost, 360px first, theme tokens kept — owner: designer — evidence: `planet.html` 3 tabs, `tests/planet-page.test.js` — blocked by: nothing
+- [x] S4-05 Team tab: org chart in stage rows Decide/Plan/Build/Check/Ship, only roles with open-sprint tasks, idle roles folded, numbered run order — owner: designer — evidence: owner asks who does what, in what order — blocked by: S4-04
+- [x] S4-06 Tasks tab: one row per task, plain states To do/Working/Blocked (waits on X)/Done, Edit, Delete with confirm and 10 s Undo, 409 path — owner: designer — evidence: no task actions — blocked by: S4-04, S4-02
+- [x] S4-08 Remove globe, Workflow, Bus, Core, Pipeline, help dialog, sparkline, empty updatePill; toasts only done, blocked, sprint-done — owner: designer — evidence: README has no old view names, `tests/planet-page.test.js` — blocked by: S4-05, S4-06
+- [x] S4-09 Tests for edit, delete, restore: CRLF, BOM, fields kept, stale rev 409, bad title/owner, 403 without key or write header, failed write leaves file intact — owner: qa — evidence: no makeServer board test — blocked by: S4-02
+- [x] S5-11 Animate task changes: rows and org-chart nodes move between states and stages, a done burst, ring fill; no library, reduced motion respected — owner: designer — evidence: owner asked to see status changes animated — blocked by: nothing
+- [x] S5-07 Test plugin.json version equals README badge and README commands exist; plugin validate in CI or documented as local — owner: qa — evidence: `tests/readme.test.js` — blocked by: S5-03
+- [x] S5-10 One-time code in the planet link (#c=) that the page trades once for the key, so the fallback address works without showing the key — owner: backend — evidence: `register.tsx:428`, `:496`, `:506` now show a bare address that cannot load the board — blocked by: nothing
+- [ ] Decide whether to drop the stats.json fields the window no longer shows (byRole, byTask, coverage, overhead, allTime) in 0.19 — owner: ceo — evidence: `stats-model.js:260-269`, README /stats.json — blocked by: nothing
+- [ ] Test the paths no run has covered: a private starting-facts profile, a sprint closing through `/bdh-stack:done`, `hire` step 6, and Claude acting on the note restored after `/clear` — owner: qa — evidence: one test file (`tests/frontmatter.test.js`), one test file for hire and start, 0 real runs of `start` or `hire` — blocked by: nothing
+- [ ] Check whether `qa` edits only test files, because that limit is only an instruction — owner: security — evidence: `plugins/bdh-stack/agents/qa.md:4` allows Edit and Write — blocked by: nothing
+- [ ] Find out why `researcher` ran on Haiku in 2 runs when its file says Sonnet — owner: researcher — evidence: `plugins/bdh-stack/agents/researcher.md`, session transcripts — blocked by: nothing
+- [ ] Hold the LinkedIn posts with the install link until the repo can be installed by others — owner: commercial — evidence: the repo was private at the last check — blocked by: the clean install test
+- [ ] Check that the `turn.step` hook gives the effort level, `$.agent.list()` gives agent usage, and `$.store` keeps all-time totals in a real session — owner: researcher — evidence: `plugins/bdh-stack/hooks/register.tsx`, `scripts/stats-model.js`, untested in a session — blocked by: nothing
+- [ ] Link a T-label blocker across groups the same way title phrases already are, or document the difference — owner: backend — evidence: `plugins/bdh-stack/scripts/board-model.js` link(), QA run on 0.10.0 — blocked by: nothing

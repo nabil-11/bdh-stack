@@ -1,10 +1,11 @@
 // The team board (.bdh-stack/tasks.md) as data: a plain ES module with no
-// dependencies, so the planet page, its server and `node --test` can load it.
+// dependencies, so the planet page, its server, the hooks module and `node --test`
+// can load it.
 
 /**
  * @typedef {'ready' | 'blocked' | 'done'} Status
- * @typedef {{ id: number, label: string, title: string, owner: string, blockedBy: string, group: string, status: Status, deps: number[], unlinked: boolean, doing: boolean }} Task
- * @typedef {{ name: string, goal: string, kind: 'sprint' | 'backlog' | 'other', tasks: Task[] }} Group
+ * @typedef {{ id: number, label: string, title: string, owner: string, blockedBy: string, group: string, status: Status, deps: number[], unlinked: boolean, doing: boolean, line: number, rev: string, evidence: string }} Task
+ * @typedef {{ name: string, goal: string, kind: 'sprint' | 'backlog' | 'other', at: number, tasks: Task[] }} Group
  */
 
 // Longest line read; the board is a small hand-kept list.
@@ -41,7 +42,9 @@ export function parse(text) {
   let current = null
   // A leading BOM (some editors add one) must not hide the first heading.
   const body = String(text ?? '').replace(/^\uFEFF/, '')
-  for (const raw of body.split(/\r\n|\r|\n/)) {
+  const rows = body.split(/\r\n|\r|\n/)
+  for (let row = 0; row < rows.length; row++) {
+    const raw = rows[row] ?? ''
     // A line this long is not a board line; skipping it also keeps every pattern below linear.
     if (raw.length > MAX_LINE) continue
     // Captures are greedy on a line already trimmed at its end, then trimmed again:
@@ -52,8 +55,8 @@ export function parse(text) {
       const name = (heading[1] ?? '').trim()
       const sprint = /^sprint\s+(\d+)\s*[:\-—–]?\s*(.*)$/i.exec(name)
       current = sprint
-        ? { name: `Sprint ${sprint[1] ?? ''}`, goal: (sprint[2] ?? '').trim(), kind: 'sprint', tasks: [] }
-        : { name, goal: '', kind: /^backlog$/i.test(name) ? 'backlog' : 'other', tasks: [] }
+        ? { name: `Sprint ${sprint[1] ?? ''}`, goal: (sprint[2] ?? '').trim(), kind: 'sprint', at: row + 1, tasks: [] }
+        : { name, goal: '', kind: /^backlog$/i.test(name) ? 'backlog' : 'other', at: row + 1, tasks: [] }
       groups.push(current)
       continue
     }
@@ -65,12 +68,13 @@ export function parse(text) {
     const item = /^\s*[-*]\s+\[([ xX~])\]\s+(.*)$/.exec(line)
     if (!item) continue
     if (!current) {
-      current = { name: 'Tasks', goal: '', kind: 'other', tasks: [] }
+      current = { name: 'Tasks', goal: '', kind: 'other', at: 0, tasks: [] }
       groups.push(current)
     }
     const parts = (item[2] ?? '').trim().split(FIELD_SPLIT)
     let owner = 'unassigned'
     let blockedBy = ''
+    let evidence = ''
     for (const part of parts.slice(1)) {
       const field = /^([a-z][a-z -]*?):\s*([\s\S]*)$/i.exec(part)
       if (!field) continue
@@ -78,6 +82,7 @@ export function parse(text) {
       const value = (field[2] ?? '').trim()
       if (key === 'owner') owner = ownerOf(value)
       if (key === 'blocked by') blockedBy = value
+      if (key === 'evidence') evidence = value
     }
     // [ ] open, [x] done, [~] in progress: open (ready or blocked as ever) and `doing`.
     const done = item[1] !== ' ' && item[1] !== '~'
@@ -95,6 +100,9 @@ export function parse(text) {
       deps: [],
       unlinked: false,
       doing: item[1] === '~',
+      line: row + 1,
+      rev: lineRev(raw),
+      evidence,
     }
     current.tasks.push(task)
     tasks.push(task)
@@ -264,57 +272,6 @@ export function settle(tasks) {
   }
 }
 
-// Every task downstream of `id`: what finishing it eventually frees.
-/**
- * @param {Task[]} tasks
- * @param {number} id
- * @returns {Task[]}
- */
-export function downstream(tasks, id) {
-  /** @type {Task[]} */
-  const out = []
-  /** @param {number} i */
-  const walk = i =>
-    tasks.forEach(k => {
-      // The start task is never its own downstream, even in a cycle.
-      if (k.id !== id && k.deps.includes(i) && !out.includes(k)) {
-        out.push(k)
-        walk(k.id)
-      }
-    })
-  walk(id)
-  return out
-}
-
-// The workflow: every task sits in the stage of its owner, in the order the
-// team works (decide, plan, build, check, ship). Owners not listed build.
-export const STAGES = [
-  { key: 'decide', name: 'Decide', roles: ['ceo', 'commercial'], color: '#f4a259' },
-  { key: 'plan', name: 'Plan', roles: ['team-lead', 'researcher'], color: '#7aa2ff' },
-  { key: 'build', name: 'Build', roles: ['designer', 'backend', 'maker'], color: '#4fd1a5' },
-  { key: 'check', name: 'Check', roles: ['qa', 'security'], color: '#ef7fb0' },
-  { key: 'ship', name: 'Ship', roles: ['release'], color: '#c4b5fd' },
-]
-
-export const ROLE_NAME = {
-  ceo: 'CEO',
-  commercial: 'Commercial',
-  'team-lead': 'Team lead',
-  researcher: 'Researcher',
-  designer: 'Designer',
-  backend: 'Backend',
-  qa: 'QA',
-  security: 'Security',
-  release: 'Release',
-}
-
-/** @param {string} r */
-export const roleName = r =>
-  (Object.hasOwn(ROLE_NAME, r) ? ROLE_NAME[r] : null) ?? r.replace(/(^|[-_\s])(\w)/g, (_m, s, c) => (s ? ' ' : '') + c.toUpperCase())
-
-/** The stage of an owner; owners not listed build. @param {string} owner */
-export const stageOf = owner => STAGES.find(s => s.roles.includes(owner)) ?? STAGES[2]
-
 // ---------- Changes between two reads of the board ----------
 
 /**
@@ -395,4 +352,408 @@ export function diffBoard(prev, next) {
     if (was.length > 0 && !was.every(t => t.status === 'done')) sprints.push({ kind: 'sprint-done', group: g.name, total: g.tasks.length })
   }
   return [...sprints, ...ready, ...blocked]
+}
+
+// ---------- Changing the board file: edit, delete, restore ----------
+//
+// These work on the file's text and give the new text back; they read and write
+// no file. Only the line asked for changes: every other byte (line endings,
+// a BOM, other lines) stays as it was. A line is named by its number (1-based, as
+// `parse` counts) and its `rev`, so a line that changed since it was read is
+// refused ("changed") instead of overwritten.
+
+// sha1 written out here because the hooks module may import nothing but its own
+// files, so `node:crypto` is not an option. It only tells a changed line from an
+// unchanged one; it guards nothing secret.
+/** @param {Uint8Array} bytes */
+function sha1(bytes) {
+  const words = new Uint32Array((((bytes.length + 8) >> 6) + 1) * 16)
+  bytes.forEach((b, i) => {
+    words[i >> 2] = (words[i >> 2] ?? 0) | (b << (24 - (i % 4) * 8))
+  })
+  words[bytes.length >> 2] = (words[bytes.length >> 2] ?? 0) | (0x80 << (24 - (bytes.length % 4) * 8))
+  words[words.length - 1] = (bytes.length * 8) >>> 0
+  words[words.length - 2] = Math.floor(bytes.length / 0x20000000)
+  const h = [0x67452301, 0xefcdab89, 0x98badcfe, 0x10325476, 0xc3d2e1f0]
+  const w = new Uint32Array(80)
+  /** @param {number} x @param {number} n */
+  const rol = (x, n) => (x << n) | (x >>> (32 - n))
+  for (let at = 0; at < words.length; at += 16) {
+    for (let i = 0; i < 80; i++) w[i] = i < 16 ? (words[at + i] ?? 0) : rol((w[i - 3] ?? 0) ^ (w[i - 8] ?? 0) ^ (w[i - 14] ?? 0) ^ (w[i - 16] ?? 0), 1)
+    let [a, b, c, d, e] = h
+    for (let i = 0; i < 80; i++) {
+      const [f, k] =
+        i < 20 ? [(b & c) | (~b & d), 0x5a827999] : i < 40 ? [b ^ c ^ d, 0x6ed9eba1] : i < 60 ? [(b & c) | (b & d) | (c & d), 0x8f1bbcdc] : [b ^ c ^ d, 0xca62c1d6]
+      const t = (rol(a, 5) + f + e + k + (w[i] ?? 0)) >>> 0
+      e = d
+      d = c
+      c = rol(b, 30)
+      b = a
+      a = t
+    }
+    ;[a, b, c, d, e].forEach((v, i) => {
+      h[i] = ((h[i] ?? 0) + v) >>> 0
+    })
+  }
+  return h.map(v => v.toString(16).padStart(8, '0')).join('')
+}
+
+/** The first 8 hex digits of the sha1 of a raw line, without its line ending or a BOM. @param {string} raw */
+export function lineRev(raw) {
+  return sha1(new TextEncoder().encode(String(raw ?? ''))).slice(0, 8)
+}
+
+const TASK_LINE = /^(\s*[-*]\s+\[[ xX~]\]\s+)(.*)$/
+const FIELD_SPLIT_ALL = new RegExp(FIELD_SPLIT.source, 'gi')
+const MAX_TITLE = 200
+const MAX_OWNER = 40
+// What may not sit in a title or a restored line: line breaks and other control
+// characters (a tab is fine).
+const CONTROL = /[\u0000-\u0008\u000a-\u001f\u007f\u0085\u2028\u2029]/
+
+/**
+ * A file's text as lines, the line endings between them and a BOM, so it can be
+ * put back together exactly. `eols[i]` follows `lines[i]`; a file that ends with a
+ * line ending has an empty last line.
+ * @param {string} text
+ */
+function splitText(text) {
+  const t = String(text ?? '')
+  const bom = t.startsWith('\uFEFF') ? '\uFEFF' : ''
+  const pieces = t.slice(bom.length).split(/(\r\n|\r|\n)/)
+  return {
+    bom,
+    lines: pieces.filter((_p, i) => i % 2 === 0),
+    eols: pieces.filter((_p, i) => i % 2 === 1),
+  }
+}
+
+/**
+ * Puts lines in at `at`, each followed by the line ending of its neighbour, so the
+ * file's own endings (even mixed ones) are kept.
+ * @param {{ lines: string[], eols: string[] }} f
+ * @param {number} at
+ * @param {string[]} items
+ */
+function insertLines(f, at, items) {
+  const eol = f.eols[Math.min(at, f.eols.length - 1)] ?? f.eols[0] ?? '\n'
+  f.lines.splice(at, 0, ...items)
+  f.eols.splice(at, 0, ...items.map(() => eol))
+}
+
+/**
+ * Takes a line out with its line ending; the last line has none after it, so the
+ * one before it gives up its own.
+ * @param {{ lines: string[], eols: string[] }} f
+ * @param {number} at
+ */
+function removeLine(f, at) {
+  f.lines.splice(at, 1)
+  f.eols.splice(at < f.eols.length ? at : at - 1, 1)
+}
+
+/** @param {{ bom: string, lines: string[], eols: string[] }} f */
+function joinText(f) {
+  return f.bom + f.lines.map((l, i) => l + (f.eols[i] ?? '')).join('')
+}
+
+/**
+ * A task line cut the way `parse` cuts it: what comes before the fields (mark and
+ * spaces), the title, then each field with the " — " that leads it. Joined again
+ * it is the line.
+ * @param {string} raw
+ * @returns {{ head: string, title: string, fields: { sep: string, text: string }[], tail: string } | null}
+ */
+function cutTaskLine(raw) {
+  const trimmed = raw.trimEnd()
+  const item = TASK_LINE.exec(trimmed)
+  if (!item) return null
+  const rest = item[2] ?? ''
+  const cuts = [...rest.matchAll(FIELD_SPLIT_ALL)]
+  const first = cuts[0]
+  const title = first ? rest.slice(0, first.index) : rest
+  const fields = cuts.map((m, i) => ({ sep: m[0], text: rest.slice(m.index + m[0].length, cuts[i + 1]?.index ?? rest.length) }))
+  return { head: item[1] ?? '', title, fields, tail: raw.slice(trimmed.length) }
+}
+
+/** @param {NonNullable<ReturnType<typeof cutTaskLine>>} c */
+const pasteTaskLine = c => c.head + c.title + c.fields.map(f => f.sep + f.text).join('') + c.tail
+
+/** A new title is one line, 1-200 characters, and carries no " — name:" that would read as a field. @param {unknown} title */
+function validTitle(title) {
+  return typeof title === 'string' && title.trim().length > 0 && title.trim().length <= MAX_TITLE && !CONTROL.test(title) && !new RegExp(FIELD_SPLIT.source, 'i').test(` ${title} `)
+}
+
+/** @param {unknown} owner */
+const validOwner = owner => typeof owner === 'string' && owner.length <= MAX_OWNER && /^[a-z][a-z0-9:-]*$/.test(owner)
+
+/**
+ * Finds the task line a request names, checking its rev.
+ * @param {string[]} lines
+ * @param {unknown} line
+ * @param {unknown} rev
+ * @returns {{ ok: true, raw: string, at: number } | { ok: false, error: 'bad-body' | 'no-task' | 'changed' }}
+ */
+function findTask(lines, line, rev) {
+  if (typeof line !== 'number' || !Number.isInteger(line) || line < 1 || typeof rev !== 'string' || !/^[0-9a-f]{8}$/.test(rev)) return { ok: false, error: 'bad-body' }
+  const raw = lines[line - 1]
+  if (raw === undefined || raw.length > MAX_LINE || !TASK_LINE.test(raw.trimEnd())) return { ok: false, error: 'no-task' }
+  if (lineRev(raw) !== rev) return { ok: false, error: 'changed' }
+  return { ok: true, raw, at: line - 1 }
+}
+
+/**
+ * Changes the title and/or the owner of one task line. The title is the text after
+ * the label ("S4-01 "), or the whole text when there is no label. The mark, label,
+ * evidence, blocked by, other fields and line endings stay. An owner that the line
+ * does not have yet is added right after the title.
+ * @param {string} text the board file's text
+ * @param {number} line
+ * @param {string} rev
+ * @param {{ title?: unknown, owner?: unknown }} change
+ * @returns {{ ok: true, text: string, raw: string } | { ok: false, error: 'bad-body' | 'bad-title' | 'bad-owner' | 'no-task' | 'changed' }}
+ */
+export function editTaskLine(text, line, rev, change) {
+  const { title, owner } = change ?? {}
+  if (title === undefined && owner === undefined) return { ok: false, error: 'bad-body' }
+  if (title !== undefined && !validTitle(title)) return { ok: false, error: 'bad-title' }
+  if (owner !== undefined && !validOwner(owner)) return { ok: false, error: 'bad-owner' }
+  const file = splitText(text)
+  const found = findTask(file.lines, line, rev)
+  if (!found.ok) return found
+  const cut = cutTaskLine(found.raw)
+  if (!cut) return { ok: false, error: 'no-task' }
+  let expectFields = cut.fields.length
+  if (typeof title === 'string') {
+    const label = leadingLabel(cut.title)
+    const gap = label ? /^\s*/.exec(cut.title.slice(label.length))?.[0] || ' ' : ''
+    cut.title = label + gap + title.trim()
+  }
+  /** The text of the owner field that was set, to find it again below. */
+  let ownerText = ''
+  if (typeof owner === 'string') {
+    let at = -1
+    cut.fields.forEach((f, i) => {
+      if (/^owner\s*:/i.test(f.text)) at = i
+    })
+    const old = at >= 0 ? /^([a-z][a-z -]*?:)(\s*)/i.exec(cut.fields[at]?.text ?? '') : null
+    ownerText = `${old?.[1] ?? 'owner:'}${old?.[2] || ' '}${owner}`
+    if (at >= 0) cut.fields[at] = { sep: cut.fields[at]?.sep ?? ' — ', text: ownerText }
+    else {
+      cut.fields.unshift({ sep: ' — ', text: ownerText })
+      expectFields++
+    }
+  }
+  const next = pasteTaskLine(cut)
+  // Belt and braces: cut the new line again. It must still be one task whose title and
+  // fields are exactly what was set, or the title smuggled in something.
+  const again = cutTaskLine(next)
+  const ok =
+    next.length <= MAX_LINE &&
+    again !== null &&
+    again.title === cut.title &&
+    again.fields.length === expectFields &&
+    again.fields.every((f, i) => f.text === cut.fields[i]?.text)
+  if (!ok) return { ok: false, error: typeof title === 'string' ? 'bad-title' : 'bad-owner' }
+  file.lines[found.at] = next
+  return { ok: true, text: joinText(file), raw: next }
+}
+
+/**
+ * Removes one task line (and its line ending). Answers the line as it was, the
+ * task's label and title, and the labels of the other open tasks that still name
+ * it in "blocked by" (what the deletion leaves dangling; a task with no label is
+ * named by its title).
+ * @param {string} text
+ * @param {number} line
+ * @param {string} rev
+ * @returns {{ ok: true, text: string, raw: string, removed: { label: string, title: string }, dangling: string[] } | { ok: false, error: 'bad-body' | 'no-task' | 'changed' }}
+ */
+export function deleteTaskLine(text, line, rev) {
+  const file = splitText(text)
+  const found = findTask(file.lines, line, rev)
+  if (!found.ok) return found
+  const model = parse(text)
+  const gone = model.tasks.find(t => t.line === line)
+  if (!gone) return { ok: false, error: 'no-task' }
+  const dangling = gone.label
+    ? model.tasks.filter(t => t !== gone && t.status !== 'done' && labelsNamed(t.blockedBy, [gone.label]).includes(gone.label)).map(t => t.label || t.title)
+    : []
+  removeLine(file, found.at)
+  return { ok: true, text: joinText(file), raw: found.raw, removed: { label: gone.label, title: gone.title }, dangling }
+}
+
+/** A line fit to put back: one task line, at most 600 characters. @param {unknown} raw */
+export const isRestorable = raw => typeof raw === 'string' && raw.length <= 600 && /^[ \t]{0,8}[-*][ \t]+\[[ xX~]\]\s+\S/.test(raw) && !CONTROL.test(raw)
+
+/**
+ * Puts a deleted line back before line `line` (the end of the file when that is
+ * past it). A line that is already in the file is not added twice.
+ * @param {string} text
+ * @param {number} line
+ * @param {unknown} raw
+ * @returns {{ ok: true, text: string } | { ok: false, error: 'bad-body' }}
+ */
+export function restoreTaskLine(text, line, raw) {
+  if (typeof line !== 'number' || !Number.isInteger(line) || line < 1 || !isRestorable(raw)) return { ok: false, error: 'bad-body' }
+  const file = splitText(text)
+  if (file.lines.includes(/** @type {string} */ (raw))) return { ok: true, text: String(text) }
+  // A file that ends with a line ending has an empty last line: stay before it.
+  const end = file.lines.at(-1) === '' ? file.lines.length - 1 : file.lines.length
+  const at = Math.min(line - 1, end)
+  insertLines(file, at, [/** @type {string} */ (raw)])
+  return { ok: true, text: joinText(file) }
+}
+
+// ---------- Status and new tasks ----------
+
+const MARKS = { todo: ' ', doing: '~', done: 'x' }
+const MAX_BLOCKED = 120
+const ADDED_EVIDENCE = 'added in the planet window'
+
+/**
+ * Sets the mark of one task line: todo is [ ], doing [~], done [x]. Everything else
+ * on the line stays; a line that already has the mark (a [X] for done too) is left
+ * as it is.
+ * @param {string} text
+ * @param {number} line
+ * @param {string} rev
+ * @param {unknown} status
+ * @returns {{ ok: true, text: string, raw: string } | { ok: false, error: 'bad-body' | 'bad-status' | 'no-task' | 'changed' }}
+ */
+export function setTaskStatus(text, line, rev, status) {
+  if (typeof status !== 'string' || !Object.hasOwn(MARKS, status)) return { ok: false, error: 'bad-status' }
+  const file = splitText(text)
+  const found = findTask(file.lines, line, rev)
+  if (!found.ok) return found
+  const cut = cutTaskLine(found.raw)
+  if (!cut) return { ok: false, error: 'no-task' }
+  const mark = MARKS[/** @type {'todo' | 'doing' | 'done'} */ (status)]
+  const now = /\[([ xX~])\]/.exec(cut.head)?.[1] ?? ' '
+  if (now === mark || (mark === 'x' && now === 'X')) return { ok: true, text: String(text), raw: found.raw }
+  cut.head = cut.head.replace(/\[[ xX~]\]/, `[${mark}]`)
+  const next = pasteTaskLine(cut)
+  file.lines[found.at] = next
+  return { ok: true, text: joinText(file), raw: next }
+}
+
+/**
+ * The label the next task of a sprint group gets: "S5-11" when the highest label of
+ * "Sprint 5" is S5-10 (two digits at least); '' for any other group.
+ * @param {string} group the group's name
+ * @param {Array<{ label: string }>} tasks the tasks of that group
+ */
+export function nextLabel(group, tasks) {
+  const sprint = /^Sprint (\d{1,4})$/.exec(group)
+  if (!sprint) return ''
+  const re = new RegExp(`^s${sprint[1]}-(\\d{1,4})`, 'i')
+  let max = 0
+  for (const t of tasks) max = Math.max(max, Number(re.exec(t.label)?.[1] ?? 0))
+  return `S${sprint[1]}-${String(max + 1).padStart(2, '0')}`
+}
+
+/** A text for one field of a new line: one line, filled, up to `max` characters, no " — name:" in it. @param {unknown} v @param {number} max */
+const validField = (v, max) => typeof v === 'string' && v.trim().length > 0 && v.trim().length <= max && !CONTROL.test(v) && !new RegExp(FIELD_SPLIT.source, 'i').test(` ${v} `)
+
+/**
+ * Adds a task as the last task line of a group (named as parse names it). A sprint
+ * gets the next label, the backlog none. The line is
+ * "- [ ] <label> <title> — owner: <owner> — evidence: added in the planet window — blocked by: <blockedBy or nothing>".
+ * @param {string} text
+ * @param {{ group?: unknown, title?: unknown, owner?: unknown, blockedBy?: unknown }} change
+ * @returns {{ ok: true, text: string, raw: string, line: number } | { ok: false, error: 'bad-body' | 'bad-title' | 'bad-owner' | 'bad-blocked' | 'no-group' }}
+ */
+export function addTaskLine(text, change) {
+  const { group, title, owner, blockedBy } = change ?? {}
+  if (typeof group !== 'string') return { ok: false, error: 'bad-body' }
+  if (!validTitle(title)) return { ok: false, error: 'bad-title' }
+  if (!validOwner(owner)) return { ok: false, error: 'bad-owner' }
+  const blocked = blockedBy === undefined || blockedBy === null || (typeof blockedBy === 'string' && blockedBy.trim() === '') ? 'nothing' : blockedBy
+  if (!validField(blocked, MAX_BLOCKED)) return { ok: false, error: 'bad-blocked' }
+  const model = parse(text)
+  // A title that starts with a sprint-style label ("S5-01 dup") would give the line two
+  // labels; one that starts with a label the board already has would copy it. Other
+  // leading words ("MP3 player", "Q4 plan", "T2 fix") are ordinary titles.
+  const lead = leadingLabel(/** @type {string} */ (title).trim())
+  if (lead && (/^S\d+-\d+\b/i.test(lead) || model.tasks.some(t => t.label === lead.toLowerCase()))) return { ok: false, error: 'bad-title' }
+  const g = model.groups.find(x => x.name === group)
+  if (!g) return { ok: false, error: 'no-group' }
+  const file = splitText(text)
+  const label = nextLabel(g.name, g.tasks)
+  const raw = `- [ ] ${label ? label + ' ' : ''}${/** @type {string} */ (title).trim()} — owner: ${owner} — evidence: ${ADDED_EVIDENCE} — blocked by: ${/** @type {string} */ (blocked).trim()}`
+  if (raw.length > MAX_LINE) return { ok: false, error: 'bad-title' }
+  // After the group's last task; in a group with none, after its heading (and the blank line under it).
+  let at = g.tasks.length ? Math.max(...g.tasks.map(t => t.line)) : g.at
+  if (!g.tasks.length && file.lines[at] === '') at++
+  insertLines(file, at, [raw])
+  const next = joinText(file)
+  // Belt and braces: the new line must read back as one open task of that group.
+  const added = parse(next).tasks.find(t => t.line === at + 1)
+  if (!added || added.group !== g.name || added.status === 'done' || added.owner !== owner || added.title !== raw.slice(6).split(FIELD_SPLIT)[0]) return { ok: false, error: 'bad-title' }
+  return { ok: true, text: next, raw, line: at + 1 }
+}
+
+// ---------- The "Deleted" part of archive.md ----------
+
+const DELETED = /^##\s+Deleted\s*$/i
+const STAMP = ' — deleted: '
+
+/** The archive's line for a deleted task line: the line itself, then when. @param {string} raw @param {string} date */
+const deletedEntry = (raw, date) => `${raw.trimEnd()}${STAMP}${date}`
+
+/**
+ * Adds a deleted line under "## Deleted" in the archive's text, making the section
+ * (or the whole text) when it is missing. `date` is "YYYY-MM-DD".
+ * @param {string} archive
+ * @param {string} raw
+ * @param {string} date
+ */
+export function addDeleted(archive, raw, date) {
+  const file = splitText(archive)
+  const entry = deletedEntry(raw, date)
+  const lines = file.lines
+  const head = lines.findIndex(l => DELETED.test(l.trim()))
+  if (head < 0) {
+    // A new section at the end, before the empty last line a final line ending leaves.
+    const empty = lines.length === 1 && lines[0] === ''
+    const closed = lines.at(-1) === ''
+    const items = ['## Deleted', '', entry]
+    if (empty) items.unshift('# Team board archive', '')
+    else if (!(closed && lines.at(-2) === '')) items.unshift('')
+    if (!closed) items.push('')
+    insertLines(file, closed ? lines.length - 1 : lines.length, items)
+  } else {
+    let end = lines.findIndex((l, i) => i > head && /^##\s/.test(l))
+    if (end < 0) end = lines.length
+    let last = head
+    for (let i = head + 1; i < end; i++) if (lines[i]?.trim()) last = i
+    // After the last entry; or, in an empty section, after one blank line.
+    if (last > head) insertLines(file, last + 1, [entry])
+    else if (lines[head + 1] === '') insertLines(file, head + 2, [entry])
+    else insertLines(file, head + 1, ['', entry])
+    if (lines.at(-1) !== '') insertLines(file, lines.length, [''])
+  }
+  return joinText(file)
+}
+
+/**
+ * Takes the newest entry for a line out of "## Deleted"; null when there is none.
+ * @param {string} archive
+ * @param {string} raw
+ * @returns {string | null}
+ */
+export function removeDeleted(archive, raw) {
+  const file = splitText(archive)
+  const lines = file.lines
+  const head = lines.findIndex(l => DELETED.test(l.trim()))
+  if (head < 0) return null
+  const prefix = raw.trimEnd() + STAMP
+  let at = -1
+  for (let i = head + 1; i < lines.length && !/^##\s/.test(lines[i] ?? ''); i++) {
+    const l = lines[i] ?? ''
+    if (l.startsWith(prefix) && /^\d{4}-\d\d-\d\d\s*$/.test(l.slice(prefix.length))) at = i
+  }
+  if (at < 0) return null
+  removeLine(file, at)
+  return joinText(file)
 }

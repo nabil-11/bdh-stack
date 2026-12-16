@@ -1,2 +1,3 @@
 .bdh-stack/handoff*.md
 .bdh-stack/measure/
+.bdh-stack/.*.tmp

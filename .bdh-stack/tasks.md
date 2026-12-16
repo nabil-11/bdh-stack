@@ -2,43 +2,66 @@
 
 Finished sprints and closed items are in `.bdh-stack/archive.md`.
 
-Updated: 2026-12-15
+Updated: 2026-12-16
 
 ## Sprint 2: Launch gates and the receipt
 Ships: a clean install that works, the planet proven in a real chat, a sprint cost for every run, `/bdh-stack:status`, and safer agent limits, in 0.12.0
 - [ ] S2-01 Clean install test from the public URL, then start, team and done on a fresh project — owner: qa — evidence: `README.md` Install, never run — blocked by: the repo going public
 - [ ] S2-02 Prove the planet window in a real VS Code chat: button, tabs, stats after a reply — owner: qa — evidence: only tested headless — blocked by: nothing
 - [x] S2-03 Confirm the minimum Claude Code version for hooks modules and put it in the README — owner: researcher — evidence: `README.md` Install — blocked by: nothing
-- [x] S2-04 Price imported history runs at list prices so sprint cost is complete — owner: backend — evidence: `plugins/bdh-stack/scripts/stats-model.js` historyRun costUsd null — blocked by: nothing
+- [x] S2-04 Price imported history runs at list prices — owner: backend — evidence: `stats-model.js` historyRun — blocked by: nothing
 - [x] S2-05 Add `/team-status`: next task, blocked, cost per sprint, git state, no model call — owner: backend — evidence: no status command — blocked by: nothing
-- [x] S2-06 Add maxTurns to team-lead, release, security, researcher and ceo, and test that backend's 60 stops a run — owner: backend — evidence: `plugins/bdh-stack/agents/*.md`, a 111-turn backend run in apex-laravel — blocked by: nothing
+- [x] S2-06 Add maxTurns to five agents and test that backend stops at 60 — owner: backend — evidence: `agents/*.md` — blocked by: nothing
 - [x] S2-07 Add the keep-output-small rule and the label-first rule to every agent — owner: backend — evidence: Bash results up to 424k chars per run — blocked by: nothing
 - [x] S2-08 Test the new commands and rules — owner: qa — evidence: `tests/` — blocked by: S2-04, S2-05, S2-06, S2-07
 
 ## Sprint 3: Leaner runs
-Ships: `/bdh-stack:next` with an in-progress marker, short task lines, a fix-loop cap and sprint archiving, in 0.15.0
-- [x] S3-01 Baseline from apex history: single-task backend run median 2.50M tokens (p75 4.36M), cache-write 95k, $0.82 — owner: researcher — evidence: .bdh-stack/measure/baseline.json — blocked by: nothing
+Ships: `/bdh-stack:next` with an in-progress marker, short task lines, a fix-loop cap and sprint archiving, in 0.18.0
+- [x] S3-01 Baseline: single-task backend run median 2.50M tokens, $0.82 — owner: researcher — evidence: .bdh-stack/measure/baseline.json — blocked by: nothing
 - [x] S3-02 Add `/bdh-stack:next [label]`: one ready task, its line and contract only, label first, ticks it — owner: backend — evidence: owner retypes vague team requests — blocked by: S2-07
-- [ ] S3-03 Require short task lines in new plans (200 chars, details in plan.md) and make team-lead read only the open sprint and backlog — owner: backend — evidence: apex-laravel `tasks.md` 72 KB — blocked by: nothing
-- [ ] S3-04 Cap fix loops at 2 rounds, then stop and ask the owner — owner: backend — evidence: `skills/team/SKILL.md` Check step — blocked by: nothing
-- [ ] S3-05 Make done archive finished sprints and print the next `/bdh-stack:next` line — owner: backend — evidence: `skills/done/SKILL.md` — blocked by: S3-02
+- [x] S3-03 Short task lines (200 chars) and team-lead reads only open sprint and backlog — owner: backend — evidence: `agents/team-lead.md` — blocked by: nothing
+- [x] S3-04 Cap fix loops at 2 rounds, then stop and ask the owner — owner: backend — evidence: `skills/team/SKILL.md` Check step — blocked by: nothing
+- [x] S3-05 Make done archive finished sprints and print the next `/bdh-stack:next` line — owner: backend — evidence: `skills/done/SKILL.md` — blocked by: S3-02
 - [ ] S3-06 Set release and team-lead effort to medium, after the owner approves — owner: backend — evidence: `agents/release.md`, `agents/team-lead.md` — blocked by: nothing
-- [ ] S3-07 Re-run .bdh-stack/measure/base.mjs on runs after 0.15.0 (20+ single-task backend runs, no batched or 4h+ runs) and compare — owner: researcher — evidence: S3-01 — blocked by: S3-01, S3-02, S3-03
-- [ ] S3-08 Neural pipeline view replaces the globe as the main planet tab; globe moves last — owner: designer — evidence: `plugins/bdh-stack/scripts/planet.html` globe hides tasks — blocked by: nothing
-- [ ] S3-10 AI core and circuit bus views (prototype B and C) as tabs beside Pipeline; Earth stays — owner: designer — evidence: prototype artifact CfNEueNDArVGX5LHH6gM5v — blocked by: S3-08
-- [ ] S3-09 Test the neural pipeline view — owner: qa — evidence: `tests/` — blocked by: S3-08, S3-10
+- [ ] S3-07 Re-run .bdh-stack/measure/base.mjs on runs after 0.15.0 (20+ single-task backend runs, no batched or 4h+ runs) and compare — owner: researcher — evidence: S3-01 — blocked by: nothing
+- [x] S3-08 (superseded by S4) Neural pipeline view as the main tab — owner: designer — evidence: `planet.html` — blocked by: nothing
+- [x] S3-10 (superseded by S4) AI core and circuit bus views — owner: designer — evidence: prototype artifact — blocked by: S3-08
+- [x] S3-09 (superseded by S4) Test the neural pipeline view — owner: qa — evidence: `tests/` — blocked by: S3-08, S3-10
+
+## Sprint 4: A planet window anyone understands
+Ships: three tabs (Team, Tasks, Cost), an org chart of who does what in which order, and Edit and Delete on every task, and start, done and add from the window, in 0.18.0
+- [x] S4-01 board-model: line, rev, evidence per task; editTaskLine, deleteTaskLine — owner: backend — evidence: `board-model.js` — blocked by: nothing
+- [x] S4-02 POST /task/edit, /delete, /restore, atomic write, 409, write guard — owner: backend — evidence: `planet.js` routes — blocked by: S4-01
+- [x] S4-04 New planet.html shell: ring, Now line, tabs Team/Tasks/Cost, 360px first — owner: designer — evidence: `planet.html` — blocked by: nothing
+- [x] S4-05 Team tab: org chart by stage, active roles only, numbered run order — owner: designer — evidence: `planet.html` Team tab — blocked by: S4-04
+- [x] S4-06 Tasks tab: plain states, Edit, Delete with confirm and Undo — owner: designer — evidence: `planet.html` Tasks tab — blocked by: S4-04, S4-02
+- [x] S4-07 Cost tab: cost per sprint, running agents, context and limits as one line — owner: designer — evidence: `planet.html:344` Cost tab — blocked by: S4-04
+- [x] S4-08 Remove globe, Workflow, Bus, Core, Pipeline, help, sparkline — owner: designer — evidence: `tests/planet-page.test.js` — blocked by: S4-05, S4-06
+- [x] S4-09 Tests for edit, delete, restore — owner: qa — evidence: `tests/board-write.test.js` — blocked by: S4-02
+- [x] S4-10 Browser check at 360px and 1100px: tabs, keys, confirm, edit, undo, no external requests, CSP hash valid — owner: qa — evidence: planet.html untested — blocked by: S4-08
+- [x] S4-11 Review the write endpoints: DNS rebinding, cross-site POST, title injection, body cap, temp files — owner: security — evidence: first write path — blocked by: S4-02
+
+## Sprint 5: Clean, faster, current
+Ships: no dead files or code, a README that matches the window, lighter polling, in 0.18.x
+- [x] S5-01 Delete docs/prototypes/team-planet.html and the empty folder — owner: release — evidence: unreferenced, loads Google Fonts — blocked by: nothing
+- [x] S5-02 Commit or ignore plugins/bdh-stack/tsconfig.json — owner: release — evidence: untracked — blocked by: nothing
+- [x] S5-03 README: new tabs, Next up, keyboard table, task actions; bump version — owner: release — evidence: README names old tabs — blocked by: S4-08
+- [x] S5-04 ETag/304 on /board.json and slower polling when hidden — owner: backend — evidence: `planet.js:394-400`, `planet.html:512-514` — blocked by: S4-08
+- [x] S5-05 Remove exports in stats-model.js and board-model.js that no view reads, with their tests — owner: backend — evidence: old views gone — blocked by: S4-08
+- [x] S5-06 Make restore-handoff.js safe to fail, with a temp-folder test — owner: backend — evidence: `restore-handoff.js:7-10` — blocked by: nothing
+- [x] S5-11 Animate task changes: morph, slide, pulse, burst, ring fill — owner: designer — evidence: `planet.html` motion block — blocked by: nothing
+- [x] S5-07 Test version, README commands and role table — owner: qa — evidence: `tests/readme.test.js` — blocked by: S5-03
+- [x] S5-08 Mark done/start and Add task from the window, if the owner approves — owner: designer — evidence: owner asked for needed features — blocked by: S4-06
+- [x] S5-09 Contrast, keyboard and reduced-motion pass on the new page — owner: qa — evidence: tokens promise 4.5:1 — blocked by: S4-08
+- [x] S5-10 One-time link code (#c=) instead of the key in links — owner: backend — evidence: `planet.js` /pair, `register.tsx` — blocked by: nothing
 
 ## Backlog
-- [ ] Test the paths no run has covered: a private starting-facts profile, a sprint closing through `/bdh-stack:done`, `hire` step 6, and Claude acting on the note restored after `/clear` — owner: qa — evidence: one test file (`tests/frontmatter.test.js`), no parser, planet or handoff tests, 0 real runs of `start` or `hire` — blocked by: nothing
-- [ ] Check whether `qa` edits only test files, because that limit is only an instruction — owner: security — evidence: `plugins/bdh-stack/agents/qa.md:4` allows Edit and Write — blocked by: nothing
-- [ ] Find out why `researcher` ran on Haiku in 2 runs when its file says Sonnet — owner: researcher — evidence: `plugins/bdh-stack/agents/researcher.md`, session transcripts — blocked by: nothing
+- [ ] Decide whether to drop unshown stats.json fields in 0.19 — owner: ceo — evidence: `stats-model.js:260-269` — blocked by: nothing
+- [ ] Test uncovered paths: private profile, done closing a sprint, hire step 6, note after /clear — owner: qa — evidence: 0 real runs of start or hire — blocked by: nothing
+- [ ] Check whether qa edits only test files — owner: security — evidence: `agents/qa.md:4` allows Edit and Write — blocked by: nothing
+- [ ] Find out why researcher ran on Haiku in 2 runs — owner: researcher — evidence: `agents/researcher.md`, transcripts — blocked by: nothing
 - [ ] Flip the repo to public on GitHub — owner: ceo — evidence: owner-only action — blocked by: nothing
-- [ ] Hold the LinkedIn posts with the install link until the repo can be installed by others — owner: commercial — evidence: the repo was private at the last check — blocked by: the clean install test
-- [ ] Fix the README where it contradicts the code: Next up at line 187, task lookup at line 208, and the `Frees N` line in the What you see table — owner: release — evidence: `README.md:162` vs `:187`, `:208` — blocked by: Unblock a task by itself
-- [ ] Run `claude plugin validate` in CI, or say in the README that it is a local check — owner: release — evidence: `.github/workflows/test.yml:15`, `.bdh-stack/project.md` Full check — blocked by: nothing
-- [ ] Test that the `plugin.json` version equals the README badge, that every command the README names exists, and that the README role table matches each agent's `model:` — owner: qa — evidence: `tests/frontmatter.test.js:147` checks only semver — blocked by: nothing
-- [ ] Make `restore-handoff.js` safe to fail, and test it with a temp project folder — owner: backend — evidence: `plugins/bdh-stack/scripts/restore-handoff.js:7-10` has no try/catch — blocked by: nothing
-- [ ] Keep, label or remove `docs/prototypes/team-planet.html` before the repo goes public — owner: release — evidence: `docs/prototypes/team-planet.html:7` loads Google Fonts, nothing links to it — blocked by: nothing
-- [ ] Check that the `turn.step` hook gives the effort level, `$.agent.list()` gives agent usage, and `$.store` keeps all-time totals in a real session — owner: researcher — evidence: `plugins/bdh-stack/hooks/register.tsx`, `scripts/stats-model.js`, untested in a session — blocked by: nothing
+- [ ] Hold the LinkedIn posts until others can install the repo — owner: commercial — evidence: repo private at last check — blocked by: the clean install test
+- [ ] Check turn.step effort, $.agent.list() usage and $.store totals in a real session — owner: researcher — evidence: `register.tsx` — blocked by: nothing
 - [ ] Test the planet window opening on macOS and Linux — owner: qa — evidence: `plugins/bdh-stack/scripts/planet.js` browser commands are only unit-tested — blocked by: nothing
-- [ ] Link a T-label blocker across groups the same way title phrases already are, or document the difference — owner: backend — evidence: `plugins/bdh-stack/scripts/board-model.js` link(), QA run on 0.10.0 — blocked by: nothing
+- [ ] Link a T-label blocker across groups like title phrases, or document it — owner: backend — evidence: `board-model.js` link() — blocked by: nothing

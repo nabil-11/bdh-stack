@@ -96,7 +96,6 @@ type ParsedBoard = { tasks: ReadonlyArray<{ id: number; label: string; title: st
 export function diffBoard(prev: ParsedBoard | null | undefined, next: ParsedBoard | null | undefined): BoardEvent[]
 export function finishedRuns(prev: Record<string, Run> | Run[] | null | undefined, next: Record<string, Run> | Run[] | null | undefined): FinishedRun[]
 export function toastText(events: ReadonlyArray<BoardEvent>, runs: ReadonlyArray<FinishedRun>): string | null
-export function notificationsOff(text: unknown): boolean
 export function notificationsOffLine(text: unknown): number
 export function notifyState(projectMd: unknown, env: unknown): { on: boolean; why: 'project' | 'env' | 'default'; line: number; env: string }
 export type Note = { at: number; text: string }

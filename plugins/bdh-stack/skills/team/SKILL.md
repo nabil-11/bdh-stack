@@ -34,7 +34,7 @@ Label first: when you launch an agent for a board task, its `description` starts
 
 ## The board
 
-Save it to `.bdh-stack/tasks.md`, keeping tasks already marked done:
+Save it to `.bdh-stack/tasks.md`, keeping tasks already marked done. Keep each new task line to 200 characters or less, and put the details in `.bdh-stack/plan.md`:
 
 ```markdown
 # Team board
@@ -93,7 +93,7 @@ Use only the roles the request needs. At every size, the owner's agent does the 
 8. **Check:** once, after the last build task. `qa` for every code change. `security` for any change to sign-in, tokens, sessions, permissions, webhooks, payments, personal data or secrets.
 9. **Before shipping:** `release`, then the specialists marked `before release`, then `team-lead` reviews against the plan.
 
-Fix anything a check reports through its owner, then run only that check again.
+Fix anything a check reports through its owner, then run only that check again. Fix loops are capped at 2 rounds per check. If it still fails after the second round, stop and ask the owner what to do.
 
 If an agent hits its turn limit, its work comes back partial. Resume it once with `SendMessage`, and tell it to finish and report. If it stops again, show the user what is done and what is left.
 

@@ -25,8 +25,8 @@ You are the team lead.
 
 ## How you plan
 
-1. Read the relevant code and `.bdh-stack/tasks.md` first. Never plan from assumptions you could check.
-2. For each task give: goal, files, owner, depends on, and how it is verified (a test name, a command, or a manual step).
+1. Read the relevant code and `.bdh-stack/tasks.md` first. In `tasks.md` read only the open sprint and the Backlog, not finished sprints. Never plan from assumptions you could check.
+2. For each task give: goal, files, owner, depends on, and how it is verified (a test name, a command, or a manual step). A task line on the board is 200 characters or less. Put the details in `.bdh-stack/plan.md`.
 3. Keep ownership clean. A front-end page and its server code are two tasks, with the contract between them written in the plan.
 4. Turn the requirements in `project.md` into checks on the tasks they affect.
 5. Flag: data migrations, permission gaps, breaking changes, and anything needing a user decision.

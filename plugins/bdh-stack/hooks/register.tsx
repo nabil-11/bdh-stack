@@ -273,9 +273,9 @@ function startPlanet($: any, root: string): Promise<string> {
       let said = ''
       let err = ''
       try {
-        // Two secrets, made for this run: one lets the hooks push statistics, the
-        // other lets the page read the board and statistics. They are hex, so the
-        // read key can ride in the link's hash.
+        // Two secrets, made for this run: one lets the hooks push statistics (and ask
+        // for link codes), the other lets the page read the board and statistics. The
+        // read key never goes in a link: the page trades a one-time code for it.
         planetToken = `${crypto.randomUUID()}${crypto.randomUUID()}`.replace(/-/g, '')
         planetReadKey = `${crypto.randomUUID()}${crypto.randomUUID()}`.replace(/-/g, '')
         const child = $.process.spawn({
@@ -324,15 +324,36 @@ function startPlanet($: any, root: string): Promise<string> {
   ])
 }
 
-// The planet's links: the address with this run's read key in the hash (the page
-// moves it out of the address bar at once). The bare address is what is shown.
-const miniLink = (url: string) => `${url}#mini&k=${planetReadKey}`
-const fullLink = (url: string) => `${url}#k=${planetReadKey}`
+// The planet's links: the address with a one-time code in the hash (good for 60 s and
+// one use; the page trades it for the read key and clears it from the address bar). The
+// read key is never in a link, so it is never in text Claude shows. The code comes from
+// `planet.js --code`, with the run's secret in its environment. Null when none could be made.
+async function planetLink($: any, url: string, mini = false): Promise<string | null> {
+  try {
+    const r = await $.process.run(['node', `${$.plugin.root}/scripts/planet.js`, '--code', url], {
+      env: { PLANET_TOKEN: planetToken },
+      timeoutMs: 8000,
+    })
+    const code = typeof r.stdout === 'string' ? r.stdout.trim() : ''
+    if (r.exitCode === 0 && /^[0-9a-f]{32}$/.test(code)) return `${url}#${mini ? 'mini&' : ''}c=${code}`
+  } catch {
+    // no code: the caller says so
+  }
+  return null
+}
+
+// What to tell the user when no window opened: a fresh link they can open by hand
+// (it works once, for 60 s), or the bare address when no code could be made.
+async function handLink($: any, url: string): Promise<string> {
+  const link = await planetLink($, url)
+  return link ? `${link} (works once, for 60 seconds)` : `${url} (could not make a link that opens the board; try /team-planet again)`
+}
 
 // Everything is opened by `planet.js`, which checks the address (http://127.0.0.1
 // only) and starts the browser without a shell. The module itself never starts a
 // browser, so an address can not run a command.
-async function planetOpen($: any, flag: '--open-window' | '--open-browser', link: string): Promise<boolean> {
+async function planetOpen($: any, flag: '--open-window' | '--open-browser', link: string | null): Promise<boolean> {
+  if (!link) return false
   try {
     const r = await $.process.run(['node', `${$.plugin.root}/scripts/planet.js`, flag, link], { timeoutMs: 10000 })
     return r.exitCode === 0
@@ -342,13 +363,13 @@ async function planetOpen($: any, flag: '--open-window' | '--open-browser', link
 }
 
 // The full page in the default browser. False when none could be started.
-const openInBrowser = ($: any, url: string) => planetOpen($, '--open-browser', fullLink(url))
+const openInBrowser = async ($: any, url: string) => planetOpen($, '--open-browser', await planetLink($, url))
 
 // The call-style window: a small chromeless app window with the compact planet
 // (`#mini`). If that fails, the old way: the full page in the default browser.
 // Says which one it was, or that neither opened.
 async function openPlanetWindow($: any, url: string): Promise<'window' | 'browser' | 'none'> {
-  if (await planetOpen($, '--open-window', miniLink(url))) return 'window'
+  if (await planetOpen($, '--open-window', await planetLink($, url, true))) return 'window'
   return (await openInBrowser($, url)) ? 'browser' : 'none'
 }
 
@@ -425,7 +446,7 @@ async function openFromPane($: any) {
   try {
     const url = await startPlanet($, await $.session.root())
     const how = await openPlanetWindow($, url)
-    note = how === 'window' ? '' : how === 'browser' ? `Opened in your browser: ${url}` : `Could not open a window. Open this link yourself: ${fullLink(url)}`
+    note = how === 'window' ? '' : how === 'browser' ? `Opened in your browser: ${url}` : `Could not open a window. Open this address yourself: ${await handLink($, url)}`
   } catch (e) {
     note = `Could not start the planet: ${e instanceof Error ? e.message : String(e)}`
   } finally {
@@ -493,7 +514,7 @@ export const register: Register = on => {
         return {
           text: (await openInBrowser($, url))
             ? `Planet opened in your browser: ${url}`
-            : `Could not open a browser. Open this link yourself: ${fullLink(url)}`,
+            : `Could not open a browser. Open this address yourself: ${await handLink($, url)}`,
         }
       }
       const how = await openPlanetWindow($, url)
@@ -503,7 +524,7 @@ export const register: Register = on => {
             ? `Planet window opened: ${url} (/team-planet full for the whole page)`
             : how === 'browser'
               ? `Planet opened in your browser: ${url}`
-              : `Could not open a window. Open this link yourself: ${fullLink(url)}`,
+              : `Could not open a window. Open this address yourself: ${await handLink($, url)}`,
       }
     } catch (e) {
       return { text: `Could not start the planet: ${e instanceof Error ? e.message : String(e)}. It needs node on your PATH.` }

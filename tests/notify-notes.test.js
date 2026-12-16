@@ -13,7 +13,7 @@ test('notificationsOffLine gives the line number, and ignores fenced blocks', as
   assert.strictEqual(m.notificationsOffLine('```\nNotifications: off\n```\n'), 0);
   assert.strictEqual(m.notificationsOffLine('\uFEFFNotifications: off'), 1);
   assert.strictEqual(m.notificationsOffLine(null), 0);
-  assert.strictEqual(m.notificationsOff('a\r\nNotifications: off\r\n'), true);
+  assert.strictEqual(m.notificationsOffLine('a\r\nNotifications: off\r\n') > 0, true);
 });
 
 test('notifyState: the project line wins, then the variable, else on', async () => {

@@ -192,19 +192,19 @@ test('notificationsOff variants', async () => {
   const [, s] = await load();
   const yes = [/*bom*/'Notifications: off', '- notifications: OFF', '> Notifications: off', '* Notifications : off', '  Notifications: off  ', 'x\r\nNotifications: off\r\ny'];
   const no = ['Notifications: offline', 'Notifications: on', 'Notifications: off, please', 'Notifications: of', 'No Notifications: off', '## Notifications: off', '1. Notifications: off', '- **Notifications**: off', 'Notifications: off # reason'];
-  for (const t of yes) assert.equal(s.notificationsOff(t), true, JSON.stringify(t));
-  for (const t of no) assert.equal(s.notificationsOff(t), false, JSON.stringify(t));
+  for (const t of yes) assert.equal(s.notificationsOffLine(t) > 0, true, JSON.stringify(t));
+  for (const t of no) assert.equal(s.notificationsOffLine(t) > 0, false, JSON.stringify(t));
 });
 
 test('notificationsOff inside a fenced code block does not count', async () => {
   const [, s] = await load();
   const md = 'Example:\n```\nNotifications: off\n```\n';
-  assert.equal(s.notificationsOff(md), false, 'a code block example switches notifications off');
+  assert.equal(s.notificationsOffLine(md) > 0, false, 'a code block example switches notifications off');
 });
 
 test('notificationsOff with a BOM before the first line', async () => {
   const [, s] = await load();
-  assert.equal(s.notificationsOff('\uFEFFNotifications: off\r\n'), true);
+  assert.equal(s.notificationsOffLine('\uFEFFNotifications: off\r\n') > 0, true);
 });
 
 test('a run without description and role still reads cleanly', async () => {

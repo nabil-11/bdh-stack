@@ -143,19 +143,10 @@ test('titles with HTML, quotes and emoji are kept as plain text', async () => {
   assert.equal(t.status, 'ready');
 });
 
-test('cyclic blocked-by terminates; downstream and self-reference stay finite', async () => {
-  const { parse, downstream } = await load();
+test('cyclic blocked-by terminates and self-reference stays finite', async () => {
+  const { parse } = await load();
   const { tasks } = parse('## S\n- [ ] T1 a — owner: qa — blocked by: T2\n- [ ] T2 b — owner: qa — blocked by: T1\n- [ ] T3 c — owner: qa — blocked by: T3\n');
   assert.deepEqual(tasks.map(t => t.deps), [[2], [1], []]);
-  const out = downstream(tasks, 1);
-  assert.ok(out.length <= tasks.length);
-  assert.ok(out.some(t => t.id === 2));
-});
-
-test('downstream of a task in a cycle does not list the task itself', async () => {
-  const { parse, downstream } = await load();
-  const { tasks } = parse('## S\n- [ ] T1 a — blocked by: T2\n- [ ] T2 b — blocked by: T1\n');
-  assert.ok(!downstream(tasks, 1).some(t => t.id === 1));
 });
 
 test('a very long run of spaces parses fast (no quadratic backtracking)', async () => {
@@ -174,21 +165,18 @@ test('a very long run of spaces parses fast (no quadratic backtracking)', async 
   assert.deepEqual(b.tasks.map(t => t.title), ['ok']);
 });
 
-test('role names and owners named like Object members stay plain text', async () => {
-  const { roleName, parse } = await load();
-  assert.equal(roleName('constructor'), 'Constructor');
-  assert.equal(roleName('qa'), 'QA');
+test('owners named like Object members stay plain text', async () => {
+  const { parse } = await load();
   assert.equal(parse('- [ ] a — owner: toString\n').tasks[0].owner, 'tostring');
 });
 
 test('300 tasks in a chain parse and walk quickly', async () => {
-  const { parse, downstream } = await load();
+  const { parse } = await load();
   let text = '## S\n';
   for (let i = 1; i <= 300; i++) text += `- [ ] T${i} step ${i} — owner: qa — blocked by: ${i > 1 ? 'T' + (i - 1) : 'nothing'}\n`;
   const t0 = Date.now();
   const { tasks } = parse(text);
   assert.equal(tasks.length, 300);
-  assert.equal(downstream(tasks, 1).length, 299);
   assert.ok(Date.now() - t0 < 2000);
 });
 
@@ -337,7 +325,7 @@ test('an open task that waits on itself or in a cycle stays blocked', async () =
 });
 
 test('[~] is an open task in progress: doing, with its status computed as before', async () => {
-  const { parse, downstream } = await load();
+  const { parse } = await load();
   const { tasks, groups } = parse(
     '## Sprint 1: Go\n- [x] S1-01 One — owner: backend — blocked by: nothing\n- [~] S1-02 Two — owner: backend — blocked by: S1-01\n- [ ] S1-03 Three — owner: qa — blocked by: S1-02\n- [~] S1-04 Four — owner: qa — blocked by: legal\n',
   );
@@ -345,7 +333,6 @@ test('[~] is an open task in progress: doing, with its status computed as before
   assert.deepEqual(tasks.map(t => t.status), ['done', 'ready', 'blocked', 'blocked']);
   assert.equal(groups[0].tasks.length, 4);
   assert.equal(tasks[1].title, 'S1-02 Two');
-  assert.deepEqual(downstream(tasks, 2).map(t => t.label), ['s1-03']);
 });
 
 test('a [~] task is not done: it keeps its dependents blocked, and ticking it frees them', async () => {

@@ -112,10 +112,10 @@ test('notifier: first look silent, batch, 10 s cooldown with pending kept, 60 s 
 
 test('notifier: nothing shown or kept while off; notificationsOff reads project.md', async () => {
   const [, s] = await load();
-  assert.equal(s.notificationsOff('# P\nnotifications: OFF\n'), true);
-  assert.equal(s.notificationsOff('- Notifications:  off \r\nx'), true);
-  assert.equal(s.notificationsOff('Notifications: on\nnotifications off in prose'), false);
-  assert.equal(s.notificationsOff(undefined), false);
+  assert.equal(s.notificationsOffLine('# P\nnotifications: OFF\n') > 0, true);
+  assert.equal(s.notificationsOffLine('- Notifications:  off \r\nx') > 0, true);
+  assert.equal(s.notificationsOffLine('Notifications: on\nnotifications off in prose') > 0, false);
+  assert.equal(s.notificationsOffLine(undefined) > 0, false);
   const n = s.createNotifier();
   const a = board('- [ ] S1-01 A — owner: backend — blocked by: nothing');
   const b2 = board('- [x] S1-01 A — owner: backend — blocked by: nothing');

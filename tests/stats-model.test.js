@@ -316,14 +316,15 @@ test('the read key: /board.json and /stats.json need it, / does not, and the pag
     assert.match(csp, /script-src 'sha256-[A-Za-z0-9+/=]+'/);
     assert.ok(!/script-src[^;]*unsafe-inline/.test(csp));
     for (const d of ["frame-ancestors 'none'", "base-uri 'none'", "form-action 'none'"]) assert.ok(csp.includes(d), d);
-    // The hash is the hash of the page's one inline script, and the page has no inline handler.
-    const script = /<script>([\s\S]*?)<\/script>/.exec(html)[1];
-    assert.ok(csp.includes(`sha256-${require('crypto').createHash('sha256').update(script, 'utf8').digest('base64')}`));
+    // Every inline script is hashed in the CSP, and the page has no inline handler.
+    const inline = [...html.matchAll(/<script>([\s\S]*?)<\/script>/g)].map(m => m[1]);
+    assert.ok(inline.length >= 1);
+    assert.equal((html.match(/<script/g) || []).length, inline.length, 'every script is inline');
+    for (const script of inline) assert.ok(csp.includes(`sha256-${require('crypto').createHash('sha256').update(script, 'utf8').digest('base64')}`));
     // A Windows checkout gives planet.html CRLF endings, and the browser hashes the
     // script with LF: the page must be served with LF so the hash matches.
     assert.ok(!html.includes('\r'), 'the page is served with LF endings');
-    assert.equal((html.match(/<script/g) || []).length, 1);
-    assert.ok(!/\son[a-z]+\s*=/i.test(html.replace(/<script>[\s\S]*?<\/script>/, '')), 'inline event handler');
+    assert.ok(!/\son[a-z]+\s*=/i.test(html.replace(/<script>[\s\S]*?<\/script>/g, '')), 'inline event handler');
     // The push token still works, and localhost is not a Host the server answers to.
     assert.equal((await fetch(`${base}/stats`, { method: 'POST', headers: { 'x-planet-token': 'f'.repeat(32) }, body: JSON.stringify({ available: true }) })).status, 204);
     const http = require('http');
@@ -520,9 +521,9 @@ test('keepNewest holds the newest MAX_RUNS runs of a stored record', async () =>
   assert.deepEqual(keepNewest(null), {});
 });
 
-test('planet.html keeps exactly one inline script and no inline event handlers or javascript: links', () => {
+test('planet.html has only inline scripts, no inline event handlers or javascript: links', () => {
   const html = require('fs').readFileSync(path.join(__dirname, '..', 'plugins', 'bdh-stack', 'scripts', 'planet.html'), 'utf8');
-  assert.equal((html.match(/<script[\s>]/gi) || []).length, 1);
+  assert.ok((html.match(/<script[\s>]/gi) || []).length >= 1);
   assert.doesNotMatch(html, /<script\s[^>]*src=/i);
   assert.doesNotMatch(html, /<[a-z][^>]*\son[a-z]+\s*=/i);
   assert.doesNotMatch(html, /javascript:/i);
