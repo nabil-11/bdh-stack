@@ -74,3 +74,10 @@ Ships: a three.js planet with bloom on the Team tab, Workflow and Bus back as vi
 - [ ] Check turn.step effort, $.agent.list() usage and $.store totals in a real session — owner: researcher — evidence: `register.tsx` — blocked by: nothing
 - [ ] Test the planet window opening on macOS and Linux — owner: qa — evidence: `plugins/bdh-stack/scripts/planet.js` browser commands are only unit-tested — blocked by: nothing
 - [ ] Link a T-label blocker across groups like title phrases, or document it — owner: backend — evidence: `board-model.js` link() — blocked by: nothing
+
+## Sprint 7: The command globe
+Ships: a clearer 3D Team screen (stages as sectors of the planet, roles on its face, hand-offs as meteor lines, one gold next ring), in 0.20.0
+
+- [x] S7-01 Pick the metaphor with the CEO, designer, 3D advisor and devil — owner: ceo — evidence: command globe, rings dropped — blocked by: nothing
+- [x] S7-02 Rebuild world() in planet.html: sectors, hubs with state shapes and task moons, hand-off tubes with meteors, gold next ring, label rules — owner: designer — evidence: screenshots at 1400x900 and 440x620 — blocked by: S7-01
+- [x] S7-03 README Team text and version 0.20.0 — owner: release — evidence: README.md, plugin.json — blocked by: S7-02

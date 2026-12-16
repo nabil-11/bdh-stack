@@ -309,8 +309,8 @@ dialog .acts{display:flex;gap:8px;justify-content:flex-end}
 .world canvas:active{cursor:grabbing}
 .world::after{content:"";position:absolute;inset:0;pointer-events:none;z-index:1;background:repeating-linear-gradient(0deg,rgba(255,255,255,.015) 0 1px,transparent 1px 3px)}
 .wlead{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:1;overflow:visible}
-.wlead path{fill:none;stroke:rgba(140,200,255,.45);stroke-width:1}
-.wlead circle{fill:var(--acc)}
+.wlead path{fill:none;stroke:rgba(140,200,255,.4);stroke-width:1}
+.wlead path.g{stroke:rgba(251,191,36,.7)}
 .wlab{position:absolute;inset:0;pointer-events:none;z-index:2;overflow:hidden}
 .wl{--wc:var(--done);position:absolute;left:0;top:0;pointer-events:auto;display:grid;grid-template-columns:auto 1fr;grid-template-rows:auto auto;column-gap:8px;align-items:center;
   padding:6px 12px 6px 8px;max-width:210px;text-align:left;color:var(--ink);
@@ -323,23 +323,31 @@ dialog .acts{display:flex;gap:8px;justify-content:flex-end}
 .wl .num{position:absolute;right:6px;top:5px;font-size:9.5px;padding:0 5px;background:transparent;border-color:var(--wc);color:var(--wc)}
 .wl.s-doing{--wc:var(--doing)}.wl.s-todo{--wc:var(--ready)}.wl.s-blocked{--wc:var(--blocked)}
 .wl.s-doing,.wl:hover,.wl.hot,.wl:focus-visible{border-color:rgba(56,214,245,.7);box-shadow:0 0 18px rgba(56,214,245,.3)}
-.wl:has(.num) b{padding-right:22px}
-.wst{position:absolute;left:0;top:0;font:600 10.5px var(--font);letter-spacing:.22em;text-transform:uppercase;color:rgba(130,220,245,.75);text-shadow:0 0 10px rgba(56,214,245,.6);white-space:nowrap;margin:-7px 0 0 -24px;will-change:transform}
-.whud{position:absolute;left:14px;top:14px;z-index:3;width:210px;padding:12px 14px;display:grid;gap:7px;pointer-events:none;
+.wl .nxk{position:absolute;right:6px;top:4px;font:700 9px var(--mono);letter-spacing:.12em;color:#fbbf24;text-shadow:0 0 8px rgba(251,191,36,.7)}
+.wl.nx{border-color:rgba(251,191,36,.75);box-shadow:0 0 18px rgba(251,191,36,.25)}.wl.nx b{padding-right:38px}
+.wl.min{grid-template-rows:auto;padding:3px 10px 3px 5px;border-radius:99px;clip-path:none;opacity:.88}.wl.min i{display:none}.wl.min .av{grid-row:auto;width:20px;height:20px}.wl.min b{font-size:11.5px;color:var(--ink2)}
+.wl.min:hover,.wl.min.hot,.wl.min:focus-visible{opacity:1}
+.wst{position:absolute;left:0;top:0;display:flex;align-items:center;gap:5px;font:600 10.5px var(--font);letter-spacing:.2em;text-transform:uppercase;text-shadow:0 0 10px currentColor;white-space:nowrap;transform-origin:0 0;translate:-50% 0;will-change:transform}
+.wst b{display:grid;place-items:center;width:16px;height:16px;border-radius:50%;border:1px solid currentColor;font:600 9.5px var(--mono);letter-spacing:0}
+.wst.off{opacity:.38}
+.whud{position:absolute;left:14px;top:14px;z-index:3;width:auto;min-width:150px;padding:12px 14px;display:grid;gap:7px;pointer-events:none;
   background:linear-gradient(160deg,rgba(14,22,40,.82),rgba(7,11,22,.7));border:1px solid rgba(120,200,255,.2);border-radius:14px;backdrop-filter:blur(10px)}
 .whud::before,.whud::after{content:"";position:absolute;width:9px;height:9px;border:1.5px solid var(--acc);opacity:.7}
 .whud::before{left:-1px;top:-1px;border-right:0;border-bottom:0;border-radius:6px 0 0 0}
 .whud::after{right:-1px;bottom:-1px;border-left:0;border-top:0;border-radius:0 0 6px 0}
-.whud .wt{font:600 10px var(--font);letter-spacing:.2em;text-transform:uppercase;color:var(--acc)}
+.whud .wbig{font:600 44px/1 var(--disp);letter-spacing:-.02em;color:#e8fbff;text-shadow:0 0 18px rgba(56,214,245,.55)}.whud .wbig small{font-size:20px;margin-left:2px;color:var(--acc)}
+.whud .wsub{font-size:12px;color:var(--ink2)}.whud .wsub b{color:var(--ink);font-family:var(--mono)}
 .whud .wn{font:600 18px/1.2 var(--disp);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .whud dl{display:grid;grid-template-columns:1fr auto;gap:3px 10px;margin:0}
 .whud dt{font:600 10px var(--font);letter-spacing:.14em;text-transform:uppercase;color:var(--mute)}
 .whud dd{margin:0;font:500 12px var(--mono);text-align:right}
 .whud .pb{height:3px;border-radius:3px;background:rgba(120,160,220,.18);overflow:hidden}
 .whud .pb i{display:block;height:100%;background:linear-gradient(90deg,var(--acc),var(--acc2));box-shadow:0 0 8px var(--acc)}
-.wchips{display:none}
+.wchips{display:flex;gap:5px;flex-wrap:wrap}
+.wchips .chip{height:22px;padding:0 8px;background:rgba(7,11,24,.72);border-color:rgba(120,200,255,.25);color:var(--ink)}
 .lg{position:absolute;left:14px;bottom:12px;z-index:3;display:flex;flex-wrap:wrap;gap:4px 14px;font-size:11px;color:var(--ink2);pointer-events:none}
 .lg span{display:flex;align-items:center;gap:5px}.lg .ico{width:12px;height:12px}
+.lg .nxi{width:11px;height:11px;border-radius:50%;border:2px dashed #fbbf24}.lg .ln{width:16px;height:2px;border-radius:2px;background:#38d6f5;box-shadow:0 0 6px #38d6f5}.lg .ln.r{background:repeating-linear-gradient(90deg,#ff6b7a 0 4px,transparent 4px 7px);box-shadow:none}.lg .mo{display:flex;gap:2px}.lg .mo i{width:4px;height:4px;border-radius:50%;background:#dfffef}.lg .mo i+i+i{background:rgba(120,140,170,.6)}
 .wtools{position:absolute;right:14px;top:14px;z-index:3;display:flex;gap:6px}
 .wbtn{display:inline-flex;align-items:center;gap:6px;background:rgba(7,11,24,.72);border:1px solid rgba(120,200,255,.3);color:var(--ink);border-radius:99px;padding:4px 12px;font-size:12px;font-weight:500;min-height:32px;backdrop-filter:blur(6px)}
 .wbtn.sq{width:32px;padding:0;justify-content:center}
@@ -373,11 +381,11 @@ dialog .acts{display:flex;gap:8px;justify-content:flex-end}
   #toasts{bottom:72px;gap:4px}.toast{padding:6px 10px;gap:8px;font-size:13px}
   .ptitle .q{font-size:15px}
   .world{margin-top:-10px;height:clamp(300px,58vh,520px)}
-  .whud{width:auto;right:110px;padding:0;background:none;border:0;backdrop-filter:none;gap:6px}
-  .whud::before,.whud::after,.whud .wt,.whud dl,.whud .pb{display:none}
-  .whud .wn{font-size:15px;text-shadow:0 0 10px rgba(56,214,245,.5)}
-  .wchips{display:flex;gap:5px;flex-wrap:wrap}
-  .wchips .chip{height:22px;padding:0 8px;background:rgba(7,11,24,.72);border-color:rgba(120,200,255,.25);color:var(--ink)}
+  .whud{min-width:0;right:110px;padding:0;background:none;border:0;backdrop-filter:none;gap:4px;grid-template-columns:auto 1fr;align-items:center;column-gap:10px}
+  .whud::before,.whud::after{display:none}
+  .whud .wbig{font-size:30px;grid-row:1/span 2}.whud .wbig small{font-size:14px}
+  .wl.min{padding:2px}.wl.min b{display:none}.wl.min .av{width:22px;height:22px;font-size:8.5px}
+  .wst{font-size:9.5px;letter-spacing:.12em;gap:3px}.wst b{width:14px;height:14px}
   .lg,.whint{display:none}
   .wcard{bottom:12px}
   .wl{max-width:150px;padding:4px 9px 4px 6px}.wl .av{width:18px;height:18px;font-size:8px}.wl b{font-size:11.5px}.wl i{font-size:10px}
@@ -440,9 +448,9 @@ dialog .acts{display:flex;gap:8px;justify-content:flex-end}
       <svg class="wlead" id="wlead" aria-hidden="true"></svg>
       <div class="wlab" id="wlab"></div>
       <div class="whud" id="whud" aria-hidden="true"></div>
-      <div class="wtools"><button class="wbtn sq" type="button" id="wspin" aria-label="Pause rotation"></button><button class="wbtn sq" type="button" id="wreset" aria-label="Reset the camera"><svg class="ico" aria-hidden="true"><use href="#i-reset"/></svg></button><button class="wbtn" type="button" id="wview">Chart view</button></div>
-      <p class="lg" aria-hidden="true"><span class="s-doing"><svg class="ico"><use href="#i-doing"/></svg>Working</span><span class="s-todo"><svg class="ico"><use href="#i-todo"/></svg>Ready</span><span class="s-blocked"><svg class="ico"><use href="#i-blocked"/></svg>Blocked</span><span class="s-idle"><svg class="ico"><use href="#i-idle"/></svg>Idle</span></p>
-      <p class="whint" aria-hidden="true">Drag to turn · scroll to zoom · double-click to reset</p>
+      <div class="wtools"><button class="wbtn sq" type="button" id="wspin" aria-label="Pause the motion"></button><button class="wbtn sq" type="button" id="wreset" aria-label="Reset the camera"><svg class="ico" aria-hidden="true"><use href="#i-reset"/></svg></button><button class="wbtn" type="button" id="wview">Chart view</button></div>
+      <p class="lg" aria-hidden="true"><span class="s-doing"><svg class="ico"><use href="#i-doing"/></svg>Working</span><span class="s-todo"><svg class="ico"><use href="#i-todo"/></svg>Ready</span><span class="s-blocked"><svg class="ico"><use href="#i-blocked"/></svg>Blocked</span><span class="s-idle"><svg class="ico"><use href="#i-done"/></svg>Done</span><span><i class="nxi"></i>Next</span><span><i class="mo"><i></i><i></i><i></i></i>Tasks (lit = done)</span><span><i class="ln"></i>Hand-off</span><span><i class="ln r"></i>Waiting</span></p>
+      <p class="whint" aria-hidden="true">Drag to tilt · scroll to zoom · double-click to reset</p>
       <div class="wcard" id="wcard" hidden></div>
     </div>
     <div id="tb"></div>
@@ -740,10 +748,10 @@ async function fetchStats(){if(sBusy||expired||document.hidden)return;sBusy=true
   try{const r=await api('/stats.json',sTag);if(denied(r))expire();else if(r.ok){const tx=await r.text();sTag=r.headers.get('etag')||'';if(tx!==sText||!sTried){sText=tx;S=JSON.parse(tx);sTried=true;renderCostTab()}}}catch{}
   sBusy=false}
 
-// ---- 3D Team view (three.js and its bloom add-ons, served from /vendor, never a CDN). The planet is the sprint: its hex-grid continents fill from the south
-// and the ring round its equator fills as tasks are done. Each stage (Decide, Plan, Build, Check, Ship) is a glowing orbit band, each agent a satellite on it
-// that shows its state (ring, rotating dashes, octagon) and how much of its own work is done (the outer arc). Packets fly along the run order. Done bursts,
-// start flares, blocked shocks and a sprint-done wave play the board's changes. Drag turns it, the wheel or a pinch zooms. ----
+// ---- 3D Team view (three.js and its bloom add-ons, served from /vendor, never a CDN). The planet is the sprint: its sea of done work rises from the south.
+// Its face holds the five stages as sectors, Decide on the left to Ship on the right, and each role is a hub on its stage that shows its state by its shape,
+// its tasks as moons round it. Glowing tubes are the hand-offs between roles: a meteor runs down them when work can move, and stalls half way when it is blocked.
+// One gold ring marks the next task. Done bursts, start flares, blocked shocks and a sprint-done wave play the board's changes. Drag tilts it, the wheel or a pinch zooms. ----
 let W3=null,VIEW='3d';try{if(localStorage.getItem('bdh-planet-view')==='chart')VIEW='chart'}catch{}
 const WS={on:false,raf:0,frame:null};
 // three r187 needs WebGL2.
@@ -760,8 +768,8 @@ function world(THREE,FX3){
   const S3=new THREE.Scene(),cam=new THREE.PerspectiveCamera(42,1,.1,900),V=(x,y,z)=>new THREE.Vector3(x||0,y||0,z||0),now=()=>performance.now()/1000;
   const ADD={transparent:true,depthWrite:false,blending:THREE.AdditiveBlending};
   const col=h=>new THREE.Color(h),hdr=(h,k)=>col(h).multiplyScalar(k);
-  const C={doing:col(0x7aa2ff),todo:col(0x4ade80),blocked:col(0xff6b7a),idle:col(0x5d6a82),acc:col(0x38d6f5),acc2:col(0x8b7cff),gold:col(0xfbbf24),white:col(0xffffff)};
-  const ST={idle:0,todo:1,doing:2,blocked:3};
+  const C={doing:col(0x7aa2ff),todo:col(0x4ade80),blocked:col(0xff6b7a),idle:col(0x5d6a82),done:col(0x5eead4),acc:col(0x38d6f5),acc2:col(0x8b7cff),gold:col(0xfbbf24),white:col(0xffffff)};
+  const ST={idle:0,todo:1,doing:2,blocked:3,done:4};
   const tex=(()=>{const c=document.createElement('canvas');c.width=c.height=64;const g=c.getContext('2d'),r=g.createRadialGradient(32,32,0,32,32,32);
     r.addColorStop(0,'rgba(255,255,255,1)');r.addColorStop(.22,'rgba(255,255,255,.6)');r.addColorStop(.55,'rgba(255,255,255,.12)');r.addColorStop(1,'rgba(255,255,255,0)');
     g.fillStyle=r;g.fillRect(0,0,64,64);const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;return t})();
@@ -772,11 +780,12 @@ function world(THREE,FX3){
     'float n3(vec3 x){vec3 i=floor(x),f=fract(x);f=f*f*(3.-2.*f);return mix(mix(mix(h3(i),h3(i+vec3(1.,0.,0.)),f.x),mix(h3(i+vec3(0.,1.,0.)),h3(i+vec3(1.,1.,0.)),f.x),f.y),mix(mix(h3(i+vec3(0.,0.,1.)),h3(i+vec3(1.,0.,1.)),f.x),mix(h3(i+vec3(0.,1.,1.)),h3(i+vec3(1.,1.,1.)),f.x),f.y),f.z);}'+
     'float fbm(vec3 p){float a=.5,s=0.;for(int i=0;i<4;i++){s+=a*n3(p);p*=2.03;a*=.5;}return s;}';
   const shader=(o)=>new THREE.ShaderMaterial({vertexShader:VS,...o,fragmentShader:o.fragmentShader.replace('//OUT',OUT)});
+  const QVS='varying vec2 vUv;void main(){vUv=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}';
 
   // deep space: a nebula sphere (dark, two hues) and twinkling stars, so bloom has an opaque background
   S3.add(new THREE.Mesh(new THREE.SphereGeometry(400,32,24),shader({side:THREE.BackSide,depthWrite:false,
     fragmentShader:NOISE+'varying vec3 vP;void main(){vec3 d=normalize(vP);float n=fbm(d*3.2)*fbm(d*6.1+3.);float m=smoothstep(.55,.85,fbm(d*2.4+7.));'+
-      'vec3 c=mix(vec3(.004,.007,.016),vec3(.018,.045,.10),smoothstep(.18,.5,n))+vec3(.05,.02,.10)*m*.55;gl_FragColor=vec4(c,1.);//OUT\n}'})));
+      'vec3 c=mix(vec3(.004,.007,.016),vec3(.018,.045,.10),smoothstep(.18,.5,n))+vec3(.05,.02,.10)*m*.45;gl_FragColor=vec4(c,1.);//OUT\n}'})));
   const starU={uT:{value:0},uPR:{value:1}};
   {const N=1600,p=[],ph=[],sz=[];for(let i=0;i<N;i++){const v=V().randomDirection().multiplyScalar(90+Math.random()*200);p.push(v.x,v.y,v.z);ph.push(Math.random()*6.28);sz.push(Math.random()<.06?2.6:.6+Math.random()*1.2)}
     const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(p,3));g.setAttribute('aPh',new THREE.Float32BufferAttribute(ph,1));g.setAttribute('aS',new THREE.Float32BufferAttribute(sz,1));
@@ -784,122 +793,141 @@ function world(THREE,FX3){
       vertexShader:'attribute float aPh;attribute float aS;uniform float uT;uniform float uPR;varying float vA;void main(){vec4 m=modelViewMatrix*vec4(position,1.);vA=.55+.45*sin(uT*1.6+aPh);gl_PointSize=aS*uPR*(1.+.25*vA);gl_Position=projectionMatrix*m;}',
       fragmentShader:'varying float vA;void main(){float r=length(gl_PointCoord-.5);float a=smoothstep(.5,0.,r);gl_FragColor=vec4(vec3(.75,.85,1.)*a*vA*1.3,a);}'}));S3.add(stars)}
 
-  // the planet: one shader for fbm continents, a hex grid, a moving scan line, the fresnel rim and the sprint fill rising from the south
-  const PR=2.2,core=new THREE.Group(),spin=new THREE.Group();S3.add(core);core.add(spin);
-  const halo=glow(C.acc,13,.18);S3.add(halo);
-  const bodyU={uT:{value:0},uA:{value:C.acc},uB:{value:C.acc2},uF:{value:0}};
-  spin.add(new THREE.Mesh(new THREE.SphereGeometry(PR,96,64),shader({uniforms:bodyU,
-    fragmentShader:NOISE+'uniform float uT;uniform float uF;uniform vec3 uA;uniform vec3 uB;varying vec3 vN;varying vec3 vV;varying vec3 vP;'+
+  // The planet is the sprint, and the five stages are five sectors of its face, Decide on the left to Ship on the right, so nothing ever hides behind it.
+  // Its continents drift (in the shader only), the sea of done work rises from the south with city lights, and dashed meridians fence the stages.
+  const PR=2.2,core=new THREE.Group();S3.add(core);
+  const LON=i=>(-62+i*31)*Math.PI/180;
+  const halo=glow(C.acc,12,.16);S3.add(halo);
+  const bodyU={uT:{value:0},uA:{value:C.acc},uB:{value:C.acc2},uF:{value:0},uNow:{value:-1},uUsed:{value:[0,0,0,0,0]}};
+  core.add(new THREE.Mesh(new THREE.SphereGeometry(PR,128,80),shader({uniforms:bodyU,
+    fragmentShader:NOISE+'uniform float uT;uniform float uF;uniform float uNow;uniform float uUsed[5];uniform vec3 uA;uniform vec3 uB;varying vec3 vN;varying vec3 vV;varying vec3 vP;'+
       'void main(){vec3 n=normalize(vP);float fr=pow(1.-max(dot(vN,vV),0.),2.6);'+
-      'float land=smoothstep(.47,.55,fbm(n*2.3));float coast=smoothstep(.02,0.,abs(fbm(n*2.3)-.51));'+
-      'vec2 uv=vec2(atan(n.z,n.x)/6.28318+.5,acos(clamp(n.y,-1.,1.))/3.14159);vec2 g=uv*vec2(72.,36.);vec2 r=vec2(1.,1.732),hh=r*.5;vec2 a=mod(g,r)-hh,b=mod(g-hh,r)-hh;vec2 gv=dot(a,a)<dot(b,b)?a:b;'+
+      'float ca=cos(uT*.015),sa=sin(uT*.015);vec3 m=vec3(ca*n.x-sa*n.z,n.y,sa*n.x+ca*n.z);'+
+      'float f=fbm(m*2.3);float land=smoothstep(.47,.55,f);float coast=smoothstep(.02,0.,abs(f-.51));'+
+      'vec2 uv=vec2(atan(m.z,m.x)/6.28318+.5,acos(clamp(m.y,-1.,1.))/3.14159);vec2 g=uv*vec2(72.,36.);vec2 r=vec2(1.,1.732),hh=r*.5;vec2 a=mod(g,r)-hh,b=mod(g-hh,r)-hh;vec2 gv=dot(a,a)<dot(b,b)?a:b;'+
       'vec2 q=abs(gv);float hex=smoothstep(.40,.48,max(dot(q,normalize(vec2(1.,1.732))),q.x))*sqrt(1.-n.y*n.y);'+
-      'float lat=n.y*.5+.5;float filled=step(lat,uF);float tint=mix(.45,1.,filled);'+
+      'float lat=n.y*.5+.5;float filled=step(lat,uF);float tint=mix(.4,1.,filled);'+
+      'float city=step(.986,h3(floor(m*150.)))*land*filled;'+
       'float scan=exp(-pow((n.y-(fract(uT*.07)*2.6-1.3))*16.,2.));'+
-      'vec3 c=vec3(.006,.016,.04)+uA*(land*.20*tint+hex*(.05+land*.45)*tint+coast*.5*tint)+uA*fr*1.5+uB*fr*fr*.9+uA*scan*(.4+land*1.8);'+
-      'c+=filled*land*vec3(.02,.06,.05);gl_FragColor=vec4(c,1.);//OUT\n}'})));
-  {const N=900,p=[];for(let i=0;i<N;i++){const y=1-2*(i+.5)/N,r=Math.sqrt(1-y*y),a=i*2.39996;p.push(Math.cos(a)*r*PR*1.035,y*PR*1.035,Math.sin(a)*r*PR*1.035)}
-    const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(p,3));spin.add(new THREE.Points(g,new THREE.PointsMaterial({size:.035,color:hdr(0x38d6f5,.8),...ADD})))}
-  const cage=new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.IcosahedronGeometry(PR*1.22,1)),new THREE.LineBasicMaterial({color:hdr(0x38d6f5,.55),opacity:.16,...ADD}));core.add(cage);
-  core.add(new THREE.Mesh(new THREE.SphereGeometry(PR*1.32,64,40),shader({uniforms:{uA:{value:C.acc}},side:THREE.BackSide,...ADD,
-    fragmentShader:'uniform vec3 uA;varying vec3 vN;void main(){float i=pow(clamp(-dot(vN,vec3(0.,0.,1.)),0.,1.),1.8);gl_FragColor=vec4(uA*i*1.6,i);//OUT\n}'})));
-  const ringU={uF:{value:0},uA:{value:C.acc},uT:{value:0}};
-  const ring=new THREE.Mesh(new THREE.RingGeometry(PR*1.38,PR*1.44,256),shader({uniforms:ringU,side:THREE.DoubleSide,...ADD,
-    fragmentShader:'uniform float uF;uniform float uT;uniform vec3 uA;varying vec3 vP;void main(){float a=fract(atan(vP.x,vP.y)/6.28318+1.);float on=step(a,uF);float h=smoothstep(.03,0.,abs(a-uF))*step(.001,uF);float t=step(.55,fract(a*72.))*.10;gl_FragColor=vec4(uA*(.10+t+on*1.3+h*4.),1.);//OUT\n}'}));
-  ring.rotation.x=-Math.PI/2;core.add(ring);
+      'float lo=degrees(atan(n.x,n.z)),la=degrees(asin(clamp(n.y,-1.,1.)));float band=smoothstep(-62.,-55.,la)*smoothstep(70.,62.,la);'+
+      'float wall=0.;for(int k=0;k<6;k++){wall+=smoothstep(.55,0.,abs(lo-(-77.5+31.*float(k))));}wall*=band*step(.45,fract(la*.42));'+
+      'float sec=floor((lo+77.5)/31.);float inS=step(0.,sec)*step(sec,4.);float used=0.;for(int k=0;k<5;k++){if(abs(sec-float(k))<.5)used=uUsed[k];}'+
+      'float act=inS*band*step(abs(sec-uNow),.5);'+
+      'vec3 c=vec3(.006,.016,.04)+uA*(land*.13*tint+hex*(.03+land*.3)*tint+coast*.38*tint)+uA*fr*1.25+uB*fr*fr*.8+uA*scan*(.22+land*1.0);'+
+      'c+=filled*land*vec3(.02,.06,.05)+vec3(1.,.85,.5)*city*2.2+uA*wall*.55*(.5+.5*used)+uA*act*(.035+hex*.25);gl_FragColor=vec4(c,1.);//OUT\n}'})));
+  core.add(new THREE.Mesh(new THREE.SphereGeometry(PR*1.3,64,40),shader({uniforms:{uA:{value:C.acc}},side:THREE.BackSide,...ADD,
+    fragmentShader:'uniform vec3 uA;varying vec3 vN;void main(){float i=pow(clamp(-dot(vN,vec3(0.,0.,1.)),0.,1.),1.8);gl_FragColor=vec4(uA*i*1.5,i);//OUT\n}'})));
+  const OH=[0xa78bfa,0x7dd3fc,0x38d6f5,0x5eead4,0xc4b5fd];
+  const STG=STAGES.map((s,i)=>{const el=document.createElement('span');el.className='wst';el.innerHTML=`<b>${i+1}</b>${s[0]}`;el.style.color='#'+col(OH[i]).getHexString(THREE.SRGBColorSpace);lab.append(el);
+    return{el}});const BOT=V();
 
-  // the stage orbits: flat bands with flowing dashes, a comet trail behind each satellite, the far side fading; cyan tints only, so state colours stay the agents'
-  const OH=[0x9fb6ff,0x7dd3fc,0x38d6f5,0x5eead4,0xc4b5fd];
-  const ORB=STAGES.map((s,i)=>{const g=new THREE.Group(),r=4.3+i*1.35;g.rotation.set(.2*Math.sin(i*1.9+.4),i*.9,.15*Math.cos(i*2.3));S3.add(g);
-    const u={uT:{value:0},uDir:{value:i%2?-1:1},uDraw:{value:1},uSat:{value:[0,0,0,0,0,0]},uN:{value:0},uA:{value:col(OH[i])},uR:{value:r},uW:{value:.05},uC:{value:20},uUsed:{value:0}};
-    const band=new THREE.Mesh(new THREE.RingGeometry(r-.05,r+.05,320,1),shader({uniforms:u,side:THREE.DoubleSide,...ADD,
-      fragmentShader:'uniform float uT;uniform float uDir;uniform float uDraw;uniform float uSat[6];uniform float uN;uniform vec3 uA;uniform float uR;uniform float uW;uniform float uC;uniform float uUsed;varying vec3 vP;varying float vD;'+
-        'void main(){float a=atan(vP.y,vP.x);float a01=fract(a/6.28318+1.);float soft=1.-smoothstep(0.,1.,abs(length(vP.xy)-uR)/uW);'+
-        'float tr=0.;for(int i=0;i<6;i++){if(float(i)>=uN)break;float d=mod((a-uSat[i])*uDir+12.56637,6.28318);tr+=exp(-d*3.2);}'+
-        'float dash=step(.6,fract(a01*56.-uT*.35*uDir));float far=clamp(.62+(uC-vD)/(2.4*uR),.22,1.);'+
-        'float al=soft*(mix(.05,.16,uUsed)+dash*mix(.05,.28,uUsed)+tr*1.4)*step(a01,uDraw)*far;gl_FragColor=vec4(uA*(1.+tr*2.6),al);//OUT\n}'}));
-    band.rotation.x=-Math.PI/2;g.add(band);
-    const el=document.createElement('span');el.className='wst';el.textContent=s[0];el.style.color='#'+col(OH[i]).getHexString(THREE.SRGBColorSpace);lab.append(el);
-    return{g,r,u,el,used:false,dir:i%2?-1:1,fr:V()}});
-
-  // agents: one camera-facing quad drawn by a shader (HDR core, state glyph, progress arc), a hit target, a beam to the core and an HTML holo tag
-  const A=new Map(),quad=new THREE.PlaneGeometry(1,1),hitGeo=new THREE.SphereGeometry(.6,8,6),hitMat=new THREE.MeshBasicMaterial({visible:false});
-  const SAT='uniform vec3 uCol;uniform float uState;uniform float uProg;uniform float uT;uniform float uFlare;uniform float uHot;varying vec2 vUv;'+
+  // Each role is a hub on its stage's sector: one camera-facing quad drawn by a shader. The shape says the state (hollow ring: ready, turning dashes: working,
+  // octagon: blocked, disc with a check: done) and the moons round it are its tasks, lit when done.
+  const A=new Map(),quad=new THREE.PlaneGeometry(1,1),hitGeo=new THREE.SphereGeometry(.34,8,6),hitMat=new THREE.MeshBasicMaterial({visible:false});
+  const SAT='uniform vec3 uCol;uniform float uState;uniform float uTot;uniform float uDone;uniform float uT;uniform float uFlare;uniform float uHot;varying vec2 vUv;'+
+    'float sg(vec2 p,vec2 a,vec2 b){vec2 pa=p-a,ba=b-a;float h=clamp(dot(pa,ba)/dot(ba,ba),0.,1.);return length(pa-ba*h);}'+
     'void main(){vec2 p=vUv*2.-1.;float r=length(p);if(r>1.)discard;float a01=fract(atan(p.x,p.y)/6.28318+1.);'+
-    'float core=smoothstep(.2,.08,r);float cg=exp(-r*r*14.);float ring=smoothstep(.045,0.,abs(r-.56));'+
-    'if(uState<.5){ring*=.45;core*=.55;cg*=.5;}'+
-    'else if(uState>1.5&&uState<2.5){ring*=step(.45,fract(a01*9.-uT*.7))*1.5;}'+
-    'else if(uState>2.5){vec2 q=abs(p);float o=max(max(q.x,q.y),(q.x+q.y)*.7071);ring=smoothstep(.05,0.,abs(o-.56))*(.65+.35*sin(uT*5.))*1.6;}'+
-    'float pb=smoothstep(.035,0.,abs(r-.8));float prog=pb*step(a01,uProg);'+
-    'vec3 c=uCol*(core*4.+cg*1.4+ring*2.6+uFlare*exp(-r*r*2.5)*3.+uHot*ring)+vec3(.8,.95,1.)*prog*2.2+uCol*pb*.18;'+
-    'float al=clamp(core+cg+ring+prog+pb*.25+uFlare*exp(-r*r*2.5),0.,1.)*smoothstep(1.,.92,r);gl_FragColor=vec4(c,al);//OUT\n}';
-  function agent(o){const g=new THREE.Group(),u={uCol:{value:C.idle.clone()},uState:{value:0},uProg:{value:0},uT:{value:0},uFlare:{value:0},uHot:{value:0}},
-      q=new THREE.Mesh(quad,new THREE.ShaderMaterial({uniforms:u,...ADD,vertexShader:'varying vec2 vUv;void main(){vUv=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',fragmentShader:SAT.replace('//OUT',OUT)})),
-      hit=new THREE.Mesh(hitGeo,hitMat),h=glow(C.idle,1.2,.35);
-    hit.userData.o=o;g.add(h,q,hit);q.renderOrder=2;
-    const beam=new THREE.Line(new THREE.BufferGeometry().setFromPoints([V(),V()]),new THREE.LineBasicMaterial({color:C.idle.clone(),opacity:.15,...ADD}));S3.add(beam);
+    'float core=smoothstep(.2,.08,r);float cg=exp(-r*r*14.);float ring=smoothstep(.045,0.,abs(r-.56));float disc=0.;'+
+    'if(uState<.5){ring*=.3;core*=.45;cg*=.4;}'+
+    'else if(uState<1.5){core*=.5;}'+
+    'else if(uState<2.5){ring*=step(.45,fract(a01*9.-uT*.7))*1.6;}'+
+    'else if(uState<3.5){vec2 q=abs(p);float o=max(max(q.x,q.y),(q.x+q.y)*.7071);ring=smoothstep(.05,0.,abs(o-.56))*(.65+.35*sin(uT*5.))*1.7;core*=.7;}'+
+    'else{float ck=min(sg(p,vec2(-.24,.0),vec2(-.07,-.17)),sg(p,vec2(-.07,-.17),vec2(.25,.17)));disc=smoothstep(.46,.42,r)*smoothstep(.05,.09,ck);core=0.;cg*=.3;ring*=.5;}'+
+    'float moon=0.,lit=0.;for(int k=0;k<16;k++){if(float(k)>=uTot)break;float an=(float(k)+.5)/uTot*6.28318;vec2 c=.83*vec2(sin(an),cos(an));float d=smoothstep(.075,.045,length(p-c));moon+=d;if(float(k)<uDone)lit+=d;}'+
+    'vec3 c=uCol*(core*4.+cg*1.4+ring*2.6+disc*1.5+uFlare*exp(-r*r*2.5)*3.+uHot*ring)+vec3(.85,1.,.95)*lit*2.4+uCol*(moon-lit)*.55;'+
+    'float al=clamp(core+cg+ring+disc+moon*.9+uFlare*exp(-r*r*2.5),0.,1.)*smoothstep(1.,.94,r);gl_FragColor=vec4(c,al);//OUT\n}';
+  const bkMat=new THREE.ShaderMaterial({transparent:true,depthWrite:false,depthTest:false,vertexShader:QVS,fragmentShader:'varying vec2 vUv;void main(){float r=length(vUv*2.-1.);float a=smoothstep(1.,.8,r)*.82;gl_FragColor=vec4(.01,.02,.05,a);}'});
+  function agent(o){const g=new THREE.Group(),u={uCol:{value:C.idle.clone()},uState:{value:0},uTot:{value:0},uDone:{value:0},uT:{value:0},uFlare:{value:0},uHot:{value:0}},
+      q=new THREE.Mesh(quad,new THREE.ShaderMaterial({uniforms:u,...ADD,depthTest:false,vertexShader:QVS,fragmentShader:SAT.replace('//OUT',OUT)})),
+      hit=new THREE.Mesh(hitGeo,hitMat),h=glow(C.idle,1.2,.35),bk=new THREE.Mesh(quad,bkMat);bk.renderOrder=2;
+    hit.userData.o=o;g.add(bk,h,q,hit);q.renderOrder=3;core.add(g);
     const el=document.createElement('button');el.type='button';el.className='wl';lab.append(el);el.addEventListener('click',()=>openCard(o));
-    el.addEventListener('pointerenter',()=>{u.uHot.value=1;wkick()});el.addEventListener('pointerleave',()=>{u.uHot.value=0;wkick()});
-    const a={o,g,q,u,h,hit,beam,el,st:-1,v:'idle',col:C.idle.clone(),tcol:C.idle.clone(),flare:0,pos:V(),slot:0,cs:null,nx:0,dn:now()+Math.random()*3,d:null,ang:0,lw:0,lh:0,pop:0};
+    el.addEventListener('pointerenter',()=>{hot=o;u.uHot.value=1;wkick()});el.addEventListener('pointerleave',()=>{if(hot===o)hot=null;u.uHot.value=0;wkick()});
+    el.addEventListener('focus',()=>{hot=o;wkick()});el.addEventListener('blur',()=>{if(hot===o)hot=null;wkick()});
+    const a={o,g,q,u,h,hit,bk,el,st:-1,v:'idle',col:C.idle.clone(),tcol:C.idle.clone(),flare:0,pos:V(),home:V(),tgt:V(),d:null,lw:0,lh:0,full:true};
     A.set(o,a);return a}
 
-  // the run-order links, and the packets, bursts and shock rings that move on them (pooled: nothing is allocated per frame)
-  const links=[0,1,2,3,4].map(()=>{const l=new THREE.Line(new THREE.BufferGeometry().setFromPoints(Array.from({length:48},()=>V())),new THREE.LineBasicMaterial({color:hdr(0x38d6f5,1.4),opacity:.3,...ADD}));l.visible=false;S3.add(l);return l});
-  const linkNext=[0,0,0,0,0],PK=[],pool=[],FX=[],va=V(),vb=V(),vc=V(),vl=V(),tmp=V();
+  // The hand-offs: one glowing tube per pair of roles where a task of one waits on a task of the other, bent over the planet's face. Cyan once the work it
+  // waits on is done, with a pulse running to the role that can start; red when the waiting task is blocked, its meteor stalled half way; faint when both are done.
+  const E=new Map(),ARC='uniform vec3 uCol;uniform float uT;uniform float uA;uniform float uMode;uniform float uHead;uniform float uDim;uniform float uHotM;varying vec2 vUv;'+
+    'void main(){float u=vUv.x;float ends=smoothstep(.04,.12,u)*smoothstep(.96,.88,u);'+
+    'float flow=uMode>.5&&uMode<1.5?smoothstep(.8,1.,fract(u*3.-uT*.45))*.55:0.;'+
+    'float br=uMode>2.5?step(.56,u)*step(.5,fract(u*26.))*(.35+.2*sin(uT*3.)):0.;float pre=uMode>2.5?step(u,.56):1.;'+
+    'float tr=0.,hd=0.;if(uHead>=0.){tr=exp(-(uHead-u)*12.)*step(u,uHead)*step(uHead-.35,u);hd=exp(-pow((u-uHead)*55.,2.));}'+
+    'float al=(uA*pre+flow+br+tr*1.1+hd*1.8)*ends*uDim;vec3 c=uCol*(1.+tr*1.6+uHotM)+uMode*0.+vec3(1.,.97,.9)*hd*2.4*uHotM+vec3(1.,.97,.9)*hd*2.;'+
+    'gl_FragColor=vec4(c*al,al);//OUT\n}';
+  const arcPt=(out,a,b,k,lift)=>{const w=a.angleTo(b),s=Math.sin(w);if(s<1e-4)out.copy(a);else out.copy(a).multiplyScalar(Math.sin((1-k)*w)/s).addScaledVector(b,Math.sin(k*w)/s);
+    return out.setLength(PR*1.06+lift*Math.sin(Math.PI*k))};
+  function edge(key,fa,fb){const u={uCol:{value:C.acc.clone()},uT:{value:0},uA:{value:.2},uMode:{value:1},uHead:{value:-1},uDim:{value:1},uHotM:{value:0}};
+    const m=new THREE.Mesh(new THREE.BufferGeometry(),new THREE.ShaderMaterial({uniforms:u,...ADD,vertexShader:QVS,fragmentShader:ARC.replace('//OUT',OUT)}));m.renderOrder=2;core.add(m);
+    const e={key,fa,fb,m,u,mode:'',geo:'',h0:-1,dur:1,stall:false,next:now()+Math.random()*2,hotM:0};E.set(key,e);return e}
+  function shape(e,a,b){const g=a.x.toFixed(2)+a.y.toFixed(2)+b.x.toFixed(2)+b.y.toFixed(2);if(g===e.geo)return;e.geo=g;
+    const lift=PR*(.12+.28*a.angleTo(b)/Math.PI),pts=[];for(let i=0;i<=24;i++)pts.push(arcPt(V(),a,b,i/24,lift));
+    e.m.geometry.dispose();e.m.geometry=new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts),56,.022,6,false);e.len=a.angleTo(b)}
+  const fire=(e,s,hot)=>{e.h0=s;e.dur=.8+e.len*1.1;e.stall=false;e.hotM=hot?1:0};
+
+  // the packets, bursts and shock rings that play the board's changes (packets pooled)
+  const PK=[],pool=[],FX=[],va=V(),vb=V(),vc=V(),tmp=V();
   const bez=(out,a,c,b,k)=>{const u=1-k;return out.set(u*u*a.x+2*u*k*c.x+k*k*b.x,u*u*a.y+2*u*k*c.y+k*k*b.y,u*u*a.z+2*u*k*c.z+k*k*b.z)};
   const ctrl=(out,a,b,lift)=>{out.copy(a).add(b).multiplyScalar(.5);const L=out.length();return L<.01?out.set(0,lift,0):out.setLength(L+lift)};
-  // A packet runs from one end to the other: 'a' and 'b' are an agent (its position), 'core' (the surface under the agent) or a fixed point.
-  const end=(out,e,ref)=>e==='core'?out.copy(ref.pos).setLength(PR*1.02):e.pos?out.copy(e.pos):out.copy(e);
-  function packet(a,b,lift,dur,c,size){if(PK.length>80)return;const sp=pool.pop()||glow(C.acc,.4,1);sp.material.color.copy(c);sp.scale.setScalar(size||.4);S3.add(sp);
-    PK.push({sp,a,b,ref:a.pos?a:b,lift,dur,t0:now()})}
+  const end=(out,e)=>e.pos?out.copy(e.pos):out.copy(e);
+  function packet(a,b,lift,dur,c,size){if(PK.length>40)return;const sp=pool.pop()||glow(C.acc,.4,1);sp.material.color.copy(c);sp.scale.setScalar(size||.4);S3.add(sp);
+    PK.push({sp,a,b,lift,dur,t0:now()})}
   function burst(at,c,n,spd){const p=new Float32Array(n*3),vel=new Float32Array(n*3),o0=at.clone();for(let i=0;i<n;i++){p[i*3]=o0.x;p[i*3+1]=o0.y;p[i*3+2]=o0.z;tmp.randomDirection().multiplyScalar(spd*(.35+Math.random()*.85));vel[i*3]=tmp.x;vel[i*3+1]=tmp.y;vel[i*3+2]=tmp.z}
-    const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(p,3));const m=new THREE.PointsMaterial({color:c.clone().multiplyScalar(2.5),size:.3,map:tex,...ADD}),o=new THREE.Points(g,m);S3.add(o);
+    const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(p,3));const m=new THREE.PointsMaterial({color:c.clone().multiplyScalar(2.5),size:.22,map:tex,...ADD}),o=new THREE.Points(g,m);S3.add(o);
     FX.push({o,own:true,t0:now(),dur:1.4,step:k=>{const e=k*(2-k),q=g.attributes.position.array;for(let i=0;i<n*3;i+=3){q[i]=o0.x+vel[i]*e;q[i+1]=o0.y+vel[i+1]*e;q[i+2]=o0.z+vel[i+2]*e}g.attributes.position.needsUpdate=true;m.opacity=1-k}})}
   const shockGeo=new THREE.RingGeometry(.92,1,96);
-  function shock(at,c,size,flat,dur){const m=new THREE.Mesh(shockGeo,new THREE.MeshBasicMaterial({color:c.clone().multiplyScalar(2.2),side:THREE.DoubleSide,...ADD}));m.position.copy(at);if(flat)m.rotation.x=-Math.PI/2;S3.add(m);
-    FX.push({o:m,face:!flat,t0:now(),dur:dur||1.1,step:k=>{m.scale.setScalar(.3+size*k*(2-k));m.material.opacity=(1-k)*.9}})}
+  function shock(at,c,size,flat,dur){const m=new THREE.Mesh(shockGeo,new THREE.MeshBasicMaterial({color:c.clone().multiplyScalar(2.2),side:THREE.DoubleSide,...ADD}));m.position.copy(at);if(flat)m.lookAt(at.clone().multiplyScalar(2));S3.add(m);
+    FX.push({o:m,face:!flat,t0:now(),dur:dur||1.1,step:k=>{m.scale.setScalar(.2+size*k*(2-k));m.material.opacity=(1-k)*.9}})}
+
+  // the one gold thing in the scene: the target ring on the role whose task is next (or now)
+  const nxU={uT:{value:0},uCol:{value:hdr(0xfbbf24,2.2)}};
+  const nxRing=new THREE.Mesh(quad,new THREE.ShaderMaterial({uniforms:nxU,...ADD,depthTest:false,vertexShader:QVS,fragmentShader:('uniform float uT;uniform vec3 uCol;varying vec2 vUv;void main(){vec2 p=vUv*2.-1.;float r=length(p);'+
+    'float a=fract(atan(p.x,p.y)/6.28318+1.);float k=smoothstep(.035,0.,abs(r-.86))*step(.5,fract(a*4.+uT*.15));float t=smoothstep(.02,0.,abs(r-.74))*.5;float pl=fract(uT*.6);float w=smoothstep(.03,0.,abs(r-(.74+pl*.26)))*(1.-pl)*.8;'+
+    'float al=k+t+w;gl_FragColor=vec4(uCol*al,al);//OUT\n}').replace('//OUT',OUT)}));nxRing.renderOrder=4;nxRing.visible=false;core.add(nxRing);let nxFor='';
 
   // bloom, then a vignette and a little grain, then tone mapping; plain rendering when the add-ons did not load or the GPU is too slow for them
   let comp=null,bloom=null,vig=null;
-  if(FX3)try{comp=new FX3.EffectComposer(R);comp.addPass(new FX3.RenderPass(S3,cam));bloom=new FX3.UnrealBloomPass(new THREE.Vector2(256,256),.95,.55,.78);comp.addPass(bloom);
-    vig=new FX3.ShaderPass({uniforms:{tDiffuse:{value:null},uT:{value:0}},vertexShader:'varying vec2 vUv;void main(){vUv=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
+  if(FX3)try{comp=new FX3.EffectComposer(R);comp.addPass(new FX3.RenderPass(S3,cam));bloom=new FX3.UnrealBloomPass(new THREE.Vector2(256,256),.8,.5,.8);comp.addPass(bloom);
+    vig=new FX3.ShaderPass({uniforms:{tDiffuse:{value:null},uT:{value:0}},vertexShader:QVS,
       fragmentShader:'uniform sampler2D tDiffuse;uniform float uT;varying vec2 vUv;void main(){vec4 c=texture2D(tDiffuse,vUv);vec2 d=vUv-.5;c.rgb*=1.-.75*dot(d,d);float g=fract(sin(dot(vUv*vec2(812.,431.)+uT,vec2(12.9898,78.233)))*43758.5453);c.rgb+=(g-.5)*.01;gl_FragColor=c;}'});
     comp.addPass(vig);comp.addPass(new FX3.OutputPass())}catch{comp=null}
   let slow=0,frames=0;
 
-  // camera: turn, zoom, parallax and pick
-  let th=.75,ph=1.04,zoom=1,fitR=22,lastUser=-1e9,cardFor='',hot=null,W=1,H=1,spinOn=true,intro=-1,px=0,py=0,tx=0,ty=0;const ptr=new Map();let pinch=0,moved=0;
+  // camera: it faces the stages; drag tilts it a little, the wheel or a pinch zooms, and it sways gently unless paused
+  const TH0=0,PH0=1.36;
+  let th=TH0,ph=PH0,zoom=1,fitR=12,lastUser=-1e9,cardFor='',hot=null,W=1,H=1,spinOn=true,intro=-1,px=0,py=0,tx=0,ty=0,sway=0;const ptr=new Map();let pinch=0,moved=0;
   const ray=new THREE.Raycaster(),ndc=new THREE.Vector2();
   const hitAt=e=>{const r=cv.getBoundingClientRect();ndc.set((e.clientX-r.left)/r.width*2-1,-((e.clientY-r.top)/r.height)*2+1);ray.setFromCamera(ndc,cam);
     const h=ray.intersectObjects([...A.values()].map(a=>a.hit),false)[0];return h?h.object.userData.o:''};
   const touched=()=>{lastUser=performance.now();wkick()};
+  const setHot=o=>{if(o===hot)return;if(hot&&A.get(hot)){A.get(hot).el.classList.remove('hot');A.get(hot).u.uHot.value=0}hot=o||null;if(hot){A.get(hot).el.classList.add('hot');A.get(hot).u.uHot.value=1}cv.style.cursor=hot?'pointer':''};
   cv.addEventListener('pointerdown',e=>{cv.setPointerCapture(e.pointerId);ptr.set(e.pointerId,{x:e.clientX,y:e.clientY});moved=0;
     if(ptr.size===2){const[p,q]=[...ptr.values()];pinch=Math.hypot(p.x-q.x,p.y-q.y)}touched()});
   cv.addEventListener('pointermove',e=>{const p=ptr.get(e.pointerId);
-    if(!p){const r=cv.getBoundingClientRect();tx=((e.clientX-r.left)/r.width-.5);ty=((e.clientY-r.top)/r.height-.5);
-      const o=hitAt(e);if(o!==hot){if(hot&&A.get(hot)){A.get(hot).el.classList.remove('hot');A.get(hot).u.uHot.value=0}hot=o;if(o){A.get(o).el.classList.add('hot');A.get(o).u.uHot.value=1}cv.style.cursor=o?'pointer':''}wkick();return}
-    if(ptr.size===2){p.x=e.clientX;p.y=e.clientY;const[a,b]=[...ptr.values()],d=Math.hypot(a.x-b.x,a.y-b.y);if(pinch)zoom=Math.min(1.7,Math.max(.4,zoom*pinch/d));pinch=d;moved+=10;touched();return}
-    const dx=e.clientX-p.x,dy=e.clientY-p.y;th-=dx*.006;ph=Math.min(2.9,Math.max(.25,ph-dy*.006));moved+=Math.abs(dx)+Math.abs(dy);p.x=e.clientX;p.y=e.clientY;touched()});
-  cv.addEventListener('pointerleave',()=>{tx=ty=0});
+    if(!p){const r=cv.getBoundingClientRect();tx=((e.clientX-r.left)/r.width-.5);ty=((e.clientY-r.top)/r.height-.5);setHot(hitAt(e));wkick();return}
+    if(ptr.size===2){p.x=e.clientX;p.y=e.clientY;const[a,b]=[...ptr.values()],d=Math.hypot(a.x-b.x,a.y-b.y);if(pinch)zoom=Math.min(1.6,Math.max(.55,zoom*pinch/d));pinch=d;moved+=10;touched();return}
+    const dx=e.clientX-p.x,dy=e.clientY-p.y;th=Math.min(.7,Math.max(-.7,th-dx*.005));ph=Math.min(1.95,Math.max(.85,ph-dy*.005));moved+=Math.abs(dx)+Math.abs(dy);p.x=e.clientX;p.y=e.clientY;touched()});
+  cv.addEventListener('pointerleave',()=>{tx=ty=0;setHot(null)});
   const up=e=>{if(!ptr.has(e.pointerId))return;ptr.delete(e.pointerId);if(ptr.size<2)pinch=0;
     if(!ptr.size&&moved<6&&e.type==='pointerup'){const o=hitAt(e);if(o)openCard(o);else close()}};
   cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);
-  cv.addEventListener('wheel',e=>{e.preventDefault();zoom=Math.min(1.7,Math.max(.4,zoom*(e.deltaY>0?1.08:1/1.08)));touched()},{passive:false});
-  const reset=()=>{th=.75;ph=1.04;zoom=1;touched()};
+  cv.addEventListener('wheel',e=>{e.preventDefault();zoom=Math.min(1.6,Math.max(.55,zoom*(e.deltaY>0?1.08:1/1.08)));touched()},{passive:false});
+  const reset=()=>{th=TH0;ph=PH0;zoom=1;touched()};
   cv.addEventListener('dblclick',reset);$('wreset').addEventListener('click',reset);
-  const spinBtn=()=>{const b=$('wspin');b.innerHTML=ico(spinOn?'pause':'play');b.setAttribute('aria-label',spinOn?'Pause rotation':'Turn the planet');b.title=b.getAttribute('aria-label')};
+  const spinBtn=()=>{const b=$('wspin');b.innerHTML=ico(spinOn?'pause':'play');b.setAttribute('aria-label',spinOn?'Pause the motion':'Play the motion');b.title=b.getAttribute('aria-label')};
   $('wspin').addEventListener('click',()=>{spinOn=!spinOn;spinBtn();touched()});spinBtn();
-  // Fit the used orbits (and their labels) in the frame.
-  const fit=()=>{const used=ORB.filter(O=>O.used),rmax=(used.length?Math.max(...used.map(O=>O.r)):ORB[2].r)+1.6,t=Math.tan(21*Math.PI/180);
-    fitR=Math.max(rmax/(t*cam.aspect),rmax*.8/t,8)};
+  // Fit the planet and the tags beside it in the frame.
+  const fit=()=>{const t=Math.tan(21*Math.PI/180);fitR=Math.max(PR*(NARROW.matches?1.3:1.75)/(t*cam.aspect),PR*1.42/t,6)};
   new ResizeObserver(()=>{W=box.clientWidth;H=box.clientHeight;if(!W||!H)return;R.setSize(W,H,false);if(comp){comp.setPixelRatio(R.getPixelRatio());comp.setSize(W,H)}
-    starU.uPR.value=R.getPixelRatio();cam.aspect=W/H;cam.updateProjectionMatrix();fit();wkick()}).observe(box);
+    starU.uPR.value=R.getPixelRatio();cam.aspect=W/H;cam.updateProjectionMatrix();fit();for(const a of A.values())a.lw=0;wkick()}).observe(box);
 
-  // the card of one agent: state, open tasks in run order, a way to Workflow and Tasks
-  function openCard(o,keep){const a=A.get(o);if(!a||!a.d){close();return}cardFor=o;const d=a.d,w=d.v==='idle'?'Idle':d.v==='doing'?'Working':d.v==='todo'?'Ready':'Blocked';
-    card.innerHTML=`<div class="ch">${av(o)}<b>${esc(nameOf(o))}</b><span class="eyebrow">${STAGES[d.st][0]}</span><button class="ib" type="button" data-x aria-label="Close">${ico('x')}</button></div>
-      <p class="state s-${d.v}">${ico(d.v)}${w} · <span class="mono">${d.done}/${d.mine.length}</span> done</p>
-      ${d.open.length?`<ol>${d.open.slice(0,5).map(x=>{const v=vs(x);return `<li class="s-${v}">${ico(v)}<span><span class="mono">${esc(tag(x))}</span> ${esc(bare(x))}</span></li>`}).join('')}</ol>${d.open.length>5?`<p class="mute">+${d.open.length-5} more</p>`:''}`:'<p class="mute">Nothing left in this sprint.</p>'}
+  // the card of one role: state, open tasks in run order, what it waits on, a way to Workflow and Tasks
+  const WD={idle:'Nothing left',done:'All done',doing:'Working',todo:'Ready',blocked:'Blocked'};
+  function openCard(o,keep){const a=A.get(o);if(!a||!a.d){close();return}cardFor=o;const d=a.d,v=a.v,wait=d.cur&&vs(d.cur)==='blocked'?waits(d.cur):'';
+    card.innerHTML=`<div class="ch">${av(o)}<b>${esc(nameOf(o))}</b><span class="eyebrow">${d.st+1} · ${STAGES[d.st][0]}</span><button class="ib" type="button" data-x aria-label="Close">${ico('x')}</button></div>
+      <p class="state s-${v==='done'?'idle':v}">${ico(v==='done'?'done':v)}${WD[v]} · <span class="mono">${d.done}/${d.mine.length}</span> done${wait?` · <span class="mono">${esc(wait)}</span>`:''}</p>
+      ${d.open.length?`<ol>${d.open.slice(0,5).map(x=>{const w=vs(x);return `<li class="s-${w}">${ico(w)}<span><span class="mono">${esc(tag(x))}</span> ${esc(bare(x))}</span></li>`}).join('')}</ol>${d.open.length>5?`<p class="mute">+${d.open.length-5} more</p>`:''}`:'<p class="mute">Nothing left in this sprint.</p>'}
       <div style="display:flex;gap:8px;flex-wrap:wrap">${d.cur?`<button class="btn sm" type="button" data-flow>Show in Workflow</button>`:''}<button class="btn sm ghost" type="button" data-tasks>Open in Tasks</button></div>`;
     card.hidden=false;if(!keep)card.querySelector('[data-x]').focus()}
   function close(){if(card.hidden)return false;const o=cardFor;card.hidden=true;cardFor='';const a=A.get(o);if(a&&box.contains(document.activeElement))a.el.focus();return true}
@@ -908,88 +936,105 @@ function world(THREE,FX3){
     else if(e.target.closest('[data-tasks]')){const id=a&&(a.d.cur||a.d.mine[0]);close();if(id)showInTasks(id.id);else setTab('tasks')}});
 
   // new board data
-  let fill=0,tFill=0,chain=[],first=true,M=null;
-  function update(m){M=m;tFill=m.pct;const seen=new Set();
-    for(const d of m.agents){const a=A.get(d.o)||agent(d.o);seen.add(d.o);
-      if(a.st!==d.st){ORB[d.st].g.add(a.g);a.st=d.st;a.cs=null}
-      a.v=d.v;a.d=d;a.tcol.copy(C[d.v]||C.idle);if(first)a.col.copy(a.tcol);a.u.uState.value=ST[d.v]??0;a.u.uProg.value=d.mine.length?d.done/d.mine.length:0;
-      a.el.className='wl s-'+d.v;
-      a.el.innerHTML=`${av(d.o)}<b>${esc(nameOf(d.o))}</b>${d.n?`<span class="num">${d.n}</span>`:''}<i>${d.cur?esc(tag(d.cur)+' · '+clip(bare(d.cur),28)):d.done?'All done ✓':'Nothing left'}</i>`;
-      a.el.setAttribute('aria-label',`${nameOf(d.o)}, ${STAGES[d.st][0]}: ${d.v==='idle'?'nothing left':(d.v==='doing'?'working on ':d.v==='todo'?'next: ':'blocked on ')+tag(d.cur)+' '+bare(d.cur)}. ${d.done} of ${d.mine.length} done.`);
+  let fill=0,tFill=0,first=true,M=null,nxV='';
+  function update(m){M=m;tFill=m.pct;const seen=new Set(),nx=m.ord[0];nxFor=nx?nx.o:'';nxV=nx?vs(nx):'';
+    for(const d of m.agents){const a=A.get(d.o)||agent(d.o);seen.add(d.o);a.st=d.st;
+      const v=d.v==='idle'&&d.done?'done':d.v,isNx=d.o===nxFor;a.v=v;a.d=d;a.tcol.copy(C[v]||C.idle);if(first)a.col.copy(a.tcol);a.u.uState.value=ST[v]??0;
+      a.u.uTot.value=Math.min(16,d.mine.length);a.u.uDone.value=Math.min(16,d.done);
+      a.full=v==='doing'||v==='blocked'||isNx;
+      a.el.className='wl s-'+(v==='done'?'idle':v)+(a.full?'':' min')+(isNx?' nx':'');
+      const job=d.cur?(v==='blocked'?waits(d.cur):tag(d.cur)+' · '+clip(bare(d.cur),26)):d.done?`${d.done}/${d.mine.length} done ✓`:'Nothing left';
+      a.el.innerHTML=`${av(d.o)}<b>${esc(nameOf(d.o))}</b>${isNx?`<span class="nxk">${nxV==='doing'?'NOW':'NEXT'}</span>`:''}<i>${esc(job)}</i>`;
+      a.el.setAttribute('aria-label',`${nameOf(d.o)}, stage ${d.st+1} ${STAGES[d.st][0]}: ${v==='idle'||v==='done'?'nothing left':(v==='doing'?'working on ':v==='todo'?'next: ':'blocked on ')+tag(d.cur)+' '+bare(d.cur)}. ${d.done} of ${d.mine.length} done.${isNx?' '+(nxV==='doing'?'Now':'Next')+' in the run order.':''}`);
       a.lw=0}
-    for(const[o,a]of A)if(!seen.has(o)){a.g.removeFromParent();a.beam.removeFromParent();a.el.remove();A.delete(o);if(cardFor===o)close()}
-    ORB.forEach((O,i)=>{const on=[...A.values()].filter(a=>a.st===i).sort((a,b)=>a.o<b.o?-1:1);O.used=on.length>0;O.u.uUsed.value=O.used?1:0;O.el.hidden=!O.used;O.u.uN.value=Math.min(6,on.length);
-      on.forEach((a,k)=>{a.slot=k/on.length*Math.PI*2+i*3.3})});   // the orbit groups turn i*.9, so i*3.3 spreads the stages about 2.4 rad apart
-    chain=[...new Set(m.ord.map(x=>x.o))].slice(0,6).map(o=>A.get(o)).filter(Boolean);
+    for(const[o,a]of A)if(!seen.has(o)){a.g.removeFromParent();a.el.remove();A.delete(o);if(cardFor===o)close();if(hot===o)hot=null}
+    // places: each stage's roles stacked on its meridian, the busiest first nearest the middle
+    const used=[0,0,0,0,0];
+    STAGES.forEach((s,i)=>{const on=[...A.values()].filter(a=>a.st===i).sort((a,b)=>(m.num.get(a.d.cur&&a.d.cur.id)||99)-(m.num.get(b.d.cur&&b.d.cur.id)||99)||(a.o<b.o?-1:1)),n=on.length;used[i]=n?1:0;
+      STG[i].el.classList.toggle('off',!n);
+      const sp=n>4?15:n>2?21:26;on.forEach((a,k)=>{const la=Math.max(-40,Math.min(54,12+(k-(n-1)/2)*sp))*Math.PI/180,lo=LON(i)+(n>1&&k%2?.06:-.0);
+        a.tgt.set(Math.cos(la)*Math.sin(lo),Math.sin(la),Math.cos(la)*Math.cos(lo)).multiplyScalar(PR*1.07);if(first||!a.home.lengthSq())a.home.copy(a.tgt)})});
+    bodyU.uUsed.value=used;
+    const nxa=A.get(nxFor);bodyU.uNow.value=nxa?nxa.st:-1;
+    // hand-offs: a task of b waits on a task of a, from another role
+    const want=new Map(),rank={blk:3,live:2,wait:1,past:0};
+    for(const x of m.L)for(const id of x.deps){const y=byId.get(id);if(!y||y.g!==x.g||y.o===x.o||!A.has(y.o)||!A.has(x.o))continue;
+      const md=x.d?'past':!y.d?(vs(x)==='blocked'?'blk':'wait'):'live',k=y.o+'>'+x.o,old=want.get(k);if(!old||rank[md]>rank[old])want.set(k,md)}
+    for(const[k,e]of E)if(!want.has(k)){e.m.removeFromParent();e.m.geometry.dispose();e.m.material.dispose();E.delete(k)}
+    for(const[k,md]of[...want].slice(0,24)){const[fa,fb]=k.split('>');const e=E.get(k)||edge(k,fa,fb);if(e.mode!==md){e.mode=md;e.h0=-1;e.stall=false}
+      e.u.uMode.value=md==='blk'?3:md==='live'?1:md==='wait'?2:0;e.u.uA.value=md==='blk'?.42:md==='live'?.3:md==='wait'?.13:.07;
+      e.u.uCol.value.copy(md==='blk'?hdr(0xff6b7a,1.5):md==='past'?C.done:md==='wait'?hdr(0x9fb6ff,1):hdr(0x38d6f5,1.6))}
     const done=m.L.filter(x=>x.d).length,work=m.agents.filter(a=>a.v==='doing').length,blk=m.L.filter(x=>vs(x)==='blocked').length,pc=Math.round(m.pct*100);
-    hud.innerHTML=`<span class="wt">Sprint telemetry</span><span class="wn">${esc(m.g||'Sprint')}</span>
-      <dl><dt>Progress</dt><dd>${pc}% · ${done}/${m.L.length}</dd><dt>Working</dt><dd>${work}</dd><dt>Blocked</dt><dd>${blk}</dd></dl><span class="pb"><i style="width:${pc}%"></i></span>
-      <span class="wchips"><span class="chip">${pc}%</span><span class="chip s-doing">${ico('doing')}${work}</span><span class="chip s-blocked">${ico('blocked')}${blk}</span></span>`;
+    hud.innerHTML=`<span class="wbig">${pc}<small>%</small></span><span class="wsub"><b>${done}</b> of ${m.L.length} done</span>
+      <span class="wchips"><span class="chip s-doing">${ico('doing')}${work} working</span>${blk?`<span class="chip s-blocked">${ico('blocked')}${blk} blocked</span>`:''}</span>`;
     box.setAttribute('aria-label',`3D team map of ${m.g||'the sprint'}: ${done} of ${m.L.length} tasks done, ${work} working, ${blk} blocked`);
     if(first)fit();
     if(cardFor)openCard(cardFor,true);first=false;wkick()}
 
-  // the board's changes, played in the world
-  function fx(ch){if(!WS.on||RM.matches)return;let n=0;
+  // the board's changes, played in the world: a done task fires its meteors down the hand-offs it opens
+  function fx(ch){if(!WS.on||RM.matches)return;let n=0;const s=now();
     for(const c of ch){const a=A.get(c.x.o);if(!a||n>=4)continue;n++;
-      if(c.to==='done'){burst(a.pos,C.todo,90,2.8);shock(a.pos,C.todo,2.6);a.flare=1;const nx=chain[0];if(nx&&nx!==a)packet(a,nx,2.6,1.3,hdr(0xffffff,3),.6)}
-      else if(c.to==='doing'){shock(a.pos,C.doing,2);a.flare=1;packet('core',a,.8,.7,hdr(0x7aa2ff,3),.7)}
-      else if(c.to==='blocked'){shock(a.pos,C.blocked,1.8,false,.8);a.flare=.6}
-      else if(!c.from){packet(a.pos.clone().add(V(0,7,0)),a,1,1.1,hdr(0x38d6f5,3),.6);shock(a.pos,C.acc,1.3)}}
-    if(ch.sprint){shock(V(),C.gold,10,true,2.2);shock(V(),C.acc,7,true,1.6);burst(V(),C.gold,260,9);for(const a of A.values())a.flare=1}
+      if(c.to==='done'){burst(a.pos,C.done,70,2.2);shock(a.pos,C.done,1.6,true);a.flare=1;packet(a,a.pos.clone().multiplyScalar(3).add(V(0,6,0)),1.5,1.5,hdr(0xffffff,2.5),.35);
+        for(const e of E.values())if(e.fa===a.o&&(e.mode==='live'||e.mode==='wait'))fire(e,s,true)}
+      else if(c.to==='doing'){shock(a.pos,C.doing,1.4,true);a.flare=1}
+      else if(c.to==='blocked'){shock(a.pos,C.blocked,1.2,true,.8);a.flare=.6}
+      else if(!c.from){packet(a.pos.clone().multiplyScalar(2.6).add(V(0,5,0)),a,1,1.1,hdr(0x38d6f5,3),.5);shock(a.pos,C.acc,1,true)}}
+    if(ch.sprint){shock(V(),C.gold,9,false,2.2);shock(V(),C.acc,6.5,false,1.6);burst(V(),C.gold,220,8);for(const a of A.values())a.flare=1}
     wkick()}
 
-  // labels: a holo tag beside each satellite, clamped inside the frame, pushed apart when they overlap, joined to it by a leader line
-  const occluded=p=>{const c=cam.position,dx=p.x-c.x,dy=p.y-c.y,dz=p.z-c.z,L=Math.hypot(dx,dy,dz),t=-(c.x*dx+c.y*dy+c.z*dz)/L;
-    if(t<=0||t>=L)return false;return Math.hypot(c.x+dx/L*t,c.y+dy/L*t,c.z+dz/L*t)<PR*1.1};
+  // labels: a holo tag beside each hub, on the side away from the planet's middle, pushed apart when they overlap, joined to it by a leader line.
+  // Working, blocked and next roles get the full tag (name and task); the others a small one (on a narrow window, the avatar only).
   const scr=(p,o)=>{tmp.copy(p).project(cam);o.x=(tmp.x+1)/2*W;o.y=(1-tmp.y)/2*H;o.z=tmp.z;return o};
-  const S2={x:0,y:0,z:0};let leadHtml='';
-  function labels(){const items=[];
+  const S2={x:0,y:0,z:0},CS={x:0,y:0,z:0},ZERO=V();let leadHtml='';
+  function labels(){const items=[];scr(ZERO,CS);
     for(const a of A.values()){scr(a.pos,S2);if(S2.z>1){a.el.style.visibility='hidden';continue}a.el.style.visibility='';
       if(!a.lw){a.lw=a.el.offsetWidth;a.lh=a.el.offsetHeight}
-      const right=S2.x<W*.64,x=right?S2.x+22:S2.x-22-a.lw;items.push({a,sx:S2.x,sy:S2.y,x,y:S2.y-a.lh-10,right,occ:occluded(a.pos)})}
-    items.sort((p,q)=>p.y-q.y);
-    for(let i=0;i<items.length;i++){const it=items[i];it.x=Math.max(8,Math.min(W-it.a.lw-8,it.x));it.y=Math.max(8,Math.min(H-it.a.lh-8,it.y));
-      for(let j=0;j<i;j++){const o=items[j];if(it.x<o.x+o.a.lw+4&&o.x<it.x+it.a.lw+4&&it.y<o.y+o.a.lh+4)it.y=o.y+o.a.lh+4}
-      it.y=Math.min(H-it.a.lh-8,it.y)}
+      const right=S2.x>=CS.x,x=right?S2.x+20:S2.x-20-a.lw;items.push({a,sx:S2.x,sy:S2.y,x,y:S2.y-a.lh/2,right})}
+    items.sort((p,q)=>(q.a.full-p.a.full)||(p.y-q.y));
+    const placed=[];
+    for(const it of items){it.x=Math.max(6,Math.min(W-it.a.lw-6,it.x));it.y=Math.max(6,Math.min(H-it.a.lh-6,it.y));
+      let hit=false;for(let pass=0;pass<4;pass++){hit=false;for(const o of placed)if(it.x<o.x+o.a.lw+4&&o.x<it.x+it.a.lw+4&&it.y<o.y+o.a.lh+4&&o.y<it.y+it.a.lh+4){it.y=it.sy<o.sy?o.y-it.a.lh-4:o.y+o.a.lh+4;hit=true}if(!hit)break}
+      it.y=Math.max(6,Math.min(H-it.a.lh-6,it.y));
+      // a small tag that still overlaps steps aside: its hub stays, and hovering or tapping it shows who it is
+      it.hide=placed.some(o=>it.x<o.x+o.a.lw+2&&o.x<it.x+it.a.lw+2&&it.y<o.y+o.a.lh+2&&o.y<it.y+it.a.lh+2)&&!it.a.full&&it.a.o!==hot;it.a.el.style.opacity=it.hide?'0':'';it.a.el.style.pointerEvents=it.hide?'none':'';if(!it.hide)placed.push(it)}
     let h='';
-    for(const it of items){it.a.el.style.transform=`translate(${it.x.toFixed(1)}px,${it.y.toFixed(1)}px)`;it.a.el.style.opacity=it.occ?'.35':'1';
-      const ex=it.right?it.x:it.x+it.a.lw,ey=it.y+it.a.lh/2;if(!it.occ)h+=`<path d="M${it.sx.toFixed(1)},${it.sy.toFixed(1)} L${(ex+(it.right?-8:8)).toFixed(1)},${ey.toFixed(1)} H${ex.toFixed(1)}"/><circle cx="${it.sx.toFixed(1)}" cy="${it.sy.toFixed(1)}" r="2"/>`}
+    for(const it of items){if(it.hide)continue;it.a.el.style.transform=`translate(${it.x.toFixed(1)}px,${it.y.toFixed(1)}px)`;
+      const ex=it.right?it.x:it.x+it.a.lw,ey=it.y+it.a.lh/2;h+=`<path class="${it.a.el.classList.contains('nx')?'g':''}" d="M${it.sx.toFixed(1)},${it.sy.toFixed(1)} L${(ex+(it.right?-6:6)).toFixed(1)},${ey.toFixed(1)} H${ex.toFixed(1)}"/>`}
     if(h!==leadHtml){leadHtml=h;lead.innerHTML=h}
-    // stage labels sit on the front-most point of their orbit
-    for(const O of ORB){if(!O.used)continue;let best=-1e9;for(let k=0;k<24;k++){const an=k/24*Math.PI*2;vl.set(Math.cos(an)*O.r,0,Math.sin(an)*O.r);O.g.localToWorld(vl);const dd=-vl.distanceTo(cam.position)-(vl.y<0?0:2);if(dd>best){best=dd;O.fr.copy(vl)}}
-      scr(O.fr,S2);O.el.style.transform=`translate(${Math.max(30,Math.min(W-80,S2.x)).toFixed(1)}px,${(S2.y+14).toFixed(1)}px)`}}
+    // the stage row: under the planet, in the order of its sectors
+    BOT.set(0,-1,0).applyQuaternion(cam.quaternion).multiplyScalar(PR*1.12);scr(BOT,S2);const rw=Math.min(W-24,Math.max(300,(S2.y-CS.y)*2.3)),by=Math.min(H-24,S2.y);
+    STG.forEach((g,i)=>{g.el.style.transform=`translate(${(CS.x+(i-2)/4*rw*.84).toFixed(1)}px,${by.toFixed(1)}px)`})}
 
   // one frame
   let last=0;
   WS.frame=t=>{const dt=last?Math.min(.05,(t-last)/1000):0;last=t;const s=t/1000,mov=!RM.matches;
     if(intro<0)intro=mov?s:s-9;const ik=Math.min(1,(s-intro)/1.8),ie=1-Math.pow(2,-10*ik);
-    if(mov&&spinOn&&!ptr.size&&t-lastUser>4000)th+=dt*.04;
+    if(mov&&spinOn&&!ptr.size&&t-lastUser>4000)sway+=dt;
     px+=(tx-px)*Math.min(1,dt*2);py+=(ty-py)*Math.min(1,dt*2);
-    cam.position.setFromSphericalCoords(fitR*zoom*(1.6-.6*ie),Math.min(2.9,Math.max(.25,ph+py*.06)),th+px*.08);cam.lookAt(0,0,0);
-    if(mov){spin.rotation.y+=dt*.06;cage.rotation.y-=dt*.03;cage.rotation.x+=dt*.01;stars.rotation.y+=dt*.003;bodyU.uT.value=s;ringU.uT.value=s;starU.uT.value=s}
-    fill=mov?fill+(tFill-fill)*Math.min(1,dt*2.5):tFill;ringU.uF.value=fill*ie;bodyU.uF.value=fill*ie;
-    const cd=cam.position.length();
-    for(const O of ORB){O.u.uT.value=s;O.u.uDraw.value=ie;O.u.uC.value=cd;O.g.visible=O.used||!M||M.agents.length===0}
-    const sats=ORB.map(()=>[]);
-    for(const a of A.values()){const O=ORB[a.st];
-      if(a.cs==null)a.cs=a.slot;else{let d=a.slot-a.cs;d=Math.atan2(Math.sin(d),Math.cos(d));a.cs+=d*Math.min(1,dt*2)}
-      a.ang=a.cs+(mov?s*O.dir*.06/(1+a.st*.15):0);a.g.position.set(Math.cos(a.ang)*O.r,0,Math.sin(a.ang)*O.r);sats[a.st].push(-a.ang);
+    const sw=mov&&spinOn?.13*Math.sin(sway*.16):0;
+    cam.position.setFromSphericalCoords(fitR*zoom*(1.5-.5*ie),Math.min(2.2,Math.max(.7,ph+py*.05+(mov&&spinOn?.04*Math.sin(sway*.11):0))),th+sw+px*.06);cam.lookAt(0,0,0);
+    if(mov){stars.rotation.y+=dt*.003;bodyU.uT.value=s;nxU.uT.value=s;starU.uT.value=s}
+    fill=mov?fill+(tFill-fill)*Math.min(1,dt*2.5):tFill;bodyU.uF.value=fill*ie;
+    const hp=(NARROW.matches?34:44)/H*2*Math.tan(21*Math.PI/180);
+    for(const a of A.values()){a.home.lerp(a.tgt,mov?Math.min(1,dt*2.5):1);a.g.position.copy(a.home);
       a.col.lerp(a.tcol,mov?Math.min(1,dt*4):1);a.u.uCol.value.copy(a.col);a.u.uT.value=s;a.flare=Math.max(0,a.flare-dt*1.1);a.u.uFlare.value=a.flare;
-      a.h.material.color.copy(a.col);a.h.material.opacity=a.v==='idle'?.12:.35+(a.v==='doing'?.2*Math.sin(s*4):0);
+      a.h.material.color.copy(a.col);a.h.material.opacity=a.v==='idle'?.1:a.v==='done'?.18:.32+(a.v==='doing'?.18*Math.sin(s*4):0);
       a.g.getWorldPosition(a.pos);
-      const dist=a.pos.distanceTo(cam.position),px2=(NARROW.matches?38:48)/H*2*Math.tan(21*Math.PI/180)*dist,pop=Math.min(1,Math.max(0,(ik-.35-a.st*.08)*3));
-      a.q.scale.setScalar(px2*(a.v==='idle'?.8:1)*(1+a.flare*.4)*(mov?pop:1));a.q.quaternion.copy(cam.quaternion);a.h.scale.setScalar(px2*2.2);
-      const bp=a.beam.geometry.attributes.position;tmp.copy(a.pos).setLength(PR*1.02);bp.setXYZ(0,tmp.x,tmp.y,tmp.z);bp.setXYZ(1,a.pos.x,a.pos.y,a.pos.z);bp.needsUpdate=true;
-      a.beam.material.color.copy(a.col).multiplyScalar(a.v==='doing'?2:1);a.beam.material.opacity=a.v==='doing'?.6:a.v==='idle'?.05:a.v==='blocked'?.25:.15;
-      if(mov&&a.v==='doing'&&s>a.nx){a.nx=s+.4;packet(a,'core',0,.8,hdr(0x7aa2ff,3),.3)}
-      if(mov&&a.v!=='idle'&&s>a.dn){a.dn=s+2.5+Math.random()*3;packet('core',a,0,1.1,hdr(0x38d6f5,2.5),.24)}}
-    ORB.forEach((O,i)=>{const l=sats[i];for(let k=0;k<6;k++)O.u.uSat.value[k]=l[k]||0});
-    links.forEach((l,k)=>{const a=chain[k],b=chain[k+1];l.visible=!!(a&&b)&&ik>=1;if(!l.visible)return;ctrl(vc,a.pos,b.pos,2.4);const q=l.geometry.attributes.position;
-      for(let i=0;i<48;i++){bez(tmp,a.pos,vc,b.pos,i/47);q.setXYZ(i,tmp.x,tmp.y,tmp.z)}q.needsUpdate=true;l.material.opacity=k?.14:.4;
-      if(mov&&s>linkNext[k]){linkNext[k]=s+1.5+k*.35;packet(a,b,2.4,1.5,k?hdr(0x38d6f5,2):hdr(0xffffff,3),k?.3:.42)}});
+      const px2=hp*a.pos.distanceTo(cam.position),pop=Math.min(1,Math.max(0,(ik-.3-a.st*.08)*3));
+      a.q.scale.setScalar(px2*(a.v==='idle'||a.v==='done'?.85:1)*(1+a.flare*.4)*(mov?pop:1));a.q.quaternion.copy(cam.quaternion);a.bk.quaternion.copy(cam.quaternion);a.bk.scale.setScalar(a.q.scale.x*1.05);a.h.scale.setScalar(px2*2);
+      if(a.o===nxFor){nxRing.visible=ik>=.6;nxRing.position.copy(a.home);nxRing.quaternion.copy(cam.quaternion);nxRing.scale.setScalar(px2*1.55*(mov?pop:1))}}
+    if(!A.get(nxFor))nxRing.visible=false;
+    // the hand-offs: bend each tube between its hubs, run its meteor, stall it when blocked, light the ones of the hovered role
+    let flying=0;for(const e of E.values())if(e.h0>=0&&!e.stall&&s-e.h0<e.dur)flying++;
+    for(const e of E.values()){const a=A.get(e.fa),b=A.get(e.fb);if(!a||!b){e.m.visible=false;continue}e.m.visible=ik>=.5;shape(e,a.home,b.home);
+      e.u.uT.value=s;const focus=hot||cardFor,on=!focus||e.fa===focus||e.fb===focus;e.u.uDim.value=(on?1:.18)*Math.min(1,(ik-.5)*3);
+      let head=-1;
+      if(mov){if(e.mode==='blk'){if(e.h0<0||s-e.h0>4.2)e.h0=s;const k=(s-e.h0)/1.2;head=k<1?.56*(1-Math.pow(1-k,3)):.56+.006*Math.sin(s*19);}
+        else if(e.mode==='live'||e.mode==='wait'){if(e.h0<0||s-e.h0>e.dur){e.h0=-1;if(s>e.next&&flying<4&&(e.mode==='live'||Math.random()<.3)){fire(e,s,false);flying++}if(e.h0<0&&s>e.next)e.next=s+(e.mode==='live'?2.2:6)+Math.random()*2.5}
+          if(e.h0>=0){const k=(s-e.h0)/e.dur;head=k<1?(k<.5?4*k*k*k:1-Math.pow(-2*k+2,3)/2)*1.08:-1;if(k>=1&&e.hotM){b.flare=Math.max(b.flare,.8);shock(b.pos,e.mode==='live'?C.acc:C.doing,1,true,.7);e.hotM=0}}}}
+      e.u.uHead.value=head;e.u.uHotM.value=e.hotM}
     for(let i=PK.length-1;i>=0;i--){const p=PK[i],k=(s-p.t0)/p.dur;if(k>=1||k<0){S3.remove(p.sp);pool.push(p.sp);PK.splice(i,1);continue}
-      end(va,p.a,p.ref);end(vb,p.b,p.ref);bez(p.sp.position,va,ctrl(vc,va,vb,p.lift),vb,k);p.sp.material.opacity=Math.sin(Math.PI*k)}
+      end(va,p.a);end(vb,p.b);bez(p.sp.position,va,ctrl(vc,va,vb,p.lift),vb,k);p.sp.material.opacity=Math.sin(Math.PI*k)}
     for(let i=FX.length-1;i>=0;i--){const f=FX[i],k=(s-f.t0)/f.dur;if(k>=1){S3.remove(f.o);if(f.own)f.o.geometry.dispose();f.o.material.dispose();FX.splice(i,1);continue}
       if(f.face)f.o.quaternion.copy(cam.quaternion);f.step(k)}
     labels();
