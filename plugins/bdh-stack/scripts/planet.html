@@ -93,7 +93,7 @@ header::after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:1px
 .nowp .t{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .nowp .t b{color:var(--ink);font-weight:500}
 @keyframes dot{50%{transform:scale(1.35);opacity:.6}}
-.hc{display:flex;gap:8px;align-items:center;flex:none;margin-left:auto}
+header .hc{display:flex;gap:8px;align-items:center;flex:none;margin-left:auto}
 .live{display:inline-flex;align-items:center;gap:6px;font:600 10.5px var(--font);letter-spacing:.14em;text-transform:uppercase;color:var(--ink2)}
 .live i{width:7px;height:7px;border-radius:50%;background:var(--ready);box-shadow:0 0 8px var(--ready)}
 .down .live i{border-radius:1px;background:var(--warn);box-shadow:none}
@@ -211,7 +211,7 @@ h2:first-child{margin-top:0}
 .bus .pk.hp{visibility:hidden}.bus.hl .pk.hp.on{visibility:visible}
 .bus.hl .chipg{opacity:.25}.bus.hl .chipg.on{opacity:1}
 .bus.hl .hand{opacity:.1}.bus.hl .hand.on{opacity:1;stroke-width:2.4}
-.bus.hl .crit{opacity:.3}.bus.hl.hc .crit{opacity:1}
+.bus.hl .crit{opacity:.3}.bus.hl.hcp .crit{opacity:1}
 .chipg.cy rect.body{stroke-dasharray:4 2}
 .chip.cp{color:var(--acc);border-color:var(--acc);box-shadow:var(--glow)}
 .chipg{cursor:pointer;outline:none;transition:opacity .25s var(--ease)}
@@ -412,6 +412,30 @@ dialog .acts{display:flex;gap:8px;justify-content:flex-end}
 .wcard ol{display:grid;gap:4px;font-size:12.5px}
 .wcard li{display:flex;gap:6px;align-items:center}.wcard li span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 
+/* report: the project in numbers; tables scroll sideways when narrow */
+.rtw{overflow-x:auto;padding:4px 8px}
+.rtab{width:100%;border-collapse:collapse;font-size:13px}
+.rtab th,.rtab td{padding:9px 10px;text-align:left;border-bottom:1px solid var(--line);vertical-align:middle}
+.rtab thead th{font:600 10px/1.4 var(--font);letter-spacing:.12em;text-transform:uppercase;color:var(--mute)}
+.rtab tbody tr:last-child>*{border-bottom:0}
+.rtab tbody th{font-weight:500}.rtab tbody th b{display:block;font-weight:600}.rtab tbody th .mute,.rtab tbody th>span{display:block;font-size:12px;color:var(--ink2);font-weight:400}
+.rtab .n{text-align:right;font:500 12px var(--mono);white-space:nowrap}.rtab .n.bad{color:var(--blocked)}
+.rtab td .track{display:block;min-width:90px}
+.rtab tr[role=button]{cursor:pointer;transition:background .12s}.rtab tr[role=button]:hover,.rtab tr[role=button]:focus-visible{background:rgba(120,160,220,.06);outline:none}
+.rtab tr.on,.rtab tr.sel{background:rgba(56,214,245,.08);box-shadow:inset 3px 0 0 var(--acc)}
+.rst{display:inline-flex;align-items:center;gap:6px;font-size:12px;color:var(--ink2);white-space:nowrap}
+.rrole{display:inline-flex;align-items:center;gap:8px;white-space:nowrap}
+.rneed{list-style:none;margin:0;padding:0}
+.rneed li{display:grid;grid-template-columns:auto auto 1fr;gap:2px 10px;align-items:center;padding:9px 4px;border-bottom:1px solid var(--line);cursor:pointer}
+.rneed li:last-child{border-bottom:0}.rneed li:hover,.rneed li:focus-visible{background:rgba(120,160,220,.05);outline:none}
+.rneed .why{grid-column:3;color:var(--blocked);font-size:12px}.rneed .mute{grid-column:3;font-size:12px}
+.rbar{cursor:pointer}
+.rfoot{margin:10px 10px 4px;font-size:12px}
+.rnums{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.rnums span{display:grid;gap:1px;padding:8px;border-radius:var(--r1);background:var(--card2);font-size:11px;color:var(--mute);text-align:center}
+.rnums b{font:600 15px var(--disp);color:var(--ink);font-variant-numeric:tabular-nums}
+.ptitle .btn.sm{min-height:30px;padding:2px 12px;font-size:12.5px}
+
 /* narrow: the call window (440 x 620). Tabs become a bottom strip, the HUD a row of chips, Workflow and Bus go vertical. */
 @media (max-width:719px){
   header{padding:10px 14px;gap:6px 10px}
@@ -476,6 +500,7 @@ dialog .acts{display:flex;gap:8px;justify-content:flex-end}
   <symbol id="ti-flow" viewBox="0 0 24 24"><rect x="2" y="9.5" width="5" height="5" rx="1.3" fill="none" stroke="currentColor" stroke-width="1.6"/><rect x="17" y="3" width="5" height="5" rx="1.3" fill="none" stroke="currentColor" stroke-width="1.6"/><rect x="17" y="16" width="5" height="5" rx="1.3" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M7 12h4c1.5 0 2-1 2-2.5V7.5C13 6 13.6 5.5 15 5.5h2M11 12c1.5 0 2 1 2 2.5v1c0 1.5.6 2 2 2h2" fill="none" stroke="currentColor" stroke-width="1.6"/></symbol>
   <symbol id="ti-bus" viewBox="0 0 24 24"><path d="M2 6h6l2 3h12M2 18h6l2-3h12M4 6v12" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/><rect x="13" y="7" width="6" height="4" rx="1" fill="currentColor"/><circle cx="4" cy="12" r="1.6" fill="currentColor"/></symbol>
   <symbol id="ti-tasks" viewBox="0 0 24 24"><path d="M3.5 6l1.8 1.8L8.5 4.5M3.5 13l1.8 1.8 3.2-3.3" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/><path d="M11.5 6.5h9M11.5 13.5h9M4 20h16.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></symbol>
+  <symbol id="ti-report" viewBox="0 0 24 24"><path d="M6 2.8h8.5L19 7.3v13.9H6z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><path d="M14.2 3v4.5H19" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><path d="M9.5 18v-3M12.5 18v-6M15.5 18v-4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
   <symbol id="ti-cost" viewBox="0 0 24 24"><path d="M4 20V13M9.5 20V8M15 20v-5M20.5 20V4" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></symbol>
 </defs></svg>
 <header>
@@ -491,6 +516,7 @@ dialog .acts{display:flex;gap:8px;justify-content:flex-end}
   <button role="tab" id="t-bus" aria-controls="p-bus" aria-keyshortcuts="3"><svg class="ti" aria-hidden="true"><use href="#ti-bus"/></svg><span>Bus</span></button>
   <button role="tab" id="t-tasks" aria-controls="p-tasks" aria-keyshortcuts="4"><svg class="ti" aria-hidden="true"><use href="#ti-tasks"/></svg><span>Tasks</span></button>
   <button role="tab" id="t-cost" aria-controls="p-cost" aria-keyshortcuts="5"><svg class="ti" aria-hidden="true"><use href="#ti-cost"/></svg><span>Cost</span></button>
+  <button role="tab" id="t-report" aria-controls="p-report" aria-keyshortcuts="6"><svg class="ti" aria-hidden="true"><use href="#ti-report"/></svg><span>Report</span></button>
 </div></nav>
 <div class="fbar" id="fbar" role="group" aria-label="Filter tasks (press f)" hidden>
   <button class="fc" type="button" data-st="" aria-pressed="true">All<span class="fcn">0</span></button>
@@ -520,6 +546,7 @@ dialog .acts{display:flex;gap:8px;justify-content:flex-end}
   <section role="tabpanel" id="p-bus" aria-labelledby="t-bus" tabindex="-1"></section>
   <section role="tabpanel" id="p-tasks" aria-labelledby="t-tasks" tabindex="-1"></section>
   <section role="tabpanel" id="p-cost" aria-labelledby="t-cost" tabindex="-1"></section>
+  <section role="tabpanel" id="p-report" aria-labelledby="t-report" tabindex="-1"></section>
 </main>
 <aside class="drawer glass" id="drawer" aria-labelledby="dr-h" hidden></aside>
 <dialog id="dlg" aria-labelledby="dlg-h"><h2 id="dlg-h">Delete this task?</h2><p id="dlg-p"></p>
@@ -571,6 +598,8 @@ async function write(path,body){
 // ---- board data ----
 let T=[],GR=[],B={missing:false,writable:false,project:''},byId=new Map(),loaded=false,lastText='',busy=false,down=false;
 let tab='team',editId=0,addG='',pending=null,SEL=0;const openG=new Map();
+// tab names for "Back to …" and the tabs that show a selected task's drawer
+const TNAME={team:'Team',flow:'Workflow',bus:'Bus',tasks:'Tasks',cost:'Cost',report:'Report'},DRAWER_TABS=['flow','bus','report'];
 const vs=x=>x.d?'done':x.p?'doing':x.st==='blocked'?'blocked':'todo';
 const bare=x=>x.lab&&x.t.toUpperCase().startsWith(x.lab.toUpperCase())?(x.t.slice(x.lab.length).replace(/^[\s:.\-–]+/,'')||x.t):x.t;
 const tag=x=>x.lab?x.lab.toUpperCase():clip(bare(x),20);
@@ -578,7 +607,7 @@ function build(j){
   B={missing:!!j.missing,writable:j.writable===true,project:String(j.project||'')};
   const raw=Array.isArray(j.tasks)?j.tasks:[],ids=new Set(raw.map(x=>x.id));
   T=raw.map(x=>({id:x.id,t:strip(x.title),o:String(x.owner||'unassigned'),st:x.status,d:x.status==='done',p:!!x.doing&&x.status!=='done',
-    deps:(x.deps||[]).filter(i=>ids.has(i)&&i!==x.id),by:strip(x.blockedBy||''),g:String(x.group||''),lab:x.label||'',line:x.line,rev:x.rev}));
+    deps:(x.deps||[]).filter(i=>ids.has(i)&&i!==x.id),by:strip(x.blockedBy||''),g:String(x.group||''),lab:x.label||'',line:x.line,rev:x.rev,ev:strip(x.evidence||'')}));
   byId=new Map(T.map(x=>[x.id,x]));
   GR=(Array.isArray(j.groups)?j.groups:[]).map(g=>({name:String(g.name||''),goal:strip(g.goal||''),kind:g.kind||'sprint',next:String(g.next||'')}));
   for(const x of T)if(!GR.some(g=>g.name===x.g))GR.push({name:x.g,goal:'',kind:'other',next:''});
@@ -805,7 +834,7 @@ function busCards(m){const runs=busRuns(m.owners);
         return `<li class="s-${v}${cp?' cp':''}" data-id="${x.id}" tabindex="0" role="button" aria-label="${esc(tag(x)+' '+bare(x)+'. '+WORD[v]+'. '+wv+'.'+(cp?' On the critical path.':'')+(wt.length?' Waits on '+busWait(wt)+'.':''))}">${ico(v)}<span class="id">${esc(tag(x))}</span><span class="tt">${esc(bare(x))}</span><span class="wv">${x.d?'done':'W'+m.wave.get(x.id)}</span>${cp?`<span class="cpm" aria-hidden="true">critical</span>`:''}${from.length?`<span class="hf">← ${esc([...new Set(from)].join(', '))}</span>`:''}${to.length?`<span class="hf">→ ${esc([...new Set(to)].join(', '))}</span>`:''}${wt.length?`<span class="wt">waits on ${esc(busWait(wt))}</span>`:''}</li>`}).join('')}</ul></article>`}).join('')}</div>`}
 // hover or focus a chip: light what it waits on and what waits on it, dim the rest (class toggles only, no re-render)
 function busHl(id){const sv=document.querySelector('#p-bus svg.bus[width]');if(!sv)return;const ch=id?sv.querySelector(`.chipg[data-id="${id}"]`):null;
-  sv.classList.toggle('hl',!!ch);sv.classList.toggle('hc',!!ch&&ch.classList.contains('cp'));
+  sv.classList.toggle('hl',!!ch);sv.classList.toggle('hcp',!!ch&&ch.classList.contains('cp'));
   const s=new Set(ch?[id,...ch.dataset.rel.split(',').filter(Boolean)]:[]);
   for(const e of sv.querySelectorAll('.chipg'))e.classList.toggle('on',!!ch&&s.has(e.dataset.id));
   for(const e of sv.querySelectorAll('[data-a]'))e.classList.toggle('on',!!ch&&s.has(e.dataset.a)&&s.has(e.dataset.b))}
@@ -822,20 +851,22 @@ $('p-bus').addEventListener('keydown',e=>{if(e.key!=='Enter'&&e.key!==' ')return
 let drawerFrom=null;
 function select(id,from){SEL=id;drawerFrom=from||null;markSel();openDrawer()}
 function markSel(){for(const e of document.querySelectorAll('[data-id].sel'))e.classList.remove('sel');if(!SEL)return;
-  for(const e of document.querySelectorAll(`#p-flow [data-id="${SEL}"],#p-bus [data-id="${SEL}"],#p-tasks li[data-id="${SEL}"]`))e.classList.add('sel')}
-function openDrawer(){const x=byId.get(SEL),d=$('drawer');if(!x||(tab!=='flow'&&tab!=='bus')){d.hidden=true;return}
+  for(const e of document.querySelectorAll(`#p-flow [data-id="${SEL}"],#p-bus [data-id="${SEL}"],#p-tasks li[data-id="${SEL}"],#p-report tr[data-id="${SEL}"]`))e.classList.add('sel')}
+function openDrawer(){const x=byId.get(SEL),d=$('drawer');if(!x||!DRAWER_TABS.includes(tab)){d.hidden=true;return}
   const v=vs(x),w=x.deps.map(i=>byId.get(i)).filter(Boolean),un=unlocks(x),chips=a=>a.map(y=>`<span class="chip s-${vs(y)}">${ico(vs(y))}${esc(tag(y))}</span>`).join('');
   d.innerHTML=`<div class="dh"><div style="flex:1"><span class="id">${esc(tag(x))}</span><h3 id="dr-h">${esc(bare(x))}</h3></div><button class="ib" type="button" data-x aria-label="Close">${ico('x')}</button></div>
     <p class="row s-${v}">${ico(v)}${WORD[v]}${v==='blocked'?' · '+esc(waits(x)):''}</p>
     <p class="row">${av(x.o)}${esc(nameOf(x.o))} · <span class="mute">${STAGES[stageOf(x.o)][0]}</span></p>
     ${w.length?`<div class="row"><span class="eyebrow">Waits on</span>${chips(w)}</div>`:''}
     ${un.length?`<div class="row"><span class="eyebrow">Frees</span>${chips(un)}</div>`:''}
-    <div class="acts"><button class="btn ghost" type="button" data-tasks>Show in Tasks</button></div>`;
+    ${rpTaskHtml(x)}
+    <div class="acts"><button class="btn ghost" type="button" data-tasks>Show in Tasks</button>${tab!=='report'?`<button class="btn ghost" type="button" data-report>Report</button>`:''}</div>`;
   d.hidden=false}
-$('drawer').addEventListener('click',e=>{if(e.target.closest('[data-x]'))closeDrawer();else if(e.target.closest('[data-tasks]'))showInTasks(SEL)});
+$('drawer').addEventListener('click',e=>{if(e.target.closest('[data-x]'))closeDrawer();else if(e.target.closest('[data-tasks]'))showInTasks(SEL);else if(e.target.closest('[data-report]'))showInReport(SEL)});
 function closeDrawer(){const d=$('drawer');if(d.hidden)return false;d.hidden=true;if(drawerFrom&&drawerFrom.isConnected)drawerFrom.focus();return true}
-function showInTasks(id){const x=byId.get(id);if(!x)return;if(fon()&&!fmatch(x)){FIL={s:[],r:''};fsave();toast('Filter cleared to show this task')}openG.set(x.g,true);$('p-tasks')._h='';setTab('tasks');render();
-  const li=$('p-tasks').querySelector(`li[data-id="${id}"]`);if(li){li.scrollIntoView({block:'center',behavior:RM.matches?'auto':'smooth'});if(!RM.matches)go(li,[{background:'rgba(56,214,245,.25)'},{background:'transparent'}],{duration:1200})}}
+function showInTasks(id){const x=byId.get(id);if(!x)return;const from=tab,back=TNAME[from];if(fon()&&!fmatch(x)){FIL={s:[],r:''};fsave();toast('Filter cleared to show this task')}openG.set(x.g,true);$('p-tasks')._h='';setTab('tasks');render();
+  const li=$('p-tasks').querySelector(`li[data-id="${id}"]`);if(li){li.scrollIntoView({block:'center',behavior:RM.matches?'auto':'smooth'});if(!RM.matches)go(li,[{background:'rgba(56,214,245,.25)'},{background:'transparent'}],{duration:1200})}
+  if(back&&from!=='tasks')toast(`${tag(x)} in Tasks`,()=>{setTab(from);select(id,document.querySelector(`#p-${from} [data-id="${id}"]`))},8000,'Back to '+back)}
 
 // ---- Tasks tab ----
 const ownerList=cur=>[...new Set([...CORE,...T.map(x=>x.o),cur].filter(Boolean))];
@@ -877,7 +908,7 @@ function flevels(L,f=FIL){const lv=new Map(),ids=new Set(L.map(x=>x.id));
   return lv}
 const fnames=(f=FIL)=>f.s.map(k=>FLAB[k]).join(', ');
 const fsave=()=>{try{if(fon())localStorage.setItem(FKEY,JSON.stringify(FIL));else localStorage.removeItem(FKEY)}catch{}};
-function fRender(){const bar=$('fbar'),show=tab!=='cost'&&loaded&&!expired&&!B.missing&&T.length>0;bar.hidden=!show;if(!show)return;
+function fRender(){const bar=$('fbar'),show=tab!=='cost'&&tab!=='report'&&loaded&&!expired&&!B.missing&&T.length>0;bar.hidden=!show;if(!show)return;
   const g=curGroup(),L=T.filter(x=>x.g===g),cn=fcount(L);
   for(const b of bar.querySelectorAll('.fc')){const s=b.dataset.st;b.setAttribute('aria-pressed',s?FIL.s.includes(s):!FIL.s.length);b.querySelector('.fcn').textContent=s?cn[s]:cn.all}
   const ow=[...new Set([...L.map(x=>x.o),FIL.r].filter(Boolean))].sort((a,b)=>stageOf(a)-stageOf(b)||nameOf(a).localeCompare(nameOf(b))),
@@ -933,6 +964,79 @@ function renderCost(){
 async function fetchStats(){if(sBusy||expired||document.hidden)return;sBusy=true;
   try{const r=await api('/stats.json',sTag);if(denied(r))expire();else if(r.ok){const tx=await r.text();sTag=r.headers.get('etag')||'';if(tx!==sText||!sTried){sText=tx;S=JSON.parse(tx);sTried=true;renderCostTab();if(W3)W3.runs(S.agents);{const k=busRunKey();if(k!==busKey){busKey=k;if(loaded&&!expired&&!B.missing){put($('p-bus'),renderBus());fApply();markSel()}}}}}}catch{}
   sBusy=false}
+
+// ---- Report tab: the project and its tasks in numbers, for the owner or to paste into a status update. Pure reads of T, GR and S (stats.json);
+// "Copy as Markdown" and "Download" give the same report as text. A row opens the task's own report in the drawer. ----
+let RPG='';
+const rpObj=(o,k)=>o&&typeof o==='object'&&Object.hasOwn(o,k)&&o[k]&&typeof o[k]==='object'?o[k]:null;
+const rpTask=x=>rpObj(S&&S.byTask,String(x.id));
+const rpTok=n=>n==null||!isFinite(+n)?'—':+n>=1e6?(+n/1e6).toFixed(2)+'M':+n>=1e3?Math.round(+n/1e3)+'k':String(Math.round(+n));
+const rpPct=(a,b)=>b?Math.round(a/b*100):0;
+const rpGroups=()=>[...GR.filter(g=>g.kind==='sprint'),...GR.filter(g=>g.kind!=='sprint')].filter(g=>T.some(x=>x.g===g.name));
+const rpSprint=()=>{const g=rpGroups();return g.some(y=>y.name===RPG)?RPG:curGroup()};
+// One summary of the board (and of stats.json when it has arrived); the page and the Markdown both read it.
+function reportModel(){
+  const st=x=>vs(x),cnt=L=>{const c={all:L.length,done:0,doing:0,todo:0,blocked:0};for(const x of L)c[st(x)]++;return c};
+  const all=cnt(T),has=!!(S&&S.available);
+  const groups=rpGroups().map(g=>{const L=T.filter(x=>x.g===g.name),c=cnt(L),b=rpObj(S&&S.byGroup,g.name);
+    return{name:g.name,goal:g.goal,kind:g.kind,c,pct:rpPct(c.done,c.all),state:c.done===c.all?'done':c.done||c.doing?'doing':'todo',cost:b?num(b.costUsd):null,runs:b?num(b.runs):null}});
+  const roles=[...new Set(T.map(x=>x.o))].sort((a,b)=>stageOf(a)-stageOf(b)||nameOf(a).localeCompare(nameOf(b))).map(o=>{const L=T.filter(x=>x.o===o),b=rpObj(S&&S.byRole,o);
+    return{o,c:cnt(L),runs:b?num(b.runs):null,cost:b?num(b.costUsd):null,ms:b?num(b.durationMs):null}});
+  const blocked=T.filter(x=>vs(x)==='blocked'),doing=T.filter(x=>vs(x)==='doing');
+  const cross=T.filter(x=>!x.d&&x.deps.some(d=>{const a=byId.get(d);return a&&!a.d&&a.g!==x.g}));
+  const spend=T.map(x=>({x,b:rpTask(x)})).filter(r=>r.b&&num(r.b.costUsd)>0).sort((p,q)=>num(q.b.costUsd)-num(p.b.costUsd)).slice(0,5);
+  const sp=groups.filter(g=>g.kind==='sprint'),closed=sp.filter(g=>g.state==='done').length;
+  const at=S&&S.allTime&&typeof S.allTime==='object'?S.allTime:null,tot=S&&S.totals&&typeof S.totals==='object'?S.totals:null;
+  const cost=has?num(at&&at.costUsd)??num(tot&&tot.costUsd):null,runs=has?num(at&&at.runs)??(Array.isArray(S.agents)?S.agents.length:null):null;
+  const g=rpSprint(),tasks=T.filter(x=>x.g===g).map(x=>({x,b:rpTask(x)}));
+  return{project:B.project||'This project',all,pct:rpPct(all.done,all.all),groups,sprints:sp.length,closed,roles,blocked,doing,cross,spend,cost,runs,has,cur:curGroup(),g,tasks}}
+const rpState=s=>`<span class="rst s-${s}">${ico(s)}${WORD[s]}</span>`;
+const rpBar=(p,lab)=>`<span class="track" role="img" aria-label="${esc(lab)}"><i style="width:${p}%"></i></span>`;
+function renderReport(){
+  if(!T.length)return `<p class="empty">No tasks yet.</p>`;
+  const m=reportModel(),c=m.all,g=m.groups.find(y=>y.name===m.g);
+  const need=[...m.blocked.map(x=>({x,why:waits(x)})),...m.cross.filter(x=>vs(x)!=='blocked').map(x=>({x,why:'waits on another sprint: '+x.deps.map(d=>byId.get(d)).filter(a=>a&&!a.d&&a.g!==x.g).map(a=>tag(a)+' ('+a.g+')').join(', ')}))];
+  return `<div class="ptitle"><h2 class="q">How the project is going</h2><span class="chips"><button class="btn ghost sm" type="button" data-rcopy>Copy as Markdown</button><button class="btn ghost sm" type="button" data-rdown>Download .md</button></span></div>
+  <div class="kpis">
+    <div class="kpi glass"><span class="eyebrow">Done</span><span class="v">${m.pct}%</span><span class="s">${c.done} of ${c.all} tasks</span></div>
+    <div class="kpi glass"><span class="eyebrow">Open</span><span class="v">${c.all-c.done}</span><span class="s">${c.doing} working · ${c.todo} ready · ${c.blocked} blocked</span></div>
+    <div class="kpi glass"><span class="eyebrow">Sprints</span><span class="v">${m.closed}/${m.sprints}</span><span class="s">closed · now ${esc(m.cur||'—')}</span></div>
+    <div class="kpi glass"><span class="eyebrow">Spent</span><span class="v">${m.cost!=null?fmtUsd(m.cost):'—'}</span><span class="s">${m.has?(m.runs!=null?m.runs+' agent runs, ':'')+'at list prices':'no usage reported yet'}</span></div></div>
+  <h2>Sprints</h2><div class="panel glass rtw"><table class="rtab"><thead><tr><th scope="col">Sprint</th><th scope="col">Progress</th><th scope="col" class="n">Done</th><th scope="col" class="n">Blocked</th><th scope="col" class="n">Cost</th><th scope="col">State</th></tr></thead><tbody>
+    ${m.groups.map(y=>`<tr data-rg="${esc(y.name)}" tabindex="0" role="button" aria-label="Show the tasks of ${esc(y.name)}"${y.name===m.g?' class="on"':''}><th scope="row"><b>${esc(y.name)}</b>${y.goal?`<span class="mute">${esc(clip(y.goal,60))}</span>`:''}</th><td>${rpBar(y.pct,y.name+': '+y.pct+'% done')}</td><td class="n">${y.c.done}/${y.c.all}</td><td class="n${y.c.blocked?' bad':''}">${y.c.blocked}</td><td class="n">${y.cost!=null?fmtUsd(y.cost):'—'}</td><td>${rpState(y.state)}</td></tr>`).join('')}</tbody></table></div>
+  <h2>Needs attention</h2><div class="panel glass">${need.length?`<ul class="rneed">${need.map(r=>`<li data-id="${r.x.id}" tabindex="0" role="button">${ico(vs(r.x))}<b class="mono">${r.x.lab?esc(tag(r.x)):''}</b><span>${esc(clip(bare(r.x),80))}</span><span class="why">${esc(r.why)}</span><span class="mute">${esc(nameOf(r.x.o))} · ${esc(r.x.g)}</span></li>`).join('')}</ul>`:'<p class="mute">Nothing is blocked or waiting on another sprint.</p>'}</div>
+  <h2>Roles</h2><div class="panel glass rtw"><table class="rtab"><thead><tr><th scope="col">Role</th><th scope="col" class="n">Done</th><th scope="col" class="n">Open</th><th scope="col" class="n">Blocked</th><th scope="col" class="n">Runs</th><th scope="col" class="n">Agent time</th><th scope="col" class="n">Cost</th></tr></thead><tbody>
+    ${m.roles.map(r=>`<tr><th scope="row"><span class="rrole">${av(r.o)}${esc(nameOf(r.o))}</span></th><td class="n">${r.c.done}</td><td class="n">${r.c.all-r.c.done}</td><td class="n${r.c.blocked?' bad':''}">${r.c.blocked}</td><td class="n">${r.runs??'—'}</td><td class="n">${r.ms?dur(r.ms):'—'}</td><td class="n">${r.cost!=null?fmtUsd(r.cost):'—'}</td></tr>`).join('')}</tbody></table></div>
+  ${m.spend.length?`<h2>Most expensive tasks</h2><div class="panel glass">${m.spend.map(r=>{const mx=num(m.spend[0].b.costUsd)||1,v=num(r.b.costUsd);return `<div class="bar rbar" data-id="${r.x.id}" tabindex="0" role="button"><span class="mono">${esc(tag(r.x))}</span>${rpBar((v/mx*100).toFixed(1),tag(r.x)+': '+fmtUsd(v))}<span class="v">${fmtUsd(v)}</span></div>`}).join('')}</div>`:''}
+  <h2>Tasks in ${esc(m.g)}</h2><div class="panel glass rtw"><table class="rtab rtasks"><thead><tr><th scope="col">Task</th><th scope="col">Owner</th><th scope="col">State</th><th scope="col" class="n">Runs</th><th scope="col" class="n">Tokens</th><th scope="col" class="n">Agent time</th><th scope="col" class="n">Cost</th></tr></thead><tbody>
+    ${m.tasks.map(({x,b})=>`<tr data-id="${x.id}" tabindex="0" role="button" aria-label="Report of ${esc(tag(x))}"><th scope="row"><b class="mono">${esc(tag(x))}</b><span>${esc(clip(bare(x),70))}</span></th><td><span class="rrole">${av(x.o)}${esc(nameOf(x.o))}</span></td><td>${rpState(vs(x))}</td><td class="n">${b?num(b.runs)??'—':'—'}</td><td class="n">${b?rpTok(b.tokens&&b.tokens.total):'—'}</td><td class="n">${b&&num(b.durationMs)?dur(num(b.durationMs)):'—'}</td><td class="n">${b&&num(b.costUsd)!=null?fmtUsd(num(b.costUsd)):'—'}</td></tr>`).join('')}</tbody></table>
+    ${g?`<p class="mute rfoot">${g.c.done} of ${g.c.all} done${g.cost!=null?' · '+fmtUsd(g.cost)+' so far':''}. Pick another sprint in the Sprints table.</p>`:''}</div>`}
+// The task's own report, in the drawer: its runs from stats.json and the evidence on its line.
+function rpTaskHtml(x){const b=rpTask(x),ms=b?num(b.durationMs):null,last=b?num(b.lastRunAt):null;
+  const nums=b?`<div class="rnums"><span><b>${num(b.runs)??0}</b>runs</span><span><b>${rpTok(b.tokens&&b.tokens.total)}</b>tokens</span><span><b>${ms?dur(ms):'—'}</b>agent time</span><span><b>${num(b.costUsd)!=null?fmtUsd(num(b.costUsd)):'—'}</b>cost</span></div>${last?`<p class="row mute">Last run ${esc(new Date(last).toLocaleString())}</p>`:''}`:`<p class="row mute">${S&&S.available?'No agent run matched to this task yet.':'No usage reported yet.'}</p>`;
+  return `<div class="row"><span class="eyebrow">Report</span></div>${nums}${x.ev?`<p class="row"><span class="eyebrow">Evidence</span><span>${esc(clip(x.ev,160))}</span></p>`:''}<p class="row mute">${esc(x.g)}${x.lab?' · '+esc(x.lab.toUpperCase()):''}</p>`}
+function showInReport(id){const x=byId.get(id);if(!x)return;const from=tab;RPG=x.g;setTab('report');renderReportTab();SEL=id;markSel();openDrawer();
+  const tr=$('p-report').querySelector(`tr[data-id="${id}"]`);if(tr)tr.scrollIntoView({block:'center',behavior:RM.matches?'auto':'smooth'});
+  if(TNAME[from]&&from!=='report')toast(`${tag(x)} in Report`,()=>{setTab(from);select(id,document.querySelector(`#p-${from} [data-id="${id}"]`))},8000,'Back to '+TNAME[from])}
+function reportMarkdown(){const m=reportModel(),c=m.all,cell=v=>String(v).replace(/\|/g,'\\|').replace(/\s+/g,' ');
+  const tb=(h,rows)=>['| '+h.join(' | ')+' |','|'+h.map(()=>' --- ').join('|')+'|',...rows.map(r=>'| '+r.map(cell).join(' | ')+' |')].join('\n');
+  const usd=v=>v!=null?fmtUsd(v):'—';
+  const out=[`# ${m.project}: project report`,'',`${new Date().toISOString().slice(0,10)} · now in ${m.cur||'—'}`,'',
+    `- Done: ${m.pct}% (${c.done} of ${c.all} tasks)`,`- Open: ${c.all-c.done} (${c.doing} working, ${c.todo} ready, ${c.blocked} blocked)`,`- Sprints closed: ${m.closed} of ${m.sprints}`,
+    `- Spent: ${m.cost!=null?usd(m.cost)+' at list prices':'not reported'}${m.runs!=null?`, ${m.runs} agent runs`:''}`,'','## Sprints','',
+    tb(['Sprint','Goal','Done','Blocked','Cost','State'],m.groups.map(y=>[y.name,y.goal||'',`${y.c.done}/${y.c.all} (${y.pct}%)`,y.c.blocked,usd(y.cost),WORD[y.state]])),'','## Needs attention',''];
+  const need=[...m.blocked.map(x=>`- ${tag(x)} ${bare(x)}: ${waits(x)} (${nameOf(x.o)}, ${x.g})`),...m.cross.filter(x=>vs(x)!=='blocked').map(x=>`- ${tag(x)} ${bare(x)}: waits on another sprint (${nameOf(x.o)}, ${x.g})`)];
+  out.push(need.length?need.join('\n'):'Nothing is blocked.','','## Roles','',
+    tb(['Role','Done','Open','Blocked','Runs','Agent time','Cost'],m.roles.map(r=>[nameOf(r.o),r.c.done,r.c.all-r.c.done,r.c.blocked,r.runs??'—',r.ms?dur(r.ms):'—',usd(r.cost)])),'',`## Tasks in ${m.g}`,'',
+    tb(['Task','Owner','State','Runs','Tokens','Agent time','Cost','Evidence'],m.tasks.map(({x,b})=>[`${tag(x)} ${bare(x)}`,nameOf(x.o),WORD[vs(x)],b?num(b.runs)??'—':'—',b?rpTok(b.tokens&&b.tokens.total):'—',b&&num(b.durationMs)?dur(num(b.durationMs)):'—',b?usd(num(b.costUsd)):'—',x.ev||''])),'');
+  return out.join('\n')}
+$('p-report').addEventListener('click',async e=>{
+  if(e.target.closest('[data-rcopy]')){try{await navigator.clipboard.writeText(reportMarkdown());toast('Report copied as Markdown')}catch{toast('Could not copy. Use Download instead.')}return}
+  if(e.target.closest('[data-rdown]')){const a=document.createElement('a'),u=URL.createObjectURL(new Blob([reportMarkdown()],{type:'text/markdown'}));
+    a.href=u;a.download=`${(B.project||'project').replace(/[^\w.-]+/g,'-')}-report-${new Date().toISOString().slice(0,10)}.md`;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),1000);return}
+  const gr=e.target.closest('[data-rg]');if(gr){RPG=gr.dataset.rg;renderReportTab();const h=[...$('p-report').querySelectorAll('h2')].pop();if(h)h.scrollIntoView({block:'start',behavior:RM.matches?'auto':'smooth'});return}
+  const n=e.target.closest('[data-id]');if(n)select(+n.dataset.id,n)});
+$('p-report').addEventListener('keydown',e=>{if(e.key!=='Enter'&&e.key!==' ')return;const n=e.target.closest('[data-id],[data-rg]');if(n&&n.getAttribute('role')==='button'){e.preventDefault();n.click()}});
 
 // ---- 3D Team view (three.js and its bloom add-ons, served from /vendor, never a CDN). The planet is the sprint: its sea of done work rises from the south.
 // Its face holds the five stages as sectors, Decide on the left to Ship on the right, and each role is a hub on its stage that shows its state by its shape,
@@ -1278,7 +1382,8 @@ function world(THREE,FX3){
 }
 
 // ---- render ----
-function renderCostTab(){$('p-cost').innerHTML=expired?EXPIRED:renderCost()}
+function renderCostTab(){$('p-cost').innerHTML=expired?EXPIRED:renderCost();renderReportTab()}
+function renderReportTab(){const el=$('p-report');if(expired){el.innerHTML=EXPIRED;el._h='';return}if(!loaded||B.missing){put(el,!loaded?'<p class="empty">Reading the board…</p>':'<p class="empty">No board yet. It is read from <code>.bdh-stack/tasks.md</code>.</p>');return}if(put(el,renderReport()))markSel()}
 const PANES=()=>[$('tb'),$('p-flow'),$('p-bus'),$('p-tasks')];
 function render(){
   renderHead();syncWorld();fRender();
@@ -1290,6 +1395,7 @@ function render(){
   const fl=put($('p-flow'),renderFlow());put($('p-bus'),renderBus());
   fApply();
   if(fl||tab==='flow')drawEdges();
+  renderReportTab();
   markSel();if(!$('drawer').hidden)openDrawer();
   if(W3){fsync3d();W3.update(teamModel())}
   if(CH){const c=CH;CH=null;if(W3&&use3d())W3.fx(c);if(fresh)play(old,c)}
@@ -1301,13 +1407,13 @@ $('wview').addEventListener('click',()=>setView('chart'));
 $('tb').addEventListener('click',e=>{if(e.target.closest('[data-view]'))setView('3d')});
 const put=(el,h)=>{if(el._h!==h){el.innerHTML=h;el._h=h;return true}return false};
 function expire(){if(expired)return;expired=true;render();renderCostTab()}
-const TABS=['team','flow','bus','tasks','cost'];
+const TABS=['team','flow','bus','tasks','cost','report'];
 function setTab(t,focus){tab=t;try{localStorage.setItem('bdh-planet-tab',t)}catch{}
   for(const k of TABS){const on=k===t;$('t-'+k).setAttribute('aria-selected',on);$('t-'+k).tabIndex=on?0:-1;$('p-'+k).hidden=!on}
-  syncWorld();fRender();if(t==='flow')drawEdges();if(t==='flow'||t==='bus')openDrawer();else $('drawer').hidden=true;
+  syncWorld();fRender();if(t==='flow')drawEdges();if(DRAWER_TABS.includes(t))openDrawer();else $('drawer').hidden=true;
   if(focus)$('t-'+t).focus()}
 document.querySelector('nav').addEventListener('click',e=>{const b=e.target.closest('[role=tab]');if(b)setTab(b.id.slice(2))});
-document.querySelector('nav').addEventListener('keydown',e=>{const i=TABS.indexOf(tab),d=e.key==='ArrowRight'?1:e.key==='ArrowLeft'?-1:0;if(d){e.preventDefault();setTab(TABS[(i+d+5)%5],true)}});
+document.querySelector('nav').addEventListener('keydown',e=>{const i=TABS.indexOf(tab),d=e.key==='ArrowRight'?1:e.key==='ArrowLeft'?-1:0;if(d){e.preventDefault();setTab(TABS[(i+d+TABS.length)%TABS.length],true)}});
 document.addEventListener('keydown',e=>{
   if(e.metaKey||e.ctrlKey||e.altKey||$('dlg').open)return;
   if(e.key==='Escape'&&$('fbar').contains(document.activeElement)&&fon()){fclear();return}
@@ -1315,14 +1421,14 @@ document.addEventListener('keydown',e=>{
   if(e.key==='Escape'&&(closeDrawer()||(W3&&W3.close())))return;
   if(/^(INPUT|SELECT|TEXTAREA)$/.test(e.target.tagName))return;
   if((e.key==='f'||e.key==='F')&&!$('fbar').hidden){e.preventDefault();($('fbar').querySelector('.fc[aria-pressed=true]')||$('fbar').querySelector('.fc')).focus();return}
-  const i='12345'.indexOf(e.key);if(i>=0)setTab(TABS[i],document.activeElement.closest('nav')!==null)});
+  const i='123456'.indexOf(e.key);if(i>=0)setTab(TABS[i],document.activeElement.closest('nav')!==null)});
 new ResizeObserver(()=>drawEdges()).observe($('p-flow'));
 NARROW.addEventListener('change',()=>{$('p-flow')._h=$('p-bus')._h='';render()});
 if(document.fonts)document.fonts.ready.then(()=>drawEdges());
 // ---- toasts ----
-function toast(msg,undo,ms){while($('toasts').children.length>=2)$('toasts').firstChild.remove();const el=document.createElement('div');el.className='toast';const s=document.createElement('span');s.textContent=msg;el.append(s);
+function toast(msg,undo,ms,word){while($('toasts').children.length>=2)$('toasts').firstChild.remove();const el=document.createElement('div');el.className='toast';const s=document.createElement('span');s.textContent=msg;el.append(s);
   const kill=()=>el.remove();
-  if(undo){const b=document.createElement('button');b.className='btn sm';b.textContent='Undo';b.addEventListener('click',()=>{kill();undo()});el.append(b)}
+  if(undo){const b=document.createElement('button');b.className='btn sm';b.textContent=word||'Undo';b.addEventListener('click',()=>{kill();undo()});el.append(b)}
   $('toasts').append(el);setTimeout(kill,ms||(undo?10000:5000))}
 const K=x=>x.lab||x.g+'\n'+x.t;
 let prevState=null,prevSprints=null,CH=null;

@@ -184,13 +184,15 @@ test('Tasks: Clear filter button is wired to fclear', () => {
 });
 test('Show in Tasks clears a filter that would hide the task, with a toast', () => {
   const h = load(BOARD, JSON.stringify({ s: ['blocked'], r: '' }));
+  h.setTab('bus');
   h.showInTasks(2);
   assert.deepStrictEqual(h.getFIL(), { s: [], r: '' });
-  assert.strictEqual(h.toasts.length, 1);
+  assert.deepStrictEqual(h.toasts, ['Filter cleared to show this task', 'T2 in Tasks'], 'filter toast, then the way back');
   const h2 = load(BOARD, JSON.stringify({ s: ['blocked'], r: '' }));
+  h2.setTab('tasks');
   h2.showInTasks(3);
   assert.deepStrictEqual(h2.getFIL(), { s: ['blocked'], r: '' });
-  assert.strictEqual(h2.toasts.length, 0);
+  assert.strictEqual(h2.toasts.length, 0, 'no filter toast, and no way back when already in Tasks');
 });
 
 // ---- source checks ----
@@ -208,13 +210,13 @@ test('filter keeps the graphs: class toggles only, no innerHTML in fApply', () =
   const s = FILTER_SRC.slice(a, b);
   assert.ok(!/innerHTML|put\(|render/.test(s));
 });
-test('f key: bar focus, ignored in inputs, with the dialog open, and with modifiers; does not clash with 1-5', () => {
+test('f key: bar focus, ignored in inputs, with the dialog open, and with modifiers; does not clash with 1-6', () => {
   const k = between("document.addEventListener('keydown',e=>{\n  if(e.metaKey", "new ResizeObserver", 'key handler');
-  const iF = k.indexOf("e.key==='f'"), iIn = k.indexOf('INPUT|SELECT|TEXTAREA'), iDlg = k.indexOf("$('dlg').open"), iNum = k.indexOf("'12345'");
+  const iF = k.indexOf("e.key==='f'"), iIn = k.indexOf('INPUT|SELECT|TEXTAREA'), iDlg = k.indexOf("$('dlg').open"), iNum = k.indexOf("'123456'");
   assert.ok(iDlg >= 0 && iDlg < iIn && iIn < iF && iF < iNum, 'order: dialog, inputs, f, then digits');
   assert.match(k, /e\.metaKey\|\|e\.ctrlKey\|\|e\.altKey/);
   assert.match(k, /!\$\('fbar'\)\.hidden/);
-  assert.ok(!'12345'.includes('f') && !'12345'.includes('F'));
+  assert.ok(!'123456'.includes('f') && !'123456'.includes('F'));
   // Esc in the bar clears, only when a filter is on
   assert.match(k, /e\.key==='Escape'&&\$\('fbar'\)\.contains\(document\.activeElement\)&&fon\(\)/);
 });
