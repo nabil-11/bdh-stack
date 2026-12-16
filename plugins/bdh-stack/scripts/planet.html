@@ -165,7 +165,7 @@ h2:first-child{margin-top:0}
 .fcol>h3 .cnt{font:500 11px var(--mono);letter-spacing:0;color:var(--ink2);background:var(--card2);border-radius:99px;padding:0 8px}
 .fnone{color:var(--mute);text-align:center;font-size:12px;padding:8px}
 .fn{position:relative;display:grid;gap:4px;min-height:64px;text-align:left;padding:10px 12px 10px 14px;border-radius:var(--r2);background:var(--card);border:1px solid var(--line);backdrop-filter:blur(10px);
-  transition:transform .12s var(--ease),box-shadow .12s var(--ease),border-color .12s;animation:rise .4s var(--ease) both;animation-delay:calc(var(--i,0)*30ms)}
+  transition:transform .12s var(--ease),box-shadow .12s var(--ease),border-color .12s,opacity .25s var(--ease);animation:rise .4s var(--ease) both;animation-delay:calc(var(--i,0)*30ms)}
 .fn::before{content:"";position:absolute;left:0;top:8px;bottom:8px;width:3px;border-radius:3px;background:var(--c)}
 .fn:hover,.fn:focus-visible{transform:translateY(-2px);box-shadow:0 0 0 1px var(--line2),0 8px 24px rgba(0,0,0,.4)}
 .fn.sel,.chipg.sel rect.body{border-color:var(--acc);box-shadow:0 0 0 1px var(--acc),var(--glow)}
@@ -198,8 +198,23 @@ h2:first-child{margin-top:0}
 .bus .hand.blk{stroke:var(--blocked);stroke-dasharray:4 3}
 .bus .x{stroke:var(--blocked);stroke-width:2;stroke-linecap:round}
 .bus .pk{fill:var(--acc);filter:drop-shadow(0 0 4px var(--acc))}
-.bus .pk.b{fill:var(--doing);filter:drop-shadow(0 0 4px var(--doing))}
-.chipg{cursor:pointer;outline:none}
+.bus .pk.b,.bus .pk.r{fill:var(--doing);filter:drop-shadow(0 0 4px var(--doing))}
+.bus .rail{stroke:var(--line2);stroke-width:1.5;fill:none;opacity:.55}
+.bus .crit{stroke:var(--acc);stroke-width:4.5;fill:none;stroke-linejoin:round;stroke-linecap:round;filter:drop-shadow(0 0 5px var(--acc))}
+.bus .via.cv{stroke:var(--acc)}
+.bus .cpr{fill:none;stroke:var(--acc);stroke-width:1.5;opacity:.8;filter:drop-shadow(0 0 4px var(--acc))}
+.bus .xs{stroke:var(--warn);stroke-width:1.5;stroke-dasharray:2 2;fill:none}.bus .xv{fill:var(--solid);stroke:var(--warn);stroke-width:1.5}.bus .xl{font:500 9px var(--mono);fill:var(--warn)}
+.bus .xs.ok,.bus .xv.ok{stroke:var(--ready)}.bus .xl.ok{fill:var(--ready)}
+.bus .ring{fill:none;stroke:var(--doing);stroke-width:2;transform-box:fill-box;transform-origin:center;animation:bpulse 1.6s ease-out infinite}
+@keyframes bpulse{from{transform:scale(1);opacity:.9}to{transform:scale(2.6);opacity:0}}
+.bus .lr{font:600 10.5px var(--mono);fill:var(--doing)}
+.bus .pk.hp{visibility:hidden}.bus.hl .pk.hp.on{visibility:visible}
+.bus.hl .chipg{opacity:.25}.bus.hl .chipg.on{opacity:1}
+.bus.hl .hand{opacity:.1}.bus.hl .hand.on{opacity:1;stroke-width:2.4}
+.bus.hl .crit{opacity:.3}.bus.hl.hc .crit{opacity:1}
+.chipg.cy rect.body{stroke-dasharray:4 2}
+.chip.cp{color:var(--acc);border-color:var(--acc);box-shadow:var(--glow)}
+.chipg{cursor:pointer;outline:none;transition:opacity .25s var(--ease)}
 .chipg rect.body{fill:var(--solid);stroke:var(--c);stroke-width:1.5;transition:filter .12s}
 .chipg.s-doing rect.body{filter:drop-shadow(0 0 6px var(--doing))}
 .chipg.s-done rect.body{opacity:.6}
@@ -217,11 +232,43 @@ h2:first-child{margin-top:0}
 .bcard li{display:flex;align-items:center;gap:8px;padding:6px 8px;border-radius:8px;font-size:13px;cursor:pointer}
 .bcard li:hover,.bcard li.sel{background:var(--card2)}
 .bcard li .id{font:500 11.5px var(--mono);color:var(--ink2);flex:none}
+.bcard li{flex-wrap:wrap}.bcard li.cp{box-shadow:inset 2px 0 0 var(--acc)}
+.bcard .wv{font:600 10px var(--mono);color:var(--mute);flex:none}
+.bcard .cpm{font:600 10px var(--mono);color:var(--acc);flex:none}
+.bcard .wt{flex-basis:100%;padding-left:22px;font:500 10.5px var(--mono);color:var(--mute)}
+.bcard .rn{height:20px;font-size:10.5px}
 .bcard li .tt{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .bcard .hf{font:500 10.5px var(--mono);color:var(--acc2);flex:none}
 
+/* the filter: one bar under the tabs, one state for Team, Workflow, Bus and Tasks. Lists hide what does not match; graphs only dim it (a blocker must stay visible). */
+.fbar{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;max-width:1240px;margin:0 auto;padding:0 20px 6px}
+.fbar[hidden]{display:none}
+.fc{display:inline-flex;align-items:center;gap:6px;height:32px;padding:0 12px;border-radius:99px;flex:none;background:var(--card);border:1px solid var(--line);color:var(--ink2);font:500 12.5px var(--font);white-space:nowrap;
+  transition:background .2s var(--ease),border-color .2s var(--ease),color .2s var(--ease),box-shadow .2s var(--ease)}
+.fc:hover{border-color:var(--line2);color:var(--ink)}
+.fc[aria-pressed=true]{color:var(--ink);background:color-mix(in srgb,var(--acc) 15%,transparent);border-color:var(--acc);box-shadow:var(--glow)}
+.fc .fcn{font:600 11px var(--mono);color:var(--mute);font-variant-numeric:tabular-nums}
+.fc[aria-pressed=true] .fcn{color:var(--acc)}
+.fbar .pick{flex:none;min-height:32px;height:32px;border-radius:99px;padding:0 10px}
+.fbar .btn{flex:none;min-height:32px;padding:0 12px}
+.fbar .btn[hidden]{display:none}
+.fempty{display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px;padding:14px 16px;margin-bottom:12px}
+.fempty p{flex:1 1 220px;color:var(--ink)}
+summary .fcnt{color:var(--ink2)}
+.flow.fa .fn.f0,.node.f0,.order li.f0{opacity:.25}
+.flow.fa .fn.f1{opacity:.6}
+.flow.fa .fe{opacity:.12}.flow.fa .fe.fm{opacity:1}
+.bus.fa .chipg.f0{opacity:.25}.bus.fa .chipg.f1{opacity:.6}
+.bus.fa .hand{opacity:.1}.bus.fa .hand.fm{opacity:.9}
+.bus.fa .via{opacity:.35}
+.bus.fa .crit{opacity:.3}.bus.fa.fcp .crit{opacity:1}
+.bus.fa.hl .chipg{opacity:.25}.bus.fa.hl .chipg.on{opacity:1}
+.bcard li.f0{opacity:.25}.bcard li.f1{opacity:.6}
+.node,.order li,.bcard li{transition:opacity .25s var(--ease)}
+.whud .wfi{color:var(--acc);font-weight:600}
+
 /* the detail drawer of a selected task (Workflow and Bus): a side drawer when wide, a bottom sheet when narrow */
-.drawer{position:fixed;z-index:30;right:16px;top:196px;width:min(340px,calc(100vw - 32px));padding:16px;display:grid;gap:10px;animation:drawer .22s var(--ease);box-shadow:0 20px 60px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.05)}
+.drawer{position:fixed;z-index:30;right:16px;top:240px;width:min(340px,calc(100vw - 32px));padding:16px;display:grid;gap:10px;animation:drawer .22s var(--ease);box-shadow:0 20px 60px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.05)}
 .drawer[hidden]{display:none}
 .drawer .dh{display:flex;align-items:flex-start;gap:8px}
 .drawer .dh .id{font:600 12px var(--mono);color:var(--acc)}
@@ -338,7 +385,7 @@ dialog .acts{display:flex;gap:8px;justify-content:flex-end}
 .whud::before{left:-1px;top:-1px;border-right:0;border-bottom:0;border-radius:6px 0 0 0}
 .whud::after{right:-1px;bottom:-1px;border-left:0;border-top:0;border-radius:0 0 6px 0}
 .whud .wbig{font:600 44px/1 var(--disp);letter-spacing:-.02em;color:#e8fbff;text-shadow:0 0 18px rgba(56,214,245,.55)}.whud .wbig small{font-size:20px;margin-left:2px;color:var(--acc)}
-.whud .wsub{font-size:12px;color:var(--ink2)}.whud .wsub b{color:var(--ink);font-family:var(--mono)}
+.whud .wsub{font-size:12px;color:var(--ink2)}.whud .wfi[hidden]{display:none}.whud .wsub b{color:var(--ink);font-family:var(--mono)}
 .whud .wn{font:600 18px/1.2 var(--disp);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .whud dl{display:grid;grid-template-columns:1fr auto;gap:3px 10px;margin:0}
 .whud dt{font:600 10px var(--font);letter-spacing:.14em;text-transform:uppercase;color:var(--mute)}
@@ -380,15 +427,17 @@ dialog .acts{display:flex;gap:8px;justify-content:flex-end}
   nav button[aria-selected=true] .ti{background:rgba(56,214,245,.14);border-radius:99px;box-shadow:var(--glow)}
   .ti{width:40px;height:26px;padding:4px 10px}
   main{padding:10px 14px 88px}
+  .fbar{padding:2px 14px 8px;gap:6px}.fc{padding:0 9px;gap:4px}.fbar .pick{flex:1 1 140px;max-width:none}
   #toasts{bottom:72px;gap:4px}.toast{padding:6px 10px;gap:8px;font-size:13px}
   .ptitle .q{font-size:15px}
   .world{margin-top:-10px;height:clamp(300px,58vh,520px)}
-  .whud{min-width:0;right:110px;padding:0;background:none;border:0;backdrop-filter:none;gap:4px;grid-template-columns:auto 1fr;align-items:center;column-gap:10px}
+  .whud{min-width:0;right:190px;padding:0;background:none;border:0;backdrop-filter:none;gap:4px;grid-template-columns:auto 1fr;align-items:center;column-gap:10px}
   .whud::before,.whud::after{display:none}
   .whud .wbig{font-size:30px;grid-row:1/span 2}.whud .wbig small{font-size:14px}
   .wl.min{padding:2px}.wl.min b{display:none}.wl.min .av{width:22px;height:22px;font-size:8.5px}
   .wst{font-size:9.5px;letter-spacing:.12em;gap:3px}.wst b{width:14px;height:14px}
   .lg,.whint{display:none}
+  .whud .wfi{grid-column:1/-1}.whud .wfp{display:none}.whud .wsub{white-space:nowrap}.whud .wchips{display:none}
   .wcard{bottom:12px}
   .wl{max-width:150px;padding:4px 9px 4px 6px}.wl .av{width:18px;height:18px;font-size:8px}.wl b{font-size:11.5px}.wl i{font-size:10px}
   .flow{grid-template-columns:1fr;gap:6px;overflow:visible}
@@ -443,6 +492,16 @@ dialog .acts{display:flex;gap:8px;justify-content:flex-end}
   <button role="tab" id="t-tasks" aria-controls="p-tasks" aria-keyshortcuts="4"><svg class="ti" aria-hidden="true"><use href="#ti-tasks"/></svg><span>Tasks</span></button>
   <button role="tab" id="t-cost" aria-controls="p-cost" aria-keyshortcuts="5"><svg class="ti" aria-hidden="true"><use href="#ti-cost"/></svg><span>Cost</span></button>
 </div></nav>
+<div class="fbar" id="fbar" role="group" aria-label="Filter tasks (press f)" hidden>
+  <button class="fc" type="button" data-st="" aria-pressed="true">All<span class="fcn">0</span></button>
+  <button class="fc s-doing" type="button" data-st="doing" aria-pressed="false"><svg class="ico" aria-hidden="true"><use href="#i-doing"/></svg>Working<span class="fcn">0</span></button>
+  <button class="fc s-blocked" type="button" data-st="blocked" aria-pressed="false"><svg class="ico" aria-hidden="true"><use href="#i-blocked"/></svg>Blocked<span class="fcn">0</span></button>
+  <button class="fc s-todo" type="button" data-st="todo" aria-pressed="false"><svg class="ico" aria-hidden="true"><use href="#i-todo"/></svg>Ready<span class="fcn">0</span></button>
+  <button class="fc s-done" type="button" data-st="done" aria-pressed="false"><svg class="ico" aria-hidden="true"><use href="#i-done"/></svg>Done<span class="fcn">0</span></button>
+  <select class="pick" id="frole" aria-label="Role"><option value="">All roles</option></select>
+  <button class="btn ghost" type="button" id="fclr" hidden>Clear</button>
+  <span class="sr" id="fsum" role="status"></span>
+</div>
 <main>
   <section role="tabpanel" id="p-team" aria-labelledby="t-team" tabindex="-1">
     <div class="world" id="world" role="group" aria-label="3D team map" hidden>
@@ -588,7 +647,7 @@ function renderTeam(){
     return `<div class="node s-${n.v}" data-k="o:${esc(n.o)}" data-v="${n.v}" data-c="${n.cur?n.cur.id:0}" data-d="${n.done}"><div class="top">${av(n.o)}<b>${esc(nameOf(n.o))}</b>${n.cur?`<span class="num" aria-label="Step ${num.get(n.cur.id)}">${num.get(n.cur.id)}</span>`:''}</div>
     <div class="state">${ico(n.v)}${w}</div><div class="job">${n.cur?esc(tag(n.cur)+' '+bare(n.cur)):'Nothing left'}</div><div class="cnt"><span class="cn">${n.done}</span> of ${n.mine.length} done</div></div>`}).join('')}</div></div>`).join('');
   if(rest.length&&!use3d())h+=`<div class="idle"><span class="chip" title="${esc(rest.map(nameOf).join(', '))}" aria-label="${esc(rest.length+' idle: '+rest.map(nameOf).join(', '))}">+${rest.length} idle</span></div>`;
-  if(ord.length)h+=`<h2>Run order</h2><ol class="order glass">${ord.slice(0,12).map((x,i)=>{const v=vs(x);return `<li class="s-${v}" data-k="${esc(K(x))}"><span class="num">${i+1}</span>${ico(v)}<span class="t"><span class="id">${esc(tag(x))}</span>${esc(bare(x))}</span><span class="w">${v==='blocked'?esc(waits(x)):av(x.o)+esc(nameOf(x.o))}</span></li>`}).join('')}</ol>${ord.length>12?`<p class="note">+${ord.length-12} more in Tasks</p>`:''}`;
+  if(ord.length)h+=`<h2>Run order</h2><ol class="order glass">${ord.slice(0,12).map((x,i)=>{const v=vs(x);return `<li class="s-${v}" data-id="${x.id}" data-k="${esc(K(x))}"><span class="num">${i+1}</span>${ico(v)}<span class="t"><span class="id">${esc(tag(x))}</span>${esc(bare(x))}</span><span class="w">${v==='blocked'?esc(waits(x)):av(x.o)+esc(nameOf(x.o))}</span></li>`}).join('')}</ol>${ord.length>12?`<p class="note">+${ord.length-12} more in Tasks</p>`:''}`;
   return h}
 
 // ---- Workflow tab: what blocks what. One column per stage, every task of the sprint as a node, its dependencies as edges. ----
@@ -618,7 +677,7 @@ function drawEdges(){const fl=$('flow'),sv=$('fedges');if(!fl||!sv||tab!=='flow'
       if(x2>x1+12){const m=(x2-x1)/2;p=`M${x1},${y1} C${x1+m},${y1} ${x2-m},${y2} ${x2-4},${y2}`}
       else{const xr=Math.max(a.right,b.right)-R0.left+sx+22;x2=b.right-R0.left+sx;p=`M${x1},${y1} C${xr},${y1} ${xr},${y2} ${x2+4},${y2}`}
       const cls=dx.d?'done':vs(x)==='blocked'?'blk':'';
-      h+=`<path class="fe ${cls}" data-a="${d}" data-b="${x.id}" d="${p}" marker-end="url(#fa)"/>`;
+      h+=`<path class="fe ${cls}${FLV&&(FLV.get(d)===2||FLV.get(x.id)===2)?' fm':''}" data-a="${d}" data-b="${x.id}" d="${p}" marker-end="url(#fa)"/>`;
       if(!RM.matches&&!dx.d&&(vs(x)==='doing'||vs(dx)==='doing'))h+=`<circle r="3" class="fp"><animateMotion dur="2.4s" repeatCount="indefinite" path="${p}"/></circle>`}}
   sv.innerHTML=`<defs><marker id="fa" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 1L9 5L0 9z"/></marker></defs>`+h}
 $('p-flow').addEventListener('pointerover',e=>{const n=e.target.closest('.fn'),fl=$('flow');if(!fl)return;const id=n?n.dataset.id:'';
@@ -627,56 +686,135 @@ $('p-flow').addEventListener('pointerleave',()=>{const fl=$('flow');if(fl)fl.cla
 $('p-flow').addEventListener('click',e=>{const n=e.target.closest('.fn');if(n)select(+n.dataset.id,n)});
 $('p-flow').addEventListener('scroll',drawEdges,true);
 
-// ---- Bus tab: who hands work to whom. A circuit board: one trace per role off the main bus, tasks as chips in run order, a handoff (a task that waits on
-// another role's task) as a via from one trace to the other. Packets run to the chip being worked on; a blocked chip has a cut trace. ----
+// ---- Bus tab: a circuit board of the sprint. One trace per role off the main bus; a column is a wave (what can run in parallel: the longest chain of open tasks
+// before it); the critical path (the longest chain) is the one powered trace; a handoff is a via from one role's trace to another's, routed in the gutter between waves. ----
+// Pure function of T / byId / curGroup / vs (and the label helpers), so a test can cut it out of the page.
 function busModel(){const g=curGroup(),L=T.filter(x=>x.g===g),ord=runOrder(g);
   const seq=[...L.filter(x=>x.d).sort((a,b)=>a.id-b.id),...ord],col=new Map(seq.map((x,i)=>[x.id,i]));
   const owners=[...new Set(L.map(x=>x.o))].sort((a,b)=>stageOf(a)-stageOf(b)||nameOf(a).localeCompare(nameOf(b)));
   const hand=[];for(const x of L)for(const d of x.deps){const a=byId.get(d);if(a&&a.g===g&&a.o!==x.o)hand.push({a,b:x})}
-  return{g,L,seq,col,owners,hand}}
+  // wave = 1 + the deepest open dependency in this sprint; done tasks are wave 0 (one "done" column). A dependency cycle is cut at its back edge and its members are marked.
+  const wave=new Map(),cyc=new Set(),mark=new Map(),open=L.filter(x=>!x.d).sort((a,b)=>a.id-b.id);
+  const inS=a=>a&&a.g===g&&!a.d;
+  const go=(x,stack)=>{const k=mark.get(x.id);if(k===2)return wave.get(x.id);
+    if(k===1){for(let i=stack.indexOf(x.id);i>=0&&i<stack.length;i++)cyc.add(stack[i]);return 0}
+    mark.set(x.id,1);stack.push(x.id);let w=0;for(const d of x.deps){const a=byId.get(d);if(inS(a))w=Math.max(w,go(a,stack))}
+    stack.pop();mark.set(x.id,2);wave.set(x.id,w+1);return w+1};
+  for(const x of open)go(x,[]);
+  for(const x of L)if(x.d)wave.set(x.id,0);
+  const nWaves=open.reduce((n,x)=>Math.max(n,wave.get(x.id)),0);
+  // critical path: end at the deepest open task, walk back one wave at a time; ties: blocked first, then the lowest id
+  const pick=a=>[...a].sort((p,q)=>(vs(q)==='blocked')-(vs(p)==='blocked')||p.id-q.id)[0];
+  const crit=[];if(open.length){let cur=pick(open.filter(x=>wave.get(x.id)===nWaves));
+    while(cur){crit.unshift(cur);const w=wave.get(cur.id);if(w<=1)break;
+      cur=pick(cur.deps.map(d=>byId.get(d)).filter(a=>inS(a)&&wave.get(a.id)===w-1))}}
+  const critIds=new Set(crit.map(x=>x.id)),bottleneck=crit[0]||null;
+  // what each open task still waits on (unfinished dependencies, in this sprint or not), and dependencies that live in another sprint / backlog
+  const waits=new Map(),extOf=new Map(),ext=[];
+  for(const x of L){const w=[],e=[];
+    for(const d of x.deps){const a=byId.get(d),out=!a||a.g!==g;
+      if(out){const s={task:x,dep:a||null,id:d,label:a?tag(a):'#'+d,title:a?bare(a):'',group:a?a.g:'',done:!!(a&&a.d)};e.push(s);ext.push(s)}
+      if(!x.d&&!(a&&a.d))w.push({id:d,label:a?tag(a):'#'+d,title:a?bare(a):'',role:a?a.o:'',ext:out,group:a?a.g:'',state:a?vs(a):'todo'})}
+    waits.set(x.id,w);extOf.set(x.id,e)}
+  // everything upstream and downstream of a task inside the sprint (for hover)
+  const rel=new Map(),kids=new Map();for(const x of L)for(const d of x.deps){if(!kids.has(d))kids.set(d,[]);kids.get(d).push(x.id)}
+  for(const x of L){const s=new Set(),walk=(id,nx)=>{for(const n of nx(id))if(!s.has(n)&&n!==x.id){s.add(n);walk(n,nx)}};
+    walk(x.id,id=>{const t=byId.get(id);return t&&t.g===g?t.deps.filter(d=>{const a=byId.get(d);return a&&a.g===g}):[]});walk(x.id,id=>kids.get(id)||[]);rel.set(x.id,s)}
+  return{g,L,seq,col,owners,hand,wave,nWaves,cyc,crit,critIds,bottleneck,waits,ext,extOf,rel}}
+// live runs (stats.json, status running) matched to a role the way the 3D world's hubOf does: by role, then by agent type
+function busRuns(owners){const by=new Map(),ag=S&&Array.isArray(S.agents)?S.agents:[];
+  for(const r of ag){if(!r||r.status!=='running')continue;
+    for(const k of[r.role,String(r.type||'').replace(/^bdh-stack:/,'')]){if(!k)continue;const l=String(k).toLowerCase(),o=owners.includes(k)?k:owners.find(w=>w.toLowerCase()===l);
+      if(o){if(!by.has(o))by.set(o,[]);by.get(o).push(r);break}}}
+  return by}
+const busRunKey=()=>(S&&Array.isArray(S.agents)?S.agents:[]).filter(r=>r&&r.status==='running').map(r=>r.id+':'+(r.role||r.type)).sort().join('|');
+const busWait=x=>x.map(w=>w.label+(w.ext?(w.group?' ('+w.group+')':' (other sprint)'):'')).join(', ');
 function renderBus(){
   const m=busModel();if(!m.L.length)return `<p class="empty">No tasks in this sprint yet.</p>`;
-  const moving=m.hand.filter(h=>!h.b.d&&(vs(h.a)==='doing'||vs(h.b)==='doing'||h.a.d)).length,cut=m.L.filter(x=>vs(x)==='blocked').length;
-  const head=`<div class="ptitle"><h2 class="q">Who hands work to whom, and what is moving</h2><span class="chips"><span class="chip">${m.hand.length} handoff${m.hand.length===1?'':'s'}</span><span class="chip s-doing">${ico('doing')}${moving} moving</span><span class="chip s-blocked">${ico('blocked')}${cut} cut</span></span></div>`;
+  const moving=m.hand.filter(h=>!h.b.d&&(vs(h.a)==='doing'||vs(h.b)==='doing'||h.a.d)).length,cut=m.L.filter(x=>vs(x)==='blocked').length,n=m.crit.length,bt=m.bottleneck;
+  const callout=n?`<span class="chip cp">Critical path: ${n} step${n===1?'':'s'} · bottleneck: ${esc(nameOf(bt.o))} (${esc(tag(bt))})</span>`:'';
+  const head=`<div class="ptitle"><h2 class="q">Who hands work to whom, and what is moving</h2><span class="chips">${callout}<span class="chip">${m.hand.length} handoff${m.hand.length===1?'':'s'}</span><span class="chip s-doing">${ico('doing')}${moving} moving</span><span class="chip s-blocked">${ico('blocked')}${cut} cut</span>${m.cyc.size?`<span class="chip s-blocked">${ico('blocked')}${m.cyc.size} in a cycle</span>`:''}</span></div>`;
   return head+(NARROW.matches?busCards(m):busBoard(m))}
-const pk=(p,dur,cls,delay)=>RM.matches?'':`<circle r="3.2" class="pk ${cls||''}"><animateMotion dur="${dur}s" begin="${delay||0}s" repeatCount="indefinite" path="${p}"/></circle>`;
+const pk=(p,dur,cls,delay,at)=>RM.matches?'':`<circle r="3.2" class="pk ${cls||''}" ${at||''}><animateMotion dur="${dur}s" begin="${delay||0}s" repeatCount="indefinite" path="${p}"/></circle>`;
 function busBoard(m){
-  const LX=190,CW=132,LH=74,TOP=40,BX=150,n=m.seq.length,W=LX+n*CW+30,H=TOP+m.owners.length*LH+24;
-  const ly=o=>TOP+m.owners.indexOf(o)*LH+LH/2,cx=x=>LX+m.col.get(x.id)*CW+CW/2,CHW=108,CHH=34;
+  const CHW=108,CHH=34,SLOT=60,LX=190,BX=150,TOP=40,hasDone=m.L.some(x=>x.d),nc=Math.max(1,(hasDone?1:0)+m.nWaves),runs=busRuns(m.owners);
+  const cOf=x=>x.d?0:(hasDone?m.wave.get(x.id):m.wave.get(x.id)-1);
+  // cells: chips of one role in one wave stack in slots (the critical path first, so its trace stays straight)
+  const cells=new Map(),rank=x=>(m.critIds.has(x.id)?0:vs(x)==='doing'?1:vs(x)==='blocked'?2:3);
+  for(const x of m.L){const k=x.o+'|'+cOf(x);if(!cells.has(k))cells.set(k,[]);cells.get(k).push(x)}
+  const pos=new Map(),rowTop=new Map(),y0=new Map();let yy=TOP;
+  for(const o of m.owners){let st=1;for(let c=0;c<nc;c++){const a=(cells.get(o+'|'+c)||[]).sort((p,q)=>rank(p)-rank(q)||p.id-q.id);st=Math.max(st,a.length);a.forEach((x,s)=>pos.set(x.id,{c,s}))}
+    rowTop.set(o,yy);y0.set(o,yy+45);yy+=st*SLOT+12}
+  const H=yy+16,Y=x=>y0.get(x.o)+pos.get(x.id).s*SLOT;
+  // edges that need a vertical run in a gutter: every handoff, plus critical links between two different rows of one role
+  const edges=new Map(),critLink=new Set();
+  m.crit.forEach((x,i)=>{if(i)critLink.add(m.crit[i-1].id+'>'+x.id)});
+  const addE=(a,b)=>{const k=a.id+'>'+b.id;if(!edges.has(k)&&Y(a)!==Y(b))edges.set(k,{a,b,k,crit:critLink.has(k)})};
+  for(const h of m.hand)addE(h.a,h.b);for(const k of critLink){const[p,q]=k.split('>').map(Number);addE(byId.get(p),byId.get(q))}
+  // lanes: one x per vertical run inside its gutter, so no two vias share a position
+  const lanes=Array.from({length:nc},()=>[]);for(const e of edges.values())lanes[cOf(e.a)].push(e);
+  const gw=lanes.map((l,c)=>c===nc-1?30:30+(l.length?8+l.length*9:0));
+  const colX=[LX];for(let c=0;c<nc-1;c++)colX.push(colX[c]+CHW+gw[c]);
+  lanes.forEach((l,c)=>{l.sort((p,q)=>Y(p.a)-Y(q.a)||Y(p.b)-Y(q.b)||p.k.localeCompare(q.k)).forEach((e,i)=>{e.lx=colX[c]+CHW+10+i*9})});
+  const W=colX[nc-1]+CHW+30,L=x=>colX[pos.get(x.id).c],R=x=>L(x)+CHW;
   let g=`<defs><linearGradient id="bmg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#38D6F5"/><stop offset="1" stop-color="#8B7CFF"/></linearGradient></defs>`;
-  // column steps
-  m.seq.forEach((x,i)=>{g+=`<text class="col" x="${LX+i*CW+CW/2}" y="${TOP-18}" text-anchor="middle">${x.d?'done':'#'+(i-m.seq.filter(y=>y.d).length+1)}</text>`});
-  // the main bus, with traffic down it while anything is being worked on
-  const mp=`M${BX},${TOP-8} V${H-14}`,anyDoing=m.L.some(x=>vs(x)==='doing');
-  g+=`<path class="main" d="${mp}"/>`+(anyDoing?pk(mp,2.6,'',0)+pk(mp,2.6,'',1.3):'');
-  for(const o of m.owners){const y=ly(o),mine=m.seq.filter(x=>x.o===o);
+  for(let c=0;c<nc;c++)g+=`<text class="col" x="${colX[c]+CHW/2}" y="${TOP-18}" text-anchor="middle">${hasDone&&c===0?'done':'wave '+(hasDone?c:c+1)}</text>`;
+  g+=`<path class="main" d="M${BX},${TOP-8} V${H-14}"/>`;
+  let vias='',pks='';
+  for(const o of m.owners){const y=y0.get(o),mine=m.L.filter(x=>x.o===o),end=Math.max(...mine.map(R)),rs=runs.get(o)||[];
     g+=`<text class="ln" x="16" y="${y-2}">${esc(clip(nameOf(o),14))}</text><text class="ls" x="16" y="${y+14}">${STAGES[stageOf(o)][0].toUpperCase()}</text>`;
-    g+=`<circle class="via" cx="${BX}" cy="${y}" r="4.5"/>`;
-    let x0=BX+5;
-    for(const x of mine){const v=vs(x),left=cx(x)-CHW/2,p=`M${x0},${y} H${left}`;
-      if(v==='blocked'){g+=`<path class="tr" d="M${x0},${y} H${left-20}"/><path class="tr cut" d="M${left-20},${y} H${left-14}"/><path class="x" d="M${left-11},${y-4} l6,8 M${left-5},${y-4} l-6,8"/>`}
-      else{g+=`<path class="tr ${v==='done'?'done':v==='doing'?'live':''}" d="${p}"/>`;if(v==='doing')g+=pk(`M${BX},${y} H${left}`,1.8,'b',0)+pk(`M${BX},${y} H${left}`,1.8,'b',.9)}
-      x0=left+CHW}}
-  // handoffs: right side of the chip waited on, down or up a via, into the waiting chip
-  m.hand.forEach((h,i)=>{const x1=cx(h.a)+CHW/2,y1=ly(h.a.o),x2=cx(h.b)-CHW/2,y2=ly(h.b.o),xm=x2>x1?x1+Math.max(10,Math.min(24,(x2-x1)/2))+(i%3)*4:x1+12;
-    const p=x2>x1?`M${x1},${y1} H${xm} V${y2} H${x2}`:`M${x1},${y1} H${xm} V${(y1+y2)/2} H${x2-12} V${y2} H${x2}`;
-    const cls=h.a.d?'ok':vs(h.b)==='blocked'?'blk':'';
-    g+=`<path class="hand ${cls}" d="${p}"/><circle class="via" cx="${xm}" cy="${y1}" r="3"/><circle class="via" cx="${xm}" cy="${y2}" r="3"/>`;
-    if(!h.b.d&&(vs(h.a)==='doing'||h.a.d))g+=pk(p,2.2,'',(i%4)*.4)});
+    g+=`<path class="rail" d="M${BX+5},${y} H${end}"/>`;
+    if(rs.length){const t0=Math.min(...rs.map(r=>+r.startTime||Date.now()));
+      g+=`<circle class="ring" cx="${BX}" cy="${y}" r="7"/><text class="lr" x="16" y="${y+28}">● ${rs.length} run${rs.length>1?'s':''} · <tspan class="rt" data-t0="${t0}">${dur(Date.now()-t0)}</tspan></text>`;
+      pks+=pk(`M${BX},${y} H${end}`,Math.max(1.6,(end-BX)/110),'r',0)}
+    vias+=`<circle class="via" cx="${BX}" cy="${y}" r="4.5"/>`}
+  // per chip: the stub of trace into it, in its state
+  for(const x of m.L){const v=vs(x),l=L(x),y=Y(x),y0o=y0.get(x.o),cls=v==='done'?'done':v==='doing'?'live':'';
+    if(v==='blocked')g+=`<path class="tr cut" d="M${l-20},${y} H${l-14}"/><path class="x" d="M${l-11},${y-4} l6,8 M${l-5},${y-4} l-6,8"/>`;
+    else g+=`<path class="tr ${cls}" d="M${l-24},${y0o} ${y===y0o?'':`V${y} `}H${l}"/>`}
+  // handoffs (the critical links are drawn in the powered trace instead)
+  m.hand.forEach(h=>{const k=h.a.id+'>'+h.b.id,e=edges.get(k),a=h.a,b=h.b;if(!e||critLink.has(k))return;
+    const p=`M${R(a)},${Y(a)} H${e.lx} V${Y(b)} H${L(b)}`,cls=a.d?'ok':vs(b)==='blocked'?'blk':'';
+    g+=`<path class="hand ${cls}" data-a="${a.id}" data-b="${b.id}" d="${p}"/>`;
+    if(!b.d)pks+=pk(p,2.2,'hp',0,`data-a="${a.id}" data-b="${b.id}"`)});
+  for(const e of edges.values())vias+=`<circle class="via${e.crit?' cv':''}" cx="${e.lx}" cy="${Y(e.a)}" r="3"/><circle class="via${e.crit?' cv':''}" cx="${e.lx}" cy="${Y(e.b)}" r="3"/>`;
+  // the powered trace: main bus -> first step -> ... -> last step, one path
+  if(m.crit.length){let d=`M${BX},${Y(m.crit[0])} H${L(m.crit[0])}`,n=L(m.crit[0])-BX;
+    m.crit.forEach((x,i)=>{d+=` H${R(x)}`;n+=CHW;const nx=m.crit[i+1];if(!nx)return;const e=edges.get(x.id+'>'+nx.id);
+      if(e){d+=` H${e.lx} V${Y(nx)} H${L(nx)}`;n+=Math.abs(e.lx-R(x))+Math.abs(Y(nx)-Y(x))+Math.abs(L(nx)-e.lx)}else{d+=` H${L(nx)}`;n+=L(nx)-R(x)}});
+    g+=`<path class="crit" d="${d}"/>`;pks+=pk(d,Math.max(2.4,n/120),'',0)+pk(d,Math.max(2.4,n/120),'',Math.max(2.4,n/120)/2)}
+  g+=vias+pks;
   // chips last, on top
-  for(const x of m.seq){const v=vs(x),X=cx(x)-CHW/2,Y=ly(x.o)-CHH/2;let pins='';
-    for(let k=0;k<4;k++){const px=X+16+k*25;pins+=`<line class="pin" x1="${px}" y1="${Y-5}" x2="${px}" y2="${Y}"/><line class="pin" x1="${px}" y1="${Y+CHH}" x2="${px}" y2="${Y+CHH+5}"/>`}
-    g+=`<g class="chipg s-${v}" data-id="${x.id}" tabindex="0" role="button" aria-label="${esc(tag(x)+' '+bare(x)+'. '+WORD[v]+'. '+nameOf(x.o))}">${pins}<rect class="body" x="${X}" y="${Y}" width="${CHW}" height="${CHH}" rx="7"/>
-      <svg x="${X+7}" y="${Y+5}" width="11" height="11" class="s-${v}" style="color:var(--c)"><use href="#i-${v}"/></svg><text class="cid" x="${X+22}" y="${Y+14}">${esc(clip(tag(x),11))}</text><text class="ctt" x="${X+8}" y="${Y+27}">${esc(clip(bare(x),17))}</text></g>`}
-  return `<div class="busw glass"><svg class="bus" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" role="group" aria-label="Circuit of the sprint: one trace per role">${g}</svg></div>`}
-function busCards(m){
-  return `<div class="bcards">${m.owners.map(o=>{const mine=m.seq.filter(x=>x.o===o),n=mine.length,w=n*34+24;let s=`<path class="tr" d="M6,13 H${w-6}"/>`;
-    mine.forEach((x,i)=>{const v=vs(x),cxx=20+i*34;if(v==='doing')s+=pk(`M6,13 H${cxx}`,1.6,'b',0);
-      s+=v==='blocked'?`<path class="x" d="M${cxx-11},9 l6,8 M${cxx-5},9 l-6,8"/>`:'';s+=`<circle class="via s-${v}" cx="${cxx}" cy="13" r="${v==='doing'?7:5}" style="stroke:var(--c);fill:${v==='done'?'var(--c)':'var(--solid)'}"><title>${esc(tag(x))}</title></circle>`});
-    return `<article class="bcard glass"><header>${av(o)}<b>${esc(nameOf(o))}</b><span class="eyebrow">${STAGES[stageOf(o)][0]}</span></header>
+  for(const x of m.L){const v=vs(x),X=L(x),Yc=Y(x)-CHH/2,cp=m.critIds.has(x.id),w=m.waits.get(x.id),ex=m.extOf.get(x.id),wv=x.d?'Done':'Wave '+m.wave.get(x.id);let pins='';
+    for(let k=0;k<4;k++){const px=X+16+k*25;pins+=`<line class="pin" x1="${px}" y1="${Yc-5}" x2="${px}" y2="${Yc}"/><line class="pin" x1="${px}" y1="${Yc+CHH}" x2="${px}" y2="${Yc+CHH+5}"/>`}
+    const xs=ex.length?`<path class="xs${ex.every(s=>s.done)?' ok':''}" d="M${X+4},${Yc} V${Yc-11}"/><circle class="xv${ex.every(s=>s.done)?' ok':''}" cx="${X+4}" cy="${Yc-11}" r="2.5"/><text class="xl" x="${X+10}" y="${Yc-8}">${esc(clip(ex.map(s=>s.label).join(', '),19))}</text>`:'';
+    const lab=`${tag(x)} ${bare(x)}. ${WORD[v]}. ${nameOf(x.o)}. ${wv}.${cp?' On the critical path.':''}${m.cyc.has(x.id)?' In a dependency cycle.':''}${w.length?' Waits on '+busWait(w)+'.':''}`;
+    g+=`<g class="chipg s-${v}${cp?' cp':''}${m.cyc.has(x.id)?' cy':''}" data-id="${x.id}" data-rel="${[...m.rel.get(x.id)].join(',')}" tabindex="0" role="button" aria-label="${esc(lab)}"><title>${esc(lab)}</title>${pins}${cp?`<rect class="cpr" x="${X-3}" y="${Yc-3}" width="${CHW+6}" height="${CHH+6}" rx="9"/>`:''}<rect class="body" x="${X}" y="${Yc}" width="${CHW}" height="${CHH}" rx="7"/>
+      <svg x="${X+7}" y="${Yc+5}" width="11" height="11" class="s-${v}" style="color:var(--c)"><use href="#i-${v}"/></svg><text class="cid" x="${X+22}" y="${Yc+14}">${esc(clip(tag(x),11))}</text><text class="ctt" x="${X+8}" y="${Yc+27}">${esc(clip(bare(x),17))}</text>${xs}</g>`}
+  return `<div class="busw glass"><svg class="bus" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" role="group" aria-label="Circuit of the sprint: one trace per role, one column per wave of parallel work">${g}</svg></div>`}
+function busCards(m){const runs=busRuns(m.owners);
+  return `<div class="bcards">${m.owners.map(o=>{const mine=m.seq.filter(x=>x.o===o),n=mine.length,w=n*34+24,rs=runs.get(o)||[];let s=`<path class="tr" d="M6,13 H${w-6}"/>`;
+    mine.forEach((x,i)=>{const v=vs(x),cxx=20+i*34;
+      s+=v==='blocked'?`<path class="x" d="M${cxx-11},9 l6,8 M${cxx-5},9 l-6,8"/>`:'';
+      if(m.critIds.has(x.id))s+=`<circle class="cpr" cx="${cxx}" cy="13" r="${v==='doing'?10:8}"/>`;
+      s+=`<circle class="via s-${v}" cx="${cxx}" cy="13" r="${v==='doing'?7:5}" style="stroke:var(--c);fill:${v==='done'?'var(--c)':'var(--solid)'}"><title>${esc(tag(x))}</title></circle>`});
+    const t0=rs.length?Math.min(...rs.map(r=>+r.startTime||Date.now())):0;
+    return `<article class="bcard glass"><header>${av(o)}<b>${esc(nameOf(o))}</b>${rs.length?`<span class="chip s-doing rn">● ${rs.length} run${rs.length>1?'s':''} · <span class="rt" data-t0="${t0}">${dur(Date.now()-t0)}</span></span>`:''}<span class="eyebrow">${STAGES[stageOf(o)][0]}</span></header>
       <svg class="mini bus" viewBox="0 0 ${w} 26" preserveAspectRatio="xMinYMid meet" aria-hidden="true">${s}</svg>
-      <ul>${mine.map(x=>{const v=vs(x),from=m.hand.filter(h=>h.b===x).map(h=>nameOf(h.a.o)),to=m.hand.filter(h=>h.a===x).map(h=>nameOf(h.b.o));
-        return `<li class="s-${v}" data-id="${x.id}" tabindex="0" role="button">${ico(v)}<span class="id">${esc(tag(x))}</span><span class="tt">${esc(bare(x))}</span>${from.length?`<span class="hf">← ${esc([...new Set(from)].join(', '))}</span>`:''}${to.length?`<span class="hf">→ ${esc([...new Set(to)].join(', '))}</span>`:''}</li>`}).join('')}</ul></article>`}).join('')}</div>`}
+      <ul>${mine.map(x=>{const v=vs(x),from=m.hand.filter(h=>h.b===x).map(h=>nameOf(h.a.o)),to=m.hand.filter(h=>h.a===x).map(h=>nameOf(h.b.o)),cp=m.critIds.has(x.id),wt=m.waits.get(x.id),wv=x.d?'Done':'Wave '+m.wave.get(x.id);
+        return `<li class="s-${v}${cp?' cp':''}" data-id="${x.id}" tabindex="0" role="button" aria-label="${esc(tag(x)+' '+bare(x)+'. '+WORD[v]+'. '+wv+'.'+(cp?' On the critical path.':'')+(wt.length?' Waits on '+busWait(wt)+'.':''))}">${ico(v)}<span class="id">${esc(tag(x))}</span><span class="tt">${esc(bare(x))}</span><span class="wv">${x.d?'done':'W'+m.wave.get(x.id)}</span>${cp?`<span class="cpm" aria-hidden="true">critical</span>`:''}${from.length?`<span class="hf">← ${esc([...new Set(from)].join(', '))}</span>`:''}${to.length?`<span class="hf">→ ${esc([...new Set(to)].join(', '))}</span>`:''}${wt.length?`<span class="wt">waits on ${esc(busWait(wt))}</span>`:''}</li>`}).join('')}</ul></article>`}).join('')}</div>`}
+// hover or focus a chip: light what it waits on and what waits on it, dim the rest (class toggles only, no re-render)
+function busHl(id){const sv=document.querySelector('#p-bus svg.bus[width]');if(!sv)return;const ch=id?sv.querySelector(`.chipg[data-id="${id}"]`):null;
+  sv.classList.toggle('hl',!!ch);sv.classList.toggle('hc',!!ch&&ch.classList.contains('cp'));
+  const s=new Set(ch?[id,...ch.dataset.rel.split(',').filter(Boolean)]:[]);
+  for(const e of sv.querySelectorAll('.chipg'))e.classList.toggle('on',!!ch&&s.has(e.dataset.id));
+  for(const e of sv.querySelectorAll('[data-a]'))e.classList.toggle('on',!!ch&&s.has(e.dataset.a)&&s.has(e.dataset.b))}
+$('p-bus').addEventListener('pointerover',e=>{const c=e.target.closest('.chipg');if(c)busHl(c.dataset.id)});
+$('p-bus').addEventListener('pointerout',e=>{if(e.target.closest('.chipg')&&!(e.relatedTarget&&e.relatedTarget.closest&&e.relatedTarget.closest('.chipg')))busHl(0)});
+$('p-bus').addEventListener('focusin',e=>{const c=e.target.closest('.chipg');if(c)busHl(c.dataset.id)});
+$('p-bus').addEventListener('focusout',e=>{if(e.target.closest('.chipg'))busHl(0)});
+// run times tick without re-rendering the board
+setInterval(()=>{if(tab!=='bus'||document.hidden)return;for(const e of document.querySelectorAll('#p-bus .rt[data-t0]'))e.textContent=dur(Date.now()-+e.dataset.t0)},1000);
 $('p-bus').addEventListener('click',e=>{const n=e.target.closest('[data-id]');if(n)select(+n.dataset.id,n)});
 $('p-bus').addEventListener('keydown',e=>{if(e.key!=='Enter'&&e.key!==' ')return;const n=e.target.closest('[data-id]');if(n){e.preventDefault();select(+n.dataset.id,n)}});
 
@@ -696,7 +834,7 @@ function openDrawer(){const x=byId.get(SEL),d=$('drawer');if(!x||(tab!=='flow'&&
   d.hidden=false}
 $('drawer').addEventListener('click',e=>{if(e.target.closest('[data-x]'))closeDrawer();else if(e.target.closest('[data-tasks]'))showInTasks(SEL)});
 function closeDrawer(){const d=$('drawer');if(d.hidden)return false;d.hidden=true;if(drawerFrom&&drawerFrom.isConnected)drawerFrom.focus();return true}
-function showInTasks(id){const x=byId.get(id);if(!x)return;openG.set(x.g,true);$('p-tasks')._h='';setTab('tasks');render();
+function showInTasks(id){const x=byId.get(id);if(!x)return;if(fon()&&!fmatch(x)){FIL={s:[],r:''};fsave();toast('Filter cleared to show this task')}openG.set(x.g,true);$('p-tasks')._h='';setTab('tasks');render();
   const li=$('p-tasks').querySelector(`li[data-id="${id}"]`);if(li){li.scrollIntoView({block:'center',behavior:RM.matches?'auto':'smooth'});if(!RM.matches)go(li,[{background:'rgba(56,214,245,.25)'},{background:'transparent'}],{duration:1200})}}
 
 // ---- Tasks tab ----
@@ -719,12 +857,58 @@ function addHtml(g){
 function renderTasks(){
   if(!T.length)return `<p class="empty">No tasks yet.</p>`;
   const cg=curGroup(),gs=[...GR.filter(g=>g.kind!=='backlog'),...GR.filter(g=>g.kind==='backlog')].filter(g=>T.some(x=>x.g===g.name)||(B.writable&&g.kind!=='other'));
-  return `<div class="ptitle"><h2 class="q">Change the board</h2></div>`+gs.map(g=>{const L=T.filter(x=>x.g===g.name),open=openG.has(g.name)?openG.get(g.name):g.name===cg,dn=L.filter(x=>x.d).length;
-    return `<details data-g="${esc(g.name)}"${open?' open':''}><summary><b>${esc(g.name)}</b><span class="mono">${dn}/${L.length}</span>${g.goal?`<span class="mute">${esc(clip(g.goal,80))}</span>`:''}</summary><ul class="rows">${L.map(rowHtml).join('')}</ul>${B.writable&&g.kind!=='other'?addHtml(g):''}</details>`}).join('')
+  const none=fon()&&!T.some(x=>fmatch(x)),nm=[fon()&&FIL.s.length?FIL.s.map(k=>FLAB[k].toLowerCase()).join(' or '):'','tasks'].filter(Boolean).join(' ');
+  return `<div class="ptitle"><h2 class="q">Change the board</h2></div>`+(none?`<div class="fempty glass" role="status"><p>No ${esc(nm)}${FIL.r?' for '+esc(nameOf(FIL.r)):''} in ${esc(cg)}.</p><button class="btn ghost" type="button" data-fclear>Clear filter</button></div>`:'')+gs.map(g=>{const L=T.filter(x=>x.g===g.name),M=fon()?L.filter(x=>fmatch(x)||x.id===editId):L,open=openG.has(g.name)?openG.get(g.name):g.name===cg,dn=L.filter(x=>x.d).length;
+    return `<details data-g="${esc(g.name)}"${open?' open':''}><summary><b>${esc(g.name)}</b><span class="mono">${dn}/${L.length}</span>${fon()?`<span class="mono fcnt">${M.length} of ${L.length}</span>`:''}${g.goal?`<span class="mute">${esc(clip(g.goal,80))}</span>`:''}</summary><ul class="rows">${M.map(rowHtml).join('')}</ul>${B.writable&&g.kind!=='other'?addHtml(g):''}</details>`}).join('')
     +(B.writable?'':`<p class="note">To edit or delete tasks, open this window from Claude.</p>`)}
 
+// ---- the one filter of the window (Team, Workflow, Bus, Tasks): ticket states plus one role. fmatch is the single rule behind every view and every count. ----
+const FST=['doing','blocked','todo','done'],FLAB={doing:'Working',blocked:'Blocked',todo:'Ready',done:'Done'},FKEY='bdh-planet-filter';
+let FIL={s:[],r:''},FLV=null;
+try{const j=JSON.parse(localStorage.getItem(FKEY)||'null');if(j&&typeof j==='object')FIL={s:FST.filter(k=>Array.isArray(j.s)&&j.s.includes(k)),r:typeof j.r==='string'?j.r.slice(0,60):''}}catch{}
+const fon=(f=FIL)=>f.s.length>0||!!f.r;
+const fmatch=(x,f=FIL)=>(!f.s.length||f.s.includes(vs(x)))&&(!f.r||x.o===f.r);
+function fcount(L,f=FIL){const c={all:0,doing:0,blocked:0,todo:0,done:0};for(const x of L)if(!f.r||x.o===f.r){c.all++;c[vs(x)]++}return c}
+// 2 matches, 1 its direct dependencies and dependents (half lit), 0 the rest
+function flevels(L,f=FIL){const lv=new Map(),ids=new Set(L.map(x=>x.id));
+  for(const x of L)lv.set(x.id,fmatch(x,f)?2:0);
+  for(const x of L)if(lv.get(x.id)===2)for(const d of x.deps)if(ids.has(d)&&lv.get(d)===0)lv.set(d,1);
+  for(const x of L)if(lv.get(x.id)===0&&x.deps.some(d=>lv.get(d)===2))lv.set(x.id,1);
+  return lv}
+const fnames=(f=FIL)=>f.s.map(k=>FLAB[k]).join(', ');
+const fsave=()=>{try{if(fon())localStorage.setItem(FKEY,JSON.stringify(FIL));else localStorage.removeItem(FKEY)}catch{}};
+function fRender(){const bar=$('fbar'),show=tab!=='cost'&&loaded&&!expired&&!B.missing&&T.length>0;bar.hidden=!show;if(!show)return;
+  const g=curGroup(),L=T.filter(x=>x.g===g),cn=fcount(L);
+  for(const b of bar.querySelectorAll('.fc')){const s=b.dataset.st;b.setAttribute('aria-pressed',s?FIL.s.includes(s):!FIL.s.length);b.querySelector('.fcn').textContent=s?cn[s]:cn.all}
+  const ow=[...new Set([...L.map(x=>x.o),FIL.r].filter(Boolean))].sort((a,b)=>stageOf(a)-stageOf(b)||nameOf(a).localeCompare(nameOf(b))),
+    h='<option value="">All roles</option>'+ow.map(o=>`<option value="${esc(o)}">${esc(nameOf(o))}</option>`).join('');
+  if(bar._h!==h){bar._h=h;$('frole').innerHTML=h}$('frole').value=FIL.r;
+  $('fclr').hidden=!fon();
+  const n=L.filter(x=>fmatch(x)).length;$('fsum').textContent=fon()?`Showing ${n} of ${L.length} tasks in ${g}: ${[fnames(),FIL.r?nameOf(FIL.r):''].filter(Boolean).join(', ')}`:''}
+// The graphs never hide: class toggles on what is already drawn (no re-render, so nothing moves and the 3D camera stays)
+function fApply(){const act=fon()&&loaded&&!B.missing&&!expired,L=act?T.filter(x=>x.g===curGroup()):[];FLV=act&&L.length?flevels(L):null;
+  const lv=id=>FLV?(FLV.get(+id)??0):2,set=(e,id)=>{const v=lv(id);e.classList.toggle('f0',v===0);e.classList.toggle('f1',v===1)},fm=p=>!!FLV&&(lv(p.dataset.a)===2||lv(p.dataset.b)===2);
+  const fl=$('flow');if(fl){fl.classList.toggle('fa',!!FLV);for(const e of fl.querySelectorAll('.fn'))set(e,e.dataset.id);for(const p of fl.querySelectorAll('.fe'))p.classList.toggle('fm',fm(p))}
+  const bs=document.querySelector('#p-bus svg.bus[width]');
+  if(bs){bs.classList.toggle('fa',!!FLV);let c=false;for(const e of bs.querySelectorAll('.chipg')){set(e,e.dataset.id);if(FLV&&e.classList.contains('cp')&&lv(e.dataset.id)===2)c=true}
+    bs.classList.toggle('fcp',c);for(const p of bs.querySelectorAll('.hand'))p.classList.toggle('fm',fm(p))}
+  for(const e of document.querySelectorAll('#p-bus .bcard li'))set(e,e.dataset.id);
+  for(const e of document.querySelectorAll('#tb .node[data-k^="o:"]'))e.classList.toggle('f0',!!FLV&&!L.some(x=>x.o===e.dataset.k.slice(2)&&fmatch(x)));
+  for(const e of document.querySelectorAll('#tb .order li[data-id]'))e.classList.toggle('f0',!!FLV&&lv(e.dataset.id)!==2)}
+function fsync3d(){if(!W3)return;const L=fon()?T.filter(x=>x.g===curGroup()):[],by=new Map();for(const x of L)if(fmatch(x))by.set(x.o,(by.get(x.o)||0)+1);
+  W3.filter(L.length?{roles:by,n:L.filter(x=>fmatch(x)).length,label:[fnames(),FIL.r?nameOf(FIL.r):''].filter(Boolean).join(' · ')||'All'}:null)}
+function fchange(){fsave();fRender();if(!loaded||B.missing||expired)return;
+  if(!editId&&!addG){put($('p-tasks'),renderTasks());if(tab==='tasks'&&!RM.matches)for(const li of $('p-tasks').querySelectorAll('.rows>li'))go(li,[{opacity:0,transform:'translateY(-4px)'},{opacity:1,transform:'none'}],{duration:220})}
+  fApply();fsync3d()}
+function fclear(){FIL={s:[],r:''};fchange();const c=$('fbar').querySelector('.fc');if(c)c.focus()}
+$('fbar').addEventListener('click',e=>{const b=e.target.closest('.fc');
+  if(b){const s=b.dataset.st;FIL.s=!s?[]:FST.filter(k=>k===s?!FIL.s.includes(s):FIL.s.includes(k));fchange();return}
+  if(e.target.closest('#fclr'))fclear()});
+$('frole').addEventListener('change',e=>{FIL.r=e.target.value;fchange()});
+
+
 // ---- Cost tab (stats.json, every 5 s) ----
-let S=null,sText='',sBusy=false,sTried=false;
+let busKey='',S=null,sText='',sBusy=false,sTried=false;
 const num=v=>v!=null&&isFinite(+v)?+v:null;
 const fmtUsd=v=>v==null?'—':v>0&&v<.01?'<$0.01':'$'+(+v).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
 const dur=ms=>{const s=Math.max(0,Math.round(ms/1000));return s<60?s+'s':s<3600?Math.floor(s/60)+'m '+String(s%60).padStart(2,'0')+'s':Math.floor(s/3600)+'h '+String(Math.floor(s%3600/60)).padStart(2,'0')+'m'};
@@ -747,7 +931,7 @@ function renderCost(){
   <h2>Running now</h2><div class="panel glass">${run.length?`<ul class="agents">${run.map(a=>`<li>${av(a.role||a.type||'agent')}<b>${esc(nameOf(a.role||a.type||'agent'))}</b><span>${esc(String(a.description||'').trim()||'Working')}</span><span class="mono">${a.startTime?dur(Date.now()-a.startTime):''}</span></li>`).join('')}</ul>`:'<p class="mute">No agents running.</p>'}</div>
   <h2>Context and limits</h2><div class="panel glass">${lim.length?lim.map(([n,p])=>`<div class="bar"><span>${esc(n)}</span><span class="track" role="img" aria-label="${esc(n)} ${p}% used"><i style="width:${Math.min(100,p)}%"></i></span><span class="v">${p}%</span></div>`).join(''):'<span class="mute">Not reported yet.</span>'}</div>`}
 async function fetchStats(){if(sBusy||expired||document.hidden)return;sBusy=true;
-  try{const r=await api('/stats.json',sTag);if(denied(r))expire();else if(r.ok){const tx=await r.text();sTag=r.headers.get('etag')||'';if(tx!==sText||!sTried){sText=tx;S=JSON.parse(tx);sTried=true;renderCostTab();if(W3)W3.runs(S.agents)}}}catch{}
+  try{const r=await api('/stats.json',sTag);if(denied(r))expire();else if(r.ok){const tx=await r.text();sTag=r.headers.get('etag')||'';if(tx!==sText||!sTried){sText=tx;S=JSON.parse(tx);sTried=true;renderCostTab();if(W3)W3.runs(S.agents);{const k=busRunKey();if(k!==busKey){busKey=k;if(loaded&&!expired&&!B.missing){put($('p-bus'),renderBus());fApply();markSel()}}}}}}catch{}
   sBusy=false}
 
 // ---- 3D Team view (three.js and its bloom add-ons, served from /vendor, never a CDN). The planet is the sprint: its sea of done work rises from the south.
@@ -828,7 +1012,7 @@ function world(THREE,FX3){
   // Each role is a hub on its stage's sector: one camera-facing quad drawn by a shader. The shape says the state (hollow ring: ready, turning dashes: working,
   // octagon: blocked, disc with a check: done) and the moons round it are its tasks, lit when done.
   const A=new Map(),quad=new THREE.PlaneGeometry(1,1),hitGeo=new THREE.SphereGeometry(.34,8,6),hitMat=new THREE.MeshBasicMaterial({visible:false});
-  const SAT='uniform vec3 uCol;uniform float uState;uniform float uTot;uniform float uDone;uniform float uT;uniform float uFlare;uniform float uHot;varying vec2 vUv;'+
+  const SAT='uniform vec3 uCol;uniform float uState;uniform float uTot;uniform float uDone;uniform float uT;uniform float uFlare;uniform float uHot;uniform float uDim;varying vec2 vUv;'+
     'float sg(vec2 p,vec2 a,vec2 b){vec2 pa=p-a,ba=b-a;float h=clamp(dot(pa,ba)/dot(ba,ba),0.,1.);return length(pa-ba*h);}'+
     'void main(){vec2 p=vUv*2.-1.;float r=length(p);if(r>1.)discard;float a01=fract(atan(p.x,p.y)/6.28318+1.);'+
     'float core=smoothstep(.2,.08,r);float cg=exp(-r*r*14.);float ring=smoothstep(.045,0.,abs(r-.56));float disc=0.;'+
@@ -839,16 +1023,16 @@ function world(THREE,FX3){
     'else{float ck=min(sg(p,vec2(-.24,.0),vec2(-.07,-.17)),sg(p,vec2(-.07,-.17),vec2(.25,.17)));disc=smoothstep(.46,.42,r)*smoothstep(.05,.09,ck);core=0.;cg*=.3;ring*=.5;}'+
     'float moon=0.,lit=0.;for(int k=0;k<16;k++){if(float(k)>=uTot)break;float an=(float(k)+.5)/uTot*6.28318;vec2 c=.83*vec2(sin(an),cos(an));float d=smoothstep(.075,.045,length(p-c));moon+=d;if(float(k)<uDone)lit+=d;}'+
     'vec3 c=uCol*(core*4.+cg*1.4+ring*2.6+disc*1.5+uFlare*exp(-r*r*2.5)*3.+uHot*ring)+vec3(.85,1.,.95)*lit*2.4+uCol*(moon-lit)*.55;'+
-    'float al=clamp(core+cg+ring+disc+moon*.9+uFlare*exp(-r*r*2.5),0.,1.)*smoothstep(1.,.94,r);gl_FragColor=vec4(c,al);//OUT\n}';
+    'float al=clamp(core+cg+ring+disc+moon*.9+uFlare*exp(-r*r*2.5),0.,1.)*smoothstep(1.,.94,r);gl_FragColor=vec4(c*uDim,al*uDim);//OUT\n}';
   const bkMat=new THREE.ShaderMaterial({transparent:true,depthWrite:false,depthTest:false,vertexShader:QVS,fragmentShader:'varying vec2 vUv;void main(){float r=length(vUv*2.-1.);float a=smoothstep(1.,.8,r)*.82;gl_FragColor=vec4(.01,.02,.05,a);}'});
-  function agent(o){const g=new THREE.Group(),u={uCol:{value:C.idle.clone()},uState:{value:0},uTot:{value:0},uDone:{value:0},uT:{value:0},uFlare:{value:0},uHot:{value:0}},
+  function agent(o){const g=new THREE.Group(),u={uCol:{value:C.idle.clone()},uState:{value:0},uTot:{value:0},uDone:{value:0},uT:{value:0},uFlare:{value:0},uHot:{value:0},uDim:{value:1}},
       q=new THREE.Mesh(quad,new THREE.ShaderMaterial({uniforms:u,...ADD,depthTest:false,vertexShader:QVS,fragmentShader:SAT.replace('//OUT',OUT)})),
       hit=new THREE.Mesh(hitGeo,hitMat),h=glow(C.idle,1.2,.35),bk=new THREE.Mesh(quad,bkMat);bk.renderOrder=2;
     hit.userData.o=o;g.add(bk,h,q,hit);q.renderOrder=3;core.add(g);
     const el=document.createElement('button');el.type='button';el.className='wl';lab.append(el);el.addEventListener('click',()=>openCard(o));
     el.addEventListener('pointerenter',()=>{hot=o;u.uHot.value=1;wkick()});el.addEventListener('pointerleave',()=>{if(hot===o)hot=null;u.uHot.value=0;wkick()});
     el.addEventListener('focus',()=>{hot=o;wkick()});el.addEventListener('blur',()=>{if(hot===o)hot=null;wkick()});
-    const a={o,g,q,u,h,hit,bk,el,st:-1,v:'idle',col:C.idle.clone(),tcol:C.idle.clone(),flare:0,pos:V(),home:V(),tgt:V(),d:null,lw:0,lh:0,full:true,runs:[],sig:'',hh:'',al:'',rt:null};
+    const a={o,g,q,u,h,hit,bk,el,st:-1,v:'idle',col:C.idle.clone(),tcol:C.idle.clone(),flare:0,fd:1,off:false,pos:V(),home:V(),tgt:V(),d:null,lw:0,lh:0,full:true,runs:[],sig:'',hh:'',al:'',rt:null};
     A.set(o,a);return a}
   // Running agents as satellites: one small bright glow per run (up to 3 a hub) circling its role's hub on a tilted orbit; the hub's tag counts them.
   const lap=ms=>{const s=Math.max(0,Math.round(ms/1000));return s<60?s+'s':s<3600?Math.floor(s/60)+'m':Math.floor(s/3600)+'h'+String(Math.floor(s%3600/60)).padStart(2,'0')+'m'};
@@ -883,7 +1067,7 @@ function world(THREE,FX3){
     return out.setLength(PR*1.06+lift*Math.sin(Math.PI*k))};
   function edge(key,fa,fb){const u={uCol:{value:C.acc.clone()},uT:{value:0},uA:{value:.2},uMode:{value:1},uHead:{value:-1},uDim:{value:1},uHotM:{value:0}};
     const m=new THREE.Mesh(new THREE.BufferGeometry(),new THREE.ShaderMaterial({uniforms:u,...ADD,vertexShader:QVS,fragmentShader:ARC.replace('//OUT',OUT)}));m.renderOrder=2;core.add(m);
-    const e={key,fa,fb,m,u,mode:'',geo:'',h0:-1,dur:1,stall:false,next:now()+Math.random()*2,hotM:0};E.set(key,e);return e}
+    const e={key,fa,fb,m,u,mode:'',geo:'',fd:1,h0:-1,dur:1,stall:false,next:now()+Math.random()*2,hotM:0};E.set(key,e);return e}
   function shape(e,a,b){const g=a.x.toFixed(2)+a.y.toFixed(2)+b.x.toFixed(2)+b.y.toFixed(2);if(g===e.geo)return;e.geo=g;
     const lift=PR*(.12+.28*a.angleTo(b)/Math.PI),pts=[];for(let i=0;i<=24;i++)pts.push(arcPt(V(),a,b,i/24,lift));
     e.m.geometry.dispose();e.m.geometry=new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts),56,.022,6,false);e.len=a.angleTo(b)}
@@ -964,7 +1148,9 @@ function world(THREE,FX3){
     else if(e.target.closest('[data-tasks]')){const id=a&&(a.d.cur||a.d.mine[0]);close();if(id)showInTasks(id.id);else setTab('tasks')}});
 
   // new board data
-  let fill=0,tFill=0,first=true,M=null,nxV='';
+  let fill=0,tFill=0,first=true,M=null,nxV='',FI=null;
+  // the window's filter: roles with no matching task dim and lose their tag, tubes touching no match dim, satellites stay on matching roles; the HUD says it. Nothing moves.
+  const hudF=()=>{const el=hud.querySelector('.wfi');if(el){el.hidden=!FI;el.innerHTML=FI?`<span class="wfp">Showing: </span>${esc(FI.label)} · ${FI.n}`:''}};
   function update(m){M=m;tFill=m.pct;const seen=new Set(),nx=m.ord[0];nxFor=nx?nx.o:'';nxV=nx?vs(nx):'';
     for(const d of m.agents){const a=A.get(d.o)||agent(d.o);seen.add(d.o);a.st=d.st;
       const v=d.v==='idle'&&d.done?'done':d.v,isNx=d.o===nxFor;a.v=v;a.d=d;a.tcol.copy(C[v]||C.idle);if(first)a.col.copy(a.tcol);a.u.uState.value=ST[v]??0;
@@ -993,9 +1179,10 @@ function world(THREE,FX3){
       e.u.uMode.value=md==='blk'?3:md==='live'?1:md==='wait'?2:0;e.u.uA.value=md==='blk'?.42:md==='live'?.3:md==='wait'?.13:.07;
       e.u.uCol.value.copy(md==='blk'?hdr(0xff6b7a,1.5):md==='past'?C.done:md==='wait'?hdr(0x9fb6ff,1):hdr(0x38d6f5,1.6))}
     const done=m.L.filter(x=>x.d).length,work=m.agents.filter(a=>a.v==='doing').length,blk=m.L.filter(x=>vs(x)==='blocked').length,pc=Math.round(m.pct*100);
-    hud.innerHTML=`<span class="wbig">${pc}<small>%</small></span><span class="wsub"><b>${done}</b> of ${m.L.length} done</span>
+    hud.innerHTML=`<span class="wbig">${pc}<small>%</small></span><span class="wsub"><b>${done}</b> of ${m.L.length} done</span><span class="wsub wfi" hidden></span>
       <span class="wchips"><span class="chip s-doing">${ico('doing')}${work} working</span>${blk?`<span class="chip s-blocked">${ico('blocked')}${blk} blocked</span>`:''}</span>`;
     box.setAttribute('aria-label',`3D team map of ${m.g||'the sprint'}: ${done} of ${m.L.length} tasks done, ${work} working, ${blk} blocked`);
+    hudF();
     if(first)fit();
     apply();if(cardFor)openCard(cardFor,true);first=false;wkick()}
 
@@ -1024,7 +1211,7 @@ function world(THREE,FX3){
       let hit=false;for(let pass=0;pass<4;pass++){hit=false;for(const o of placed)if(it.x<o.x+o.a.lw+4&&o.x<it.x+it.a.lw+4&&it.y<o.y+o.a.lh+4&&o.y<it.y+it.a.lh+4){it.y=it.sy<o.sy?o.y-it.a.lh-4:o.y+o.a.lh+4;hit=true}if(!hit)break}
       it.y=Math.max(6,Math.min(H-it.a.lh-6,it.y));
       // a small tag that still overlaps steps aside: its hub stays, and hovering or tapping it shows who it is
-      it.hide=placed.some(o=>it.x<o.x+o.a.lw+2&&o.x<it.x+it.a.lw+2&&it.y<o.y+o.a.lh+2&&o.y<it.y+it.a.lh+2)&&!it.a.full&&it.a.o!==hot;it.a.el.style.opacity=it.hide?'0':'';it.a.el.style.pointerEvents=it.hide?'none':'';if(!it.hide)placed.push(it)}
+      it.hide=it.a.off||(placed.some(o=>it.x<o.x+o.a.lw+2&&o.x<it.x+it.a.lw+2&&it.y<o.y+o.a.lh+2&&o.y<it.y+it.a.lh+2)&&!it.a.full&&it.a.o!==hot);it.a.el.style.opacity=it.hide?'0':'';it.a.el.style.pointerEvents=it.hide?'none':'';if(!it.hide)placed.push(it)}
     let h='';
     for(const it of items){if(it.hide)continue;it.a.el.style.transform=`translate(${it.x.toFixed(1)}px,${it.y.toFixed(1)}px)`;
       const ex=it.right?it.x:it.x+it.a.lw,ey=it.y+it.a.lh/2;h+=`<path class="${it.a.el.classList.contains('nx')?'g':''}" d="M${it.sx.toFixed(1)},${it.sy.toFixed(1)} L${(ex+(it.right?-6:6)).toFixed(1)},${ey.toFixed(1)} H${ex.toFixed(1)}"/>`}
@@ -1046,25 +1233,26 @@ function world(THREE,FX3){
     const hp=(NARROW.matches?34:44)/H*2*Math.tan(21*Math.PI/180);
     for(const a of A.values()){a.home.lerp(a.tgt,mov?Math.min(1,dt*2.5):1);a.g.position.copy(a.home);
       a.col.lerp(a.tcol,mov?Math.min(1,dt*4):1);a.u.uCol.value.copy(a.col);a.u.uT.value=s;a.flare=Math.max(0,a.flare-dt*1.1);a.u.uFlare.value=a.flare;
-      a.h.material.color.copy(a.col);a.h.material.opacity=a.v==='idle'?.1:a.v==='done'?.18:.32+(a.v==='doing'?.18*Math.sin(s*4):0);
+      a.h.material.color.copy(a.col);const off=!!FI&&!FI.roles.has(a.o);if(off!==a.off){a.off=off;a.el.tabIndex=off?-1:0}a.fd+=((off?.2:1)-a.fd)*(mov?Math.min(1,dt*6):1);a.u.uDim.value=a.fd;
+      a.h.material.opacity=a.fd*(a.v==='idle'?.1:a.v==='done'?.18:.32+(a.v==='doing'?.18*Math.sin(s*4):0));
       a.g.getWorldPosition(a.pos);
       const px2=hp*a.pos.distanceTo(cam.position),pop=Math.min(1,Math.max(0,(ik-.3-a.st*.08)*3));
       a.px=px2;a.q.scale.setScalar(px2*(a.v==='idle'||a.v==='done'?.85:1)*(1+a.flare*.4)*(mov?pop:1));a.q.quaternion.copy(cam.quaternion);a.bk.quaternion.copy(cam.quaternion);a.bk.scale.setScalar(a.q.scale.x*1.05);a.h.scale.setScalar(px2*2);
-      if(a.o===nxFor){nxRing.visible=ik>=.6;nxRing.position.copy(a.home);nxRing.quaternion.copy(cam.quaternion);nxRing.scale.setScalar(px2*1.55*(mov?pop:1))}}
+      if(a.o===nxFor){nxRing.visible=ik>=.6&&!a.off;nxRing.position.copy(a.home);nxRing.quaternion.copy(cam.quaternion);nxRing.scale.setScalar(px2*1.55*(mov?pop:1))}}
     if(!A.get(nxFor))nxRing.visible=false;
     // the satellites: tilted orbits in the camera's frame (still when motion is reduced), a flare on spawn, a fade when the run ends
     if(SATS.size){cr.set(1,0,0).applyQuaternion(cam.quaternion);cu.set(0,1,0).applyQuaternion(cam.quaternion);cf.set(0,0,1).applyQuaternion(cam.quaternion);
       for(const t of SATS.values()){const a=A.get(t.o),age=s-t.t0,f=t.end?1-(s-t.end)/.8:1;if(!a||f<=0){satOut(t);continue}
         const ph=t.ph+(mov?s*t.sp:0),r=(a.px||.1)*(.72+.13*t.i),tl=t.tl;
         t.m.position.copy(a.pos).addScaledVector(cr,Math.cos(ph)*r).addScaledVector(cu,Math.sin(ph)*Math.cos(tl)*r).addScaledVector(cf,Math.sin(ph)*Math.sin(tl)*r);
-        t.m.scale.setScalar((a.px||.1)*.34*(1+(mov?2.2*Math.exp(-age*3.5):0)));t.m.material.opacity=Math.min(1,age*5)*f}}
+        t.m.scale.setScalar((a.px||.1)*.34*(1+(mov?2.2*Math.exp(-age*3.5):0)));t.m.material.opacity=Math.min(1,age*5)*f*Math.max(0,(a.fd-.2)/.8)}}
     // once a second: the elapsed times in the tags and the open card
     if(s-lastRt>1){lastRt=s;for(const a of A.values())if(a.rt){const v=runAge(a);if(a.rt.textContent!==v){a.rt.textContent=v;a.lw=0}}
       for(const e of card.querySelectorAll('.rl .t[data-st]'))if(+e.dataset.st)e.textContent=lap(Date.now()-e.dataset.st)}
     // the hand-offs: bend each tube between its hubs, run its meteor, stall it when blocked, light the ones of the hovered role
     let flying=0;for(const e of E.values())if(e.h0>=0&&!e.stall&&s-e.h0<e.dur)flying++;
     for(const e of E.values()){const a=A.get(e.fa),b=A.get(e.fb);if(!a||!b){e.m.visible=false;continue}e.m.visible=ik>=.5;shape(e,a.home,b.home);
-      e.u.uT.value=s;const focus=hot||cardFor,on=!focus||e.fa===focus||e.fb===focus;e.u.uDim.value=(on?1:.18)*Math.min(1,(ik-.5)*3);
+      e.u.uT.value=s;const focus=hot||cardFor,on=!focus||e.fa===focus||e.fb===focus,tf=FI&&!(FI.roles.has(e.fa)||FI.roles.has(e.fb))?.15:1;e.fd+=(tf-e.fd)*(mov?Math.min(1,dt*6):1);e.u.uDim.value=(on?1:.18)*e.fd*Math.min(1,(ik-.5)*3);
       let head=-1;
       if(mov){if(e.mode==='blk'){if(e.h0<0||s-e.h0>4.2)e.h0=s;const k=(s-e.h0)/1.2;head=k<1?.56*(1-Math.pow(1-k,3)):.56+.006*Math.sin(s*19);}
         else if(e.mode==='live'||e.mode==='wait'){if(e.h0<0||s-e.h0>e.dur){e.h0=-1;if(s>e.next&&flying<4&&(e.mode==='live'||Math.random()<.3)){fire(e,s,false);flying++}if(e.h0<0&&s>e.next)e.next=s+(e.mode==='live'?2.2:6)+Math.random()*2.5}
@@ -1086,23 +1274,24 @@ function world(THREE,FX3){
   cv.addEventListener('webglcontextlost',e=>{e.preventDefault();WS.lost=true;if(WS.raf){cancelAnimationFrame(WS.raf);WS.raf=0}clearTimeout(lostT);lostT=setTimeout(w3fail,8000)});
   cv.addEventListener('webglcontextrestored',()=>{clearTimeout(lostT);
     try{if(R.getContext().isContextLost())throw 0;tex.needsUpdate=true;size();warm=performance.now()+2000;last=0;WS.lost=false;WS.frame(performance.now());wkick()}catch{w3fail()}});
-  return{update,fx,close,runs(l){RL=Array.isArray(l)?l:[];apply()},active(on){if(WS.on===on)return;WS.on=on;if(on){last=0;warm=performance.now()+2000;wkick()}else if(WS.raf){cancelAnimationFrame(WS.raf);WS.raf=0}}}
+  return{update,fx,close,filter(i){FI=i;hudF();wkick()},runs(l){RL=Array.isArray(l)?l:[];apply()},active(on){if(WS.on===on)return;WS.on=on;if(on){last=0;warm=performance.now()+2000;wkick()}else if(WS.raf){cancelAnimationFrame(WS.raf);WS.raf=0}}}
 }
 
 // ---- render ----
 function renderCostTab(){$('p-cost').innerHTML=expired?EXPIRED:renderCost()}
 const PANES=()=>[$('tb'),$('p-flow'),$('p-bus'),$('p-tasks')];
 function render(){
-  renderHead();syncWorld();
+  renderHead();syncWorld();fRender();
   if(expired){for(const el of[...PANES(),$('p-cost')]){el.innerHTML=EXPIRED;el._h=''}return}
   if(!loaded||B.missing){const msg=!loaded?'<p class="empty">Reading the board…</p>':'<p class="empty">No board yet. It is read from <code>.bdh-stack/tasks.md</code>.</p>';
     for(const el of PANES()){el.innerHTML=msg;el._h=''}return}
   const th=renderTeam(),tk=!editId&&!addG?renderTasks():null,fresh=th!==$('tb')._h||(tk!==null&&tk!==$('p-tasks')._h),old=CH&&fresh?snap():null;
   put($('tb'),th);if(tk!==null)put($('p-tasks'),tk);
   const fl=put($('p-flow'),renderFlow());put($('p-bus'),renderBus());
+  fApply();
   if(fl||tab==='flow')drawEdges();
   markSel();if(!$('drawer').hidden)openDrawer();
-  if(W3)W3.update(teamModel());
+  if(W3){fsync3d();W3.update(teamModel())}
   if(CH){const c=CH;CH=null;if(W3&&use3d())W3.fx(c);if(fresh)play(old,c)}
 }
 // The 3D world shows when three.js loaded and the owner did not pick the chart; it draws only while the Team tab is on screen.
@@ -1115,15 +1304,17 @@ function expire(){if(expired)return;expired=true;render();renderCostTab()}
 const TABS=['team','flow','bus','tasks','cost'];
 function setTab(t,focus){tab=t;try{localStorage.setItem('bdh-planet-tab',t)}catch{}
   for(const k of TABS){const on=k===t;$('t-'+k).setAttribute('aria-selected',on);$('t-'+k).tabIndex=on?0:-1;$('p-'+k).hidden=!on}
-  syncWorld();if(t==='flow')drawEdges();if(t==='flow'||t==='bus')openDrawer();else $('drawer').hidden=true;
+  syncWorld();fRender();if(t==='flow')drawEdges();if(t==='flow'||t==='bus')openDrawer();else $('drawer').hidden=true;
   if(focus)$('t-'+t).focus()}
 document.querySelector('nav').addEventListener('click',e=>{const b=e.target.closest('[role=tab]');if(b)setTab(b.id.slice(2))});
 document.querySelector('nav').addEventListener('keydown',e=>{const i=TABS.indexOf(tab),d=e.key==='ArrowRight'?1:e.key==='ArrowLeft'?-1:0;if(d){e.preventDefault();setTab(TABS[(i+d+5)%5],true)}});
 document.addEventListener('keydown',e=>{
   if(e.metaKey||e.ctrlKey||e.altKey||$('dlg').open)return;
+  if(e.key==='Escape'&&$('fbar').contains(document.activeElement)&&fon()){fclear();return}
   if(e.key==='Escape'&&(editId||addG)){editId=0;addG='';render();return}
   if(e.key==='Escape'&&(closeDrawer()||(W3&&W3.close())))return;
   if(/^(INPUT|SELECT|TEXTAREA)$/.test(e.target.tagName))return;
+  if((e.key==='f'||e.key==='F')&&!$('fbar').hidden){e.preventDefault();($('fbar').querySelector('.fc[aria-pressed=true]')||$('fbar').querySelector('.fc')).focus();return}
   const i='12345'.indexOf(e.key);if(i>=0)setTab(TABS[i],document.activeElement.closest('nav')!==null)});
 new ResizeObserver(()=>drawEdges()).observe($('p-flow'));
 NARROW.addEventListener('change',()=>{$('p-flow')._h=$('p-bus')._h='';render()});
@@ -1213,6 +1404,7 @@ async function afterFail(r,errEl,what){
   if(r.s===409||r.s===404){editId=0;if(what==='add')addG='';await load(true);render()}}
 $('p-tasks').addEventListener('toggle',e=>{const d=e.target.closest&&e.target.closest('details');if(d)openG.set(d.dataset.g,d.open)},true);
 $('p-tasks').addEventListener('click',e=>{
+  if(e.target.closest('[data-fclear]')){fclear();return}
   if(e.target.closest('[data-cancel]')){editId=0;addG='';render();return}
   const ab=e.target.closest('button[data-add]');
   if(ab){addG=ab.dataset.add;editId=0;openG.set(addG,true);put($('p-tasks'),renderTasks());const i=$('p-tasks').querySelector('form[data-add] input[name=t]');if(i)i.focus();return}

@@ -25,3 +25,27 @@
 - [ ] Hold the LinkedIn posts with the install link until the repo can be installed by others — owner: commercial — evidence: the repo was private at the last check — blocked by: the clean install test
 - [ ] Check that the `turn.step` hook gives the effort level, `$.agent.list()` gives agent usage, and `$.store` keeps all-time totals in a real session — owner: researcher — evidence: `plugins/bdh-stack/hooks/register.tsx`, `scripts/stats-model.js`, untested in a session — blocked by: nothing
 - [ ] Link a T-label blocker across groups the same way title phrases already are, or document the difference — owner: backend — evidence: `plugins/bdh-stack/scripts/board-model.js` link(), QA run on 0.10.0 — blocked by: nothing
+
+
+## Sprint 9: The bus shows the bottleneck (2026-12-16)
+Devil review of the Bus tab (planet.html:630-681). Keep the circuit-board metaphor (the owner likes it). What is wrong today:
+- One column per task (CW=132): 12 tasks make a 1,800 px board with each row mostly empty, so it scrolls sideways and parallel work is invisible.
+- It shows every handoff equally, so it cannot answer the one question a lead asks: which chain decides when the sprint ends, and who is the bottleneck.
+- A handoff that goes back in run order is drawn with a detour that crosses chips; vias of different handoffs can sit on the same x.
+- Deps on a task in another sprint/backlog are dropped (busModel only keeps a.g===g), so a cut chip can look blocked by nothing.
+- Packets run on every live trace forever; motion is not tied to meaning. Live agent runs (stats.json, now in the 3D world) are absent here.
+Decision: mix. Keep the board, change the layout and add strategy:
+- S9-01 model: column = wave (longest dependency depth among open tasks in the sprint; done tasks in one "done" column on the left). Critical path = the longest chain of open tasks by count (tie: blocked first, then lowest id). For each waiting task: what it waits on and since when it is ready/blocked if the board gives it. Cross-sprint deps kept as "external" stubs. Guard cycles (no infinite loop; mark cycle members).
+- S9-02 board: wave columns (several chips per column, stacked per role row), the critical path as one powered trace (accent, thicker, the only one with packets when not hovered), a bottleneck callout in the header ("Critical path: 4 steps · bottleneck: Backend (S9-02)"), hover/focus a chip lights its upstream and downstream and dims the rest, external deps as a stub with the label, live runs from S.agents (status running, matched by role) as a pulse on that role's trace with run time. Handoffs routed in the gutter between waves, vias spaced so none overlap. Narrow cards keep the same facts (wave, on critical path, waits on). Reduced motion: no packets, static highlight.
+
+
+## Sprint 10: One filter for every view (2026-12-16)
+Owner asked for filters by ticket state (blocked, working, ...) on Workflow, the 3D planet and Tasks.
+Devil review: a filter that removes tasks breaks a dependency picture: filter "Blocked" in Workflow and you lose the task that blocks it, which is the one thing you need. In a list, hiding is right; in a graph, hiding lies. Four separate filters per tab would also disagree with each other.
+Decision:
+- One filter state for the whole window, saved in localStorage (`bdh-planet-filter`), shown as one bar under the tabs on Tasks, Workflow, Bus and Team: state chips All · Working · Blocked · Ready · Done, each with its live count for the current sprint, plus a role picker (All roles or one owner). Multi-select of states allowed; All clears. Keyboard: chips are toggle buttons (aria-pressed); `f` focuses the bar; Esc clears.
+- Tasks tab: hide non-matching rows; group headers show "n of m". Empty result: a one-line empty state naming the filter and a Clear button ("No blocked tasks in Sprint 9." reads as good news).
+- Workflow and Bus: never hide. Matching tasks stay bright; their direct blockers (deps) and what they free stay lit at half strength so the chain reads; everything else dims to ~25%. The Bus critical path stays visible but dims if it does not touch a match.
+- 3D planet: hubs of roles with no matching task dim and lose their tags; tubes not touching a match dim; satellites only on matching roles. The HUD says the filter ("Showing: Blocked · 2"). No re-layout: positions never move when filtering, so the picture stays stable.
+- Counts and matching come from one pure function (task → state via vs(), owner) so all views agree, tested.
+- Reduced motion and narrow (440x620) layouts: the bar wraps to a scrollable chip row.

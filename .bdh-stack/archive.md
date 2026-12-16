@@ -63,3 +63,15 @@ Ships: bloom that steps down instead of dying, a world that survives a GPU reset
 - [x] S8-01 Quality tiers from real frame cost (not rAF gap) and WebGL context-loss recovery in world() — owner: designer — evidence: planet.html:1042, no webglcontextlost — blocked by: nothing
 - [x] S8-02 Live run satellites: each running agent orbits its role's hub with task label and run time, from stats.json — owner: designer — evidence: planet.html:734 runs only in Cost tab — blocked by: S8-01
 - [x] S8-03 Test tiers, context loss and run satellites — owner: qa — evidence: tests/planet-page.test.js — blocked by: S8-01, S8-02
+
+## Sprint 9: The bus shows the bottleneck
+Ships: a Bus tab that says who blocks the sprint, packs parallel work into waves, traces the critical path and shows live runs
+- [x] S9-01 Bus model: waves by dependency depth, critical path, waiting time, cross-sprint deps, pure and tested — owner: designer — evidence: planet.html:632 busModel — blocked by: nothing
+- [x] S9-02 Bus board: wave columns, powered critical trace, bottleneck callout, hover lights up/downstream, live runs on traces — owner: designer — evidence: planet.html:644 busBoard — blocked by: S9-01
+- [x] S9-03 Test the bus model and board: waves, critical path, cycles, cross-sprint, narrow cards, reduced motion — owner: qa — evidence: tests/ — blocked by: S9-02
+
+## Sprint 10: One filter for every view
+Ships: state and role filters (Working, Blocked, Ready, Done) shared by Tasks, Workflow, Bus and the 3D planet, with counts, saved between visits
+- [x] S10-01 Filter state and bar: state chips with counts, role picker, saved, keyboard, one bar for all tabs — owner: designer — evidence: planet.html no filter — blocked by: S9-02
+- [x] S10-02 Apply it: Tasks hides, Workflow, Bus and 3D dim the rest but keep blockers lit, empty states — owner: designer — evidence: planet.html renderTasks, renderFlow, world() — blocked by: S10-01
+- [x] S10-03 Test filters in every view: counts, persistence, blockers kept, empty states, keyboard, 3D dim — owner: qa — evidence: tests/ — blocked by: S10-02
