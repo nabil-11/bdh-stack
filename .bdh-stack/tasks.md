@@ -22,7 +22,6 @@ Ships: `/bdh-stack:next` with an in-progress marker, short task lines, a fix-loo
 - [x] S3-04 Cap fix loops at 2 rounds, then stop and ask the owner — owner: backend — evidence: `skills/team/SKILL.md` Check step — blocked by: nothing
 - [x] S3-05 Make done archive finished sprints and print the next `/bdh-stack:next` line — owner: backend — evidence: `skills/done/SKILL.md` — blocked by: S3-02
 - [x] S3-06 Set release and team-lead effort to medium, after the owner approves — owner: backend — evidence: `agents/release.md`, `agents/team-lead.md` — blocked by: nothing
-- [~] S3-07 Re-run .bdh-stack/measure/base.mjs on runs after 0.15.0 (20+ single-task backend runs, no batched or 4h+ runs) and compare — owner: researcher — evidence: S3-01 — blocked by: nothing
 - [x] S3-08 (superseded by S4) Neural pipeline view as the main tab — owner: designer — evidence: `planet.html` — blocked by: nothing
 - [x] S3-10 (superseded by S4) AI core and circuit bus views — owner: designer — evidence: prototype artifact — blocked by: S3-08
 - [x] S3-09 (superseded by S4) Test the neural pipeline view — owner: qa — evidence: `tests/` — blocked by: S3-08, S3-10
@@ -69,7 +68,7 @@ Ships: a three.js planet with bloom on the Team tab, Workflow and Bus back as vi
 - [x] start: define the private profile format and keep private details out of project.md — owner: backend — evidence: start/SKILL.md:23 — blocked by: nothing
 - [x] done: archive.md header, what "no open tasks" means, no next sprint, handoff expiry — owner: backend — evidence: done/SKILL.md:187-191 — blocked by: nothing
 - [x] Review handoff.md injection on /clear from a cloned repo's .bdh-stack/ — owner: security — evidence: restore-handoff.js — blocked by: nothing — fixed: restore-handoff.js checks + frame, gitignore step
-- [ ] Optional PreToolUse guard so qa can Edit/Write only tests — owner: backend — evidence: hooks/hooks.json has SessionStart only — blocked by: owner decision
+- [~] Optional PreToolUse guard so qa can Edit/Write only tests — owner: backend — evidence: hooks/hooks.json has SessionStart only — blocked by: owner decision
 - [x] Check Sprint 8 in a real browser: tier steps, context loss and restore with a running agent, satellites, reduced motion — owner: qa — evidence: tests are source-only — blocked by: nothing — passed: headless Chromium, 7 screenshots
 - [x] Decide whether to drop unshown stats.json fields in 0.19 — owner: ceo — evidence: `stats-model.js:260-269` — blocked by: nothing — decided: keep all, revisit past 100 KB
 - [x] Test uncovered paths: private profile, done closing a sprint, hire step 6, note after /clear — owner: qa — evidence: 0 real runs of start or hire — blocked by: nothing — code paths tested; skill gaps listed below
@@ -84,3 +83,12 @@ Ships: a clearer 3D Team screen (stages as sectors of the planet, roles on its f
 - [x] S7-01 Pick the metaphor with the CEO, designer, 3D advisor and devil — owner: ceo — evidence: command globe, rings dropped — blocked by: nothing
 - [x] S7-02 Rebuild world() in planet.html: sectors, hubs with state shapes and task moons, hand-off tubes with meteors, gold next ring, label rules — owner: designer — evidence: screenshots at 1400x900 and 440x620 — blocked by: S7-01
 - [x] S7-03 README Team text and version 0.20.0 — owner: release — evidence: README.md, plugin.json — blocked by: S7-02
+
+## Sprint 8: The timeline
+Ships: a Timeline tab, a Gantt on a step axis across every sprint (summary bars, finish-to-start arrows, now line, real run times), in 0.24.0
+
+- [x] S8-01 Pick the diagram: Gantt by steps, not dates (tasks have no dates; 14 of 59 have runs) — owner: ceo — evidence: devil review, owner said yes — blocked by: nothing
+- [x] S8-02 Timeline tab in planet.html: step Gantt, sprint summary bars, F-S arrows, now line, critical path, run times, narrow list — owner: designer — evidence: Bus clips titles at 17 chars — blocked by: S8-01
+- [x] S8-03 Test the timeline model and markup; browser check at 1400 and 440 — owner: qa — evidence: tests/ — blocked by: S8-02
+- [x] S8-05 One planet window per project: Open again focuses the open window, no duplicate; /team-planet new forces one — owner: backend — evidence: owner: every click opens a window — blocked by: S8-02
+- [x] S8-04 README Timeline text, keys 1-7, version 0.24.0 — owner: release — evidence: README.md, plugin.json — blocked by: S8-03

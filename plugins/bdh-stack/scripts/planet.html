@@ -223,6 +223,75 @@ h2:first-child{margin-top:0}
 .chipg .pin{stroke:var(--line2);stroke-width:1.5}
 .chipg .cid{font:600 10.5px var(--mono);fill:var(--ink)}
 .chipg .ctt{font:500 10px var(--font);fill:var(--ink2)}
+/* Timeline: a Gantt on a step axis. Row heights here are ROW (32) and TOP (36) in tlGantt. Classes are tl- prefixed on purpose (a bare generic name once collided with the header). */
+.tl-note{margin:-6px 0 12px;font-size:12.5px}
+.tlw{overflow-x:auto;border-radius:var(--r3)}
+.tl{display:flex;width:max-content;min-width:100%}
+.tll{position:sticky;left:0;z-index:3;flex:none;width:clamp(250px,28vw,420px);background:var(--solid);border-right:1px solid var(--line2)}
+.tl-lh{height:36px;display:flex;align-items:flex-end;padding:0 12px 6px;font:600 10px var(--font);letter-spacing:.14em;color:var(--mute);text-transform:uppercase}
+.tl-lg,.tl-lr{display:flex;align-items:center;gap:8px;height:32px;padding:0 12px;width:100%;min-width:0}
+.tl-lg{font:600 13px var(--disp);color:var(--ink);background:color-mix(in srgb,var(--acc) 8%,var(--solid));border-top:1px solid var(--line);text-align:left;cursor:pointer}
+.tl-lg::before{content:"";flex:none;border-style:solid;border-width:4px 0 4px 6px;border-color:transparent transparent transparent var(--acc);transition:transform .15s}
+.tl-lg[aria-expanded=true]::before{transform:rotate(90deg)}
+.tl-lg b{font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+.tl-cnt{margin-left:auto;flex:none;font:500 11px var(--mono);color:var(--ink2)}
+.tl-lr{font-size:12.5px;cursor:pointer}
+.tl-lr:hover{background:var(--card2)}
+.tl-id{flex:none;font:600 11px var(--mono);color:var(--ink2)}
+.tl-tt{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tl-lr .ico{flex:none;color:var(--c)}.tl-lr.s-done .tl-tt{color:var(--ink2)}
+.tl-lr.tl-cp .tl-id{color:var(--acc)}
+.tl-lr.sel{background:color-mix(in srgb,var(--acc) 14%,transparent);box-shadow:inset 2px 0 0 var(--acc)}
+.tlsv{display:block;flex:none}
+.tlsv text{font-family:var(--font);fill:var(--ink2)}
+.tlsv .tl-ch{font:500 10px var(--mono);fill:var(--mute);letter-spacing:.08em}
+.tlsv .tl-band{fill:rgba(120,160,220,.05)}
+.tlsv .tl-gb{fill:color-mix(in srgb,var(--acc) 8%,transparent)}
+.tlsv .tl-now{stroke:var(--acc);stroke-width:1.6;stroke-dasharray:4 3;fill:none;filter:drop-shadow(0 0 4px var(--acc))}
+.tlsv .tl-nowt{font:700 10px var(--font);fill:var(--acc);letter-spacing:.14em;text-transform:uppercase}
+.tlsv .tl-gsum{cursor:pointer}
+.tlsv .tl-gs{fill:color-mix(in srgb,var(--acc2) 22%,transparent);stroke:var(--acc2);stroke-width:1}
+.tlsv .tl-gp{fill:var(--acc2);opacity:.85}
+.tl-b{cursor:pointer}
+.tl-b:focus{outline:none}
+.tl-b:focus-visible .tl-body{stroke:var(--acc);stroke-width:3}
+.tl-b .tl-body{fill:color-mix(in srgb,var(--c) 14%,var(--solid));stroke:var(--c);stroke-width:1.2}
+.tl-b.s-done .tl-body{fill:var(--c);fill-opacity:.75;stroke:none}
+.tl-b.s-todo .tl-body{fill:color-mix(in srgb,var(--solid) 60%,transparent)}
+.tl-b.s-doing .tl-body{fill:color-mix(in srgb,var(--doing) 20%,var(--solid));filter:drop-shadow(0 0 5px var(--doing))}
+.tl-b.s-blocked .tl-body{fill:color-mix(in srgb,var(--blocked) 14%,var(--solid));stroke-dasharray:4 3}
+.tl-b.tl-cp .tl-body{stroke:var(--acc);stroke-width:2;filter:drop-shadow(0 0 5px var(--acc))}
+.tl-b.sel .tl-body{stroke:var(--acc);stroke-width:3;filter:drop-shadow(0 0 6px var(--acc))}
+.tl-b.tl-cy .tl-body{stroke:var(--warn)}
+.tl-stripe{fill:url(#tl-st);pointer-events:none}
+#tl-st line{stroke:var(--doing);stroke-width:5;opacity:.4}
+.tl-b svg{color:var(--c);overflow:visible}
+.tlsv .tl-bi{font:600 10px var(--mono);fill:var(--ink)}
+.tlsv .tl-bw{font:500 9.5px var(--mono);fill:var(--blocked)}
+.tlsv .tl-run circle{fill:var(--acc)}
+.tlsv .tl-run text{font:700 9px var(--mono);fill:var(--onacc)}
+.tlsv .tl-rd{fill:var(--acc)}
+.tl-e{fill:none;stroke:color-mix(in srgb,var(--acc) 50%,transparent);stroke-width:1.4;stroke-linejoin:round}
+.tl-e.ok{stroke:color-mix(in srgb,var(--ready) 55%,var(--done));opacity:.7}
+.tl-e.blk{stroke:var(--blocked);stroke-dasharray:4 3}
+.tl-e.cp{stroke:var(--acc);stroke-width:3;filter:drop-shadow(0 0 4px var(--acc))}
+.tl-an path{fill:color-mix(in srgb,var(--acc) 75%,transparent)}.tl-aok path{fill:color-mix(in srgb,var(--ready) 55%,var(--done))}.tl-ablk path{fill:var(--blocked)}.tl-acp path{fill:var(--acc)}
+.tl-hl .tl-e{opacity:.1}.tl-hl .tl-e.tl-on{opacity:1;stroke-width:2.2}
+.tl-hl .tl-b,.tl-hl .tl-lr{opacity:.25}.tl-hl .tl-b.tl-on,.tl-hl .tl-lr.tl-on{opacity:1}
+#p-timeline.tl-fa [data-id].f0{opacity:.25}#p-timeline.tl-fa [data-id].f1{opacity:.6}
+#p-timeline.tl-fa .tl-e{opacity:.2}#p-timeline.tl-fa .tl-e.fm{opacity:1}
+.tlv{display:grid;gap:10px}
+.tlg{overflow:hidden}
+.tlg .tl-lg{height:40px;border-top:0}
+.tlg ul{list-style:none;margin:0;padding:4px 6px 8px}
+.tl-n{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px;padding:8px;border-radius:8px;cursor:pointer;font-size:13px}
+.tl-n:hover,.tl-n.sel{background:var(--card2)}
+.tl-n .ico{flex:none;color:var(--c)}
+.tl-n .tl-tt{flex:1 1 120px;white-space:normal;overflow:visible}
+.tl-n.tl-cp .tl-id{color:var(--acc)}
+.tl-sb{flex:none;min-width:34px;text-align:center;font:600 10.5px var(--mono);padding:2px 6px;border-radius:99px;border:1px solid var(--line2);color:var(--ink2)}
+.tl-n.s-blocked .tl-sb{border-color:var(--blocked);color:var(--blocked)}
+.tl-aft{flex-basis:100%;padding-left:44px;font:500 11px var(--mono);color:var(--ink2)}
 .bcards{display:grid;gap:10px}
 .bcard{padding:12px 14px;display:grid;gap:8px}
 .bcard header{position:static;display:flex;align-items:center;gap:8px;padding:0;background:none;border:0;backdrop-filter:none}
@@ -501,6 +570,7 @@ dialog .acts{display:flex;gap:8px;justify-content:flex-end}
   <symbol id="ti-bus" viewBox="0 0 24 24"><path d="M2 6h6l2 3h12M2 18h6l2-3h12M4 6v12" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/><rect x="13" y="7" width="6" height="4" rx="1" fill="currentColor"/><circle cx="4" cy="12" r="1.6" fill="currentColor"/></symbol>
   <symbol id="ti-tasks" viewBox="0 0 24 24"><path d="M3.5 6l1.8 1.8L8.5 4.5M3.5 13l1.8 1.8 3.2-3.3" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/><path d="M11.5 6.5h9M11.5 13.5h9M4 20h16.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></symbol>
   <symbol id="ti-report" viewBox="0 0 24 24"><path d="M6 2.8h8.5L19 7.3v13.9H6z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><path d="M14.2 3v4.5H19" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><path d="M9.5 18v-3M12.5 18v-6M15.5 18v-4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
+  <symbol id="ti-timeline" viewBox="0 0 24 24"><path d="M3 6h9M7 12h11M5 18h8" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/><path d="M20 3v18" fill="none" stroke="currentColor" stroke-width="1.4" stroke-dasharray="2 2.4" stroke-linecap="round"/></symbol>
   <symbol id="ti-cost" viewBox="0 0 24 24"><path d="M4 20V13M9.5 20V8M15 20v-5M20.5 20V4" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></symbol>
 </defs></svg>
 <header>
@@ -517,6 +587,7 @@ dialog .acts{display:flex;gap:8px;justify-content:flex-end}
   <button role="tab" id="t-tasks" aria-controls="p-tasks" aria-keyshortcuts="4"><svg class="ti" aria-hidden="true"><use href="#ti-tasks"/></svg><span>Tasks</span></button>
   <button role="tab" id="t-cost" aria-controls="p-cost" aria-keyshortcuts="5"><svg class="ti" aria-hidden="true"><use href="#ti-cost"/></svg><span>Cost</span></button>
   <button role="tab" id="t-report" aria-controls="p-report" aria-keyshortcuts="6"><svg class="ti" aria-hidden="true"><use href="#ti-report"/></svg><span>Report</span></button>
+  <button role="tab" id="t-timeline" aria-controls="p-timeline" aria-keyshortcuts="7"><svg class="ti" aria-hidden="true"><use href="#ti-timeline"/></svg><span>Timeline</span></button>
 </div></nav>
 <div class="fbar" id="fbar" role="group" aria-label="Filter tasks (press f)" hidden>
   <button class="fc" type="button" data-st="" aria-pressed="true">All<span class="fcn">0</span></button>
@@ -547,6 +618,7 @@ dialog .acts{display:flex;gap:8px;justify-content:flex-end}
   <section role="tabpanel" id="p-tasks" aria-labelledby="t-tasks" tabindex="-1"></section>
   <section role="tabpanel" id="p-cost" aria-labelledby="t-cost" tabindex="-1"></section>
   <section role="tabpanel" id="p-report" aria-labelledby="t-report" tabindex="-1"></section>
+  <section role="tabpanel" id="p-timeline" aria-labelledby="t-timeline" tabindex="-1"></section>
 </main>
 <aside class="drawer glass" id="drawer" aria-labelledby="dr-h" hidden></aside>
 <dialog id="dlg" aria-labelledby="dlg-h"><h2 id="dlg-h">Delete this task?</h2><p id="dlg-p"></p>
@@ -599,7 +671,7 @@ async function write(path,body){
 let T=[],GR=[],B={missing:false,writable:false,project:''},byId=new Map(),loaded=false,lastText='',busy=false,down=false;
 let tab='team',editId=0,addG='',pending=null,SEL=0;const openG=new Map();
 // tab names for "Back to …" and the tabs that show a selected task's drawer
-const TNAME={team:'Team',flow:'Workflow',bus:'Bus',tasks:'Tasks',cost:'Cost',report:'Report'},DRAWER_TABS=['flow','bus','report'];
+const TNAME={team:'Team',flow:'Workflow',bus:'Bus',tasks:'Tasks',cost:'Cost',report:'Report',timeline:'Timeline'},DRAWER_TABS=['flow','bus','report','timeline'];
 const vs=x=>x.d?'done':x.p?'doing':x.st==='blocked'?'blocked':'todo';
 const bare=x=>x.lab&&x.t.toUpperCase().startsWith(x.lab.toUpperCase())?(x.t.slice(x.lab.length).replace(/^[\s:.\-–]+/,'')||x.t):x.t;
 const tag=x=>x.lab?x.lab.toUpperCase():clip(bare(x),20);
@@ -847,11 +919,107 @@ setInterval(()=>{if(tab!=='bus'||document.hidden)return;for(const e of document.
 $('p-bus').addEventListener('click',e=>{const n=e.target.closest('[data-id]');if(n)select(+n.dataset.id,n)});
 $('p-bus').addEventListener('keydown',e=>{if(e.key!=='Enter'&&e.key!==' ')return;const n=e.target.closest('[data-id]');if(n){e.preventDefault();select(+n.dataset.id,n)}});
 
+// ---- Timeline tab: a Gantt on a STEP axis (tasks carry no dates, so the axis is the order of work, never a calendar). Every task of the project, grouped like the Report;
+// done work sits in a "past" strip, an open task sits in step 1 + the deepest open dependency it has anywhere in the project. Real times only come from stats.json. ----
+const tlOpen=new Map();let TLM=null,tlHot='',tlK='';
+const tlIsOpen=(g,m)=>tlOpen.has(g.name)?tlOpen.get(g.name):(g.name===curGroup()||g.done<g.total);
+// Pure function of T / byId / S (and rpGroups, vs, tag), so a test can cut it out of the page. A dependency cycle is cut at its back edge and its members are marked.
+function timelineModel(){
+  const groups=rpGroups().map(g=>{const L=T.filter(x=>x.g===g.name);return{name:g.name,goal:g.goal,kind:g.kind,L,total:L.length,done:L.filter(x=>x.d).length,rows:[]}});
+  const gi=new Map(groups.map((g,i)=>[g.name,i])),open=T.filter(x=>!x.d).sort((a,b)=>a.id-b.id),step=new Map(),cyc=new Set(),mark=new Map();
+  const go=(x,stack)=>{const k=mark.get(x.id);if(k===2)return step.get(x.id);
+    if(k===1){for(let i=stack.indexOf(x.id);i>=0&&i<stack.length;i++)cyc.add(stack[i]);return 0}
+    mark.set(x.id,1);stack.push(x.id);let w=0;for(const d of x.deps){const a=byId.get(d);if(a&&!a.d)w=Math.max(w,go(a,stack))}
+    stack.pop();mark.set(x.id,2);step.set(x.id,w+1);return w+1};
+  for(const x of open)go(x,[]);
+  for(const x of T)if(x.d)step.set(x.id,0);
+  const nSteps=open.reduce((n,x)=>Math.max(n,step.get(x.id)),0);
+  // done tasks in order: their group (as the Report lists them), then id
+  const past=new Map(T.filter(x=>x.d).sort((a,b)=>gi.get(a.g)-gi.get(b.g)||a.id-b.id).map((x,i)=>[x.id,i]));
+  const rows=[];for(const g of groups){g.rows=[...g.L].sort((a,b)=>step.get(a.id)-step.get(b.id)||a.id-b.id);for(const x of g.rows)rows.push({g:g.name,x,step:step.get(x.id)})}
+  // critical path: the longest chain of open tasks in the whole project; end at the deepest step (blocked first, then the lowest id), walk back one step at a time
+  const pick=a=>[...a].sort((p,q)=>(vs(q)==='blocked')-(vs(p)==='blocked')||p.id-q.id)[0],crit=[];
+  if(open.length){let cur=pick(open.filter(x=>step.get(x.id)===nSteps));
+    while(cur){crit.unshift(cur);const w=step.get(cur.id);if(w<=1)break;cur=pick(cur.deps.map(d=>byId.get(d)).filter(a=>a&&!a.d&&step.get(a.id)===w-1))}}
+  const critIds=new Set(crit.map(x=>x.id)),ci=new Map(crit.map((x,i)=>[x.id,i]));
+  // finish-to-start arrows, one per dependency of an open task (a done task's own dependencies are history and are not drawn)
+  const edges=[];for(const x of open)for(const d of x.deps){const a=byId.get(d);if(!a)continue;
+    edges.push({a:a.id,b:x.id,done:a.d,blk:vs(x)==='blocked',crit:ci.has(a.id)&&ci.get(x.id)===ci.get(a.id)+1})}
+  return{groups,rows,step,nSteps,past,nPast:past.size,crit,critIds,edges,runs:tlRuns(),cyc,open:open.length,blocked:open.filter(x=>vs(x)==='blocked').length}}
+// the real runs of each task, from stats.json (byTask, else the agents that carry its id); nothing is invented when there are none
+function tlRuns(){const out=new Map();if(!S||S.available===false)return out;const ag=Array.isArray(S.agents)?S.agents:[];
+  for(const x of T){const b=rpObj(S.byTask,String(x.id));let n=b?num(b.runs):null,ms=b?num(b.durationMs):null,last=b?num(b.lastRunAt):null;
+    if(!n){const mine=ag.filter(a=>a&&+a.taskId===x.id);if(mine.length){n=mine.length;ms=mine.reduce((s,a)=>s+Math.max(0,(+a.endTime||0)-(+a.startTime||0)),0);last=Math.max(...mine.map(a=>+a.endTime||+a.startTime||0))}}
+    if(n>0)out.set(x.id,{runs:n,ms:ms>0?ms:null,last:last>0?last:null})}
+  return out}
+const tlRunKey=()=>[...tlRuns()].map(([id,r])=>id+':'+r.runs+':'+r.ms+':'+r.last).join('|');
+const tlRunText=r=>r?`ran ${r.runs}× ${r.ms?'· '+dur(r.ms):''}${r.last?' · '+new Date(r.last).toLocaleDateString('en',{month:'short',day:'numeric'}):''}`.replace(/\s+/g,' ').trim():'';
+const tlAfter=x=>{const w=x.deps.map(i=>byId.get(i)).filter(a=>a&&!a.d);return w.length?'after '+w.slice(0,3).map(tag).join(', ')+(w.length>3?' +'+(w.length-3):''):(vs(x)==='blocked'&&x.by?'waits on '+clip(x.by,40):'')};
+function tlLabel(m,x){const v=vs(x),r=m.runs.get(x.id),s=m.step.get(x.id),w=vs(x)==='blocked'?waits(x):'';
+  return `${tag(x)} ${bare(x)}. ${WORD[v]}. ${nameOf(x.o)}. ${x.d?'Done.':'Step '+s+'.'}${m.critIds.has(x.id)?' On the critical path.':''}${m.cyc.has(x.id)?' In a dependency cycle.':''}${w?' '+w[0].toUpperCase()+w.slice(1)+'.':''}${r?' '+tlRunText(r)+'.':''}`}
+function renderTimeline(){
+  const m=TLM=timelineModel();if(!m.rows.length)return `<p class="empty">No tasks yet. They are read from <code>.bdh-stack/tasks.md</code>.</p>`;
+  const n=m.crit.length,head=`<div class="ptitle"><h2 class="q">What runs when, and in what order</h2><span class="chips"><span class="chip">${m.nSteps} step${m.nSteps===1?'':'s'} left</span>${n?`<span class="chip cp">Critical path: ${n} step${n===1?'':'s'}</span>`:''}<span class="chip s-blocked">${ico('blocked')}${m.blocked} blocked</span>${m.cyc.size?`<span class="chip s-blocked">${ico('blocked')}${m.cyc.size} in a cycle</span>`:''}</span></div>
+    <p class="mute tl-note">Steps show the order of work, not dates: a task starts after everything it waits on. Real run times appear once agents have worked on it.</p>`;
+  return head+(NARROW.matches?tlList(m):tlGantt(m))}
+function tlGroupBtn(g,i,on){return `<button type="button" class="tl-lg" data-tg="${i}" aria-expanded="${on}" title="${esc(g.goal||g.name)}"><b>${esc(g.name)}</b><span class="tl-cnt">${g.done}/${g.total} done</span></button>`}
+function tlList(m){
+  return `<div class="tlv">${m.groups.map((g,i)=>{const on=tlIsOpen(g,m);
+    return `<section class="tlg glass" aria-label="${esc(g.name)}">${tlGroupBtn(g,i,on)}${on?`<ul>${g.rows.map(x=>{const v=vs(x),s=m.step.get(x.id),af=tlAfter(x),r=m.runs.get(x.id);
+      return `<li class="tl-n s-${v}${m.critIds.has(x.id)?' tl-cp':''}" data-id="${x.id}" tabindex="0" role="button" aria-label="${esc(tlLabel(m,x))}"><span class="tl-sb">${x.d?'Done':'S'+s}</span>${ico(v)}${x.lab?`<span class="tl-id">${esc(tag(x))}</span>`:''}<span class="tl-tt">${esc(bare(x))}</span>${av(x.o)}${af||r?`<span class="tl-aft">${esc([af,tlRunText(r)].filter(Boolean).join(' · '))}</span>`:''}</li>`}).join('')}</ul>`:''}</section>`}).join('')}</div>`}
+// geometry: the CSS row heights (.tl-lr, .tl-lg, .tl-lh) are ROW and TOP. A step is COLW wide; the past strip is PW wide.
+function tlGantt(m){
+  const ROW=32,TOP=36,PW=150,COLW=180,X0=8,BH=20,DW=14,BW=COLW-24,nc=Math.max(1,m.nSteps),W=X0+PW+nc*COLW+16,sx=X0+PW;
+  const bx=x=>x.d?X0+6+(m.nPast>1?m.past.get(x.id)*(PW-DW-12)/(m.nPast-1):0):sx+(m.step.get(x.id)-1)*COLW+12,bw=x=>x.d?DW:BW;
+  // lines top to bottom: a summary row per group, then its tasks when it is open
+  const lines=[],yOf=new Map(),gy=new Map();
+  m.groups.forEach((g,i)=>{const on=tlIsOpen(g,m);gy.set(g.name,TOP+lines.length*ROW+ROW/2);lines.push({g,i,on});
+    if(on)for(const x of g.rows){yOf.set(x.id,TOP+lines.length*ROW+ROW/2);lines.push({x})}});
+  const Y=x=>yOf.has(x.id)?yOf.get(x.id):gy.get(x.g),H=TOP+lines.length*ROW+8;
+  let s=`<defs><pattern id="tl-st" width="10" height="10" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="10"/>${RM.matches?'':'<animate attributeName="x" from="0" to="10" dur="0.9s" repeatCount="indefinite"/>'}</pattern>`
+    +[['n','tl-an'],['ok','tl-aok'],['blk','tl-ablk'],['cp','tl-acp']].map(([k,c])=>`<marker id="tl-ar-${k}" class="${c}" viewBox="0 0 10 10" refX="8" refY="5" markerUnits="userSpaceOnUse" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 1L9 5L0 9z"/></marker>`).join('')+`</defs>`;
+  // column bands and headers
+  s+=`<text class="tl-ch" x="${X0+PW/2}" y="14" text-anchor="middle">DONE</text>`;
+  for(let c=0;c<nc;c++){if(c%2===0)s+=`<rect class="tl-band" x="${sx+c*COLW}" y="${TOP}" width="${COLW}" height="${H-TOP}"/>`;
+    s+=`<text class="tl-ch" x="${sx+c*COLW+COLW/2}" y="14" text-anchor="middle">${m.nSteps?'STEP '+(c+1):'NOTHING LEFT'}</text>`}
+  lines.forEach((l,k)=>{if(l.g)s+=`<rect class="tl-gb" x="0" y="${TOP+k*ROW}" width="${W}" height="${ROW}"/>`});
+  s+=`<path class="tl-now" d="M${sx},${TOP-8} V${H-4}"/><text class="tl-nowt" x="${sx-5}" y="${TOP-12}" text-anchor="end">now</text>`;
+  // summary bars: from the first to the last step of the group, filled by how much is done
+  for(const l of lines){if(!l.g||!l.g.rows.length)continue;const g=l.g,x1=Math.min(...g.rows.map(bx)),x2=Math.max(...g.rows.map(x=>bx(x)+bw(x))),y=gy.get(g.name);
+    s+=`<g class="tl-gsum" data-tg="${l.i}"><title>${esc(g.name+': '+g.done+' of '+g.total+' done')}</title><rect class="tl-gs" x="${x1}" y="${y-4}" width="${x2-x1}" height="8" rx="4"/><rect class="tl-gp" x="${x1}" y="${y-4}" width="${((x2-x1)*g.done/g.total).toFixed(1)}" height="8" rx="4"/></g>`}
+  // arrows from the end of the task waited on to the start of the one that waits (vertical run in the gap before the target)
+  for(const e of m.edges){const a=byId.get(e.a),b=byId.get(e.b),x1=bx(a)+bw(a),x2=bx(b),y1=Y(a),y2=Y(b),xm=x2-12,k=e.crit?'cp':e.done?'ok':e.blk?'blk':'n';
+    const p=xm>x1?`M${x1},${y1} H${xm} V${y2} H${x2-1}`:`M${x1},${y1} C${x1+24},${y1} ${x2-24},${y2} ${x2-1},${y2}`;
+    s+=`<path class="tl-e ${k==='n'?'':k}" data-a="${e.a}" data-b="${e.b}" d="${p}" marker-end="url(#tl-ar-${k})"/>`}
+  // bars last, on top
+  for(const l of lines){if(!l.x)continue;const x=l.x,v=vs(x),X=bx(x),w=bw(x),y=Y(x),t=y-BH/2,r=m.runs.get(x.id),lab=tlLabel(m,x),cp=m.critIds.has(x.id);let c='';
+    if(!x.d){const wt=v==='blocked'?waits(x).replace(/^waits on /,'← '):'';
+      c=`<svg x="${X+6}" y="${y-5.5}" width="11" height="11"><use href="#i-${v}"/></svg><text class="tl-bt" x="${X+22}" y="${y+3.5}"><tspan class="tl-bi">${esc(clip(tag(x),9))}</tspan>${wt?`<tspan class="tl-bw" dx="6">${esc(clip(wt,13))}</tspan>`:''}</text>`}
+    if(r)c+=x.d?`<circle class="tl-rd" cx="${X+w}" cy="${t}" r="3.5"/>`:`<g class="tl-run"><circle cx="${X+w-9}" cy="${y}" r="7"/><text x="${X+w-9}" y="${y+3}" text-anchor="middle">${r.runs}</text></g>`;
+    s+=`<g class="tl-b s-${v}${cp?' tl-cp':''}${m.cyc.has(x.id)?' tl-cy':''}" data-id="${x.id}" tabindex="0" role="button" aria-label="${esc(lab)}"><title>${esc(lab)}</title><rect class="tl-body" x="${X}" y="${t}" width="${w}" height="${BH}" rx="${x.d?4:6}"/>${v==='doing'?`<rect class="tl-stripe" x="${X}" y="${t}" width="${w}" height="${BH}" rx="6"/>`:''}${c}</g>`}
+  const left=`<div class="tll" aria-hidden="false"><div class="tl-lh">Task</div>${lines.map(l=>l.g?tlGroupBtn(l.g,l.i,l.on):`<div class="tl-lr s-${vs(l.x)}${m.critIds.has(l.x.id)?' tl-cp':''}" data-id="${l.x.id}" title="${esc(tag(l.x)+' '+bare(l.x))}" aria-hidden="true">${ico(vs(l.x))}${l.x.lab?`<span class="tl-id">${esc(tag(l.x))}</span>`:''}<span class="tl-tt">${esc(bare(l.x))}</span>${av(l.x.o)}</div>`).join('')}</div>`;
+  return `<div class="tlw glass"><div class="tl">${left}<svg class="tlsv" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" role="group" aria-label="Gantt chart of the project by step: one row per task, one column per step of work">${s}</svg></div></div>`}
+// hover or focus a task: light what it waits on (all the way up) and what waits on it (all the way down), dim the rest (class toggles only, no re-render)
+function tlHl(id){const root=$('p-timeline'),tl=root.querySelector('.tl');if(!tl||tlHot===String(id||''))return;tlHot=String(id||'');
+  const set=new Set();if(id){set.add(+id);const up=i=>{const x=byId.get(i);if(x)for(const d of x.deps)if(!set.has(d)){set.add(d);up(d)}},dn=i=>{for(const y of T)if(y.deps.includes(i)&&!set.has(y.id)){set.add(y.id);dn(y.id)}};up(+id);dn(+id)}
+  tl.classList.toggle('tl-hl',!!id);
+  for(const e of root.querySelectorAll('[data-id]'))e.classList.toggle('tl-on',set.has(+e.dataset.id));
+  for(const e of root.querySelectorAll('[data-a]'))e.classList.toggle('tl-on',set.has(+e.dataset.a)&&set.has(+e.dataset.b))}
+$('p-timeline').addEventListener('pointerover',e=>{const c=e.target.closest('[data-id]');if(c)tlHl(c.dataset.id)});
+$('p-timeline').addEventListener('pointerout',e=>{if(e.target.closest('[data-id]')&&!(e.relatedTarget&&e.relatedTarget.closest&&e.relatedTarget.closest('[data-id]')))tlHl(0)});
+$('p-timeline').addEventListener('focusin',e=>{const c=e.target.closest('[data-id]');if(c)tlHl(c.dataset.id)});
+$('p-timeline').addEventListener('focusout',e=>{if(e.target.closest('[data-id]'))tlHl(0)});
+function tlFold(i,keepFocus){const g=TLM&&TLM.groups[i];if(!g)return;tlOpen.set(g.name,!tlIsOpen(g,TLM));tlHot='';const el=$('p-timeline');el._h='';put(el,renderTimeline());fApply();markSel();
+  if(keepFocus){const b=el.querySelector(`button[data-tg="${i}"]`);if(b)b.focus()}}
+$('p-timeline').addEventListener('click',e=>{const f=e.target.closest('[data-tg]');if(f){tlFold(+f.dataset.tg,f.tagName==='BUTTON');return}
+  const n=e.target.closest('[data-id]');if(n)select(+n.dataset.id,n.closest('.tl')&&n.classList.contains('tl-lr')?n.closest('.tl').querySelector(`.tl-b[data-id="${n.dataset.id}"]`)||n:n)});
+$('p-timeline').addEventListener('keydown',e=>{if(e.key!=='Enter'&&e.key!==' ')return;const n=e.target.closest('[data-id]');if(n){e.preventDefault();select(+n.dataset.id,n)}});
+
 // ---- selection: one task picked in Workflow or Bus stays picked across views; its drawer says what it waits on and what it frees ----
 let drawerFrom=null;
 function select(id,from){SEL=id;drawerFrom=from||null;markSel();openDrawer()}
 function markSel(){for(const e of document.querySelectorAll('[data-id].sel'))e.classList.remove('sel');if(!SEL)return;
-  for(const e of document.querySelectorAll(`#p-flow [data-id="${SEL}"],#p-bus [data-id="${SEL}"],#p-tasks li[data-id="${SEL}"],#p-report tr[data-id="${SEL}"]`))e.classList.add('sel')}
+  for(const e of document.querySelectorAll(`#p-flow [data-id="${SEL}"],#p-bus [data-id="${SEL}"],#p-timeline [data-id="${SEL}"],#p-tasks li[data-id="${SEL}"],#p-report tr[data-id="${SEL}"]`))e.classList.add('sel')}
 function openDrawer(){const x=byId.get(SEL),d=$('drawer');if(!x||!DRAWER_TABS.includes(tab)){d.hidden=true;return}
   const v=vs(x),w=x.deps.map(i=>byId.get(i)).filter(Boolean),un=unlocks(x),chips=a=>a.map(y=>`<span class="chip s-${vs(y)}">${ico(vs(y))}${esc(tag(y))}</span>`).join('');
   d.innerHTML=`<div class="dh"><div style="flex:1"><span class="id">${esc(tag(x))}</span><h3 id="dr-h">${esc(bare(x))}</h3></div><button class="ib" type="button" data-x aria-label="Close">${ico('x')}</button></div>
@@ -924,6 +1092,9 @@ function fApply(){const act=fon()&&loaded&&!B.missing&&!expired,L=act?T.filter(x
   if(bs){bs.classList.toggle('fa',!!FLV);let c=false;for(const e of bs.querySelectorAll('.chipg')){set(e,e.dataset.id);if(FLV&&e.classList.contains('cp')&&lv(e.dataset.id)===2)c=true}
     bs.classList.toggle('fcp',c);for(const p of bs.querySelectorAll('.hand'))p.classList.toggle('fm',fm(p))}
   for(const e of document.querySelectorAll('#p-bus .bcard li'))set(e,e.dataset.id);
+  {const tp=$('p-timeline'),TL=act?flevels(T):null,tv=id=>TL?(TL.get(+id)??0):2;tp.classList.toggle('tl-fa',!!TL);
+    for(const e of tp.querySelectorAll('[data-id]')){const v=tv(e.dataset.id);e.classList.toggle('f0',v===0);e.classList.toggle('f1',v===1)}
+    for(const p of tp.querySelectorAll('.tl-e'))p.classList.toggle('fm',!!TL&&(tv(p.dataset.a)===2||tv(p.dataset.b)===2))}
   for(const e of document.querySelectorAll('#tb .node[data-k^="o:"]'))e.classList.toggle('f0',!!FLV&&!L.some(x=>x.o===e.dataset.k.slice(2)&&fmatch(x)));
   for(const e of document.querySelectorAll('#tb .order li[data-id]'))e.classList.toggle('f0',!!FLV&&lv(e.dataset.id)!==2)}
 function fsync3d(){if(!W3)return;const L=fon()?T.filter(x=>x.g===curGroup()):[],by=new Map();for(const x of L)if(fmatch(x))by.set(x.o,(by.get(x.o)||0)+1);
@@ -962,7 +1133,7 @@ function renderCost(){
   <h2>Running now</h2><div class="panel glass">${run.length?`<ul class="agents">${run.map(a=>`<li>${av(a.role||a.type||'agent')}<b>${esc(nameOf(a.role||a.type||'agent'))}</b><span>${esc(String(a.description||'').trim()||'Working')}</span><span class="mono">${a.startTime?dur(Date.now()-a.startTime):''}</span></li>`).join('')}</ul>`:'<p class="mute">No agents running.</p>'}</div>
   <h2>Context and limits</h2><div class="panel glass">${lim.length?lim.map(([n,p])=>`<div class="bar"><span>${esc(n)}</span><span class="track" role="img" aria-label="${esc(n)} ${p}% used"><i style="width:${Math.min(100,p)}%"></i></span><span class="v">${p}%</span></div>`).join(''):'<span class="mute">Not reported yet.</span>'}</div>`}
 async function fetchStats(){if(sBusy||expired||document.hidden)return;sBusy=true;
-  try{const r=await api('/stats.json',sTag);if(denied(r))expire();else if(r.ok){const tx=await r.text();sTag=r.headers.get('etag')||'';if(tx!==sText||!sTried){sText=tx;S=JSON.parse(tx);sTried=true;renderCostTab();if(W3)W3.runs(S.agents);{const k=busRunKey();if(k!==busKey){busKey=k;if(loaded&&!expired&&!B.missing){put($('p-bus'),renderBus());fApply();markSel()}}}}}}catch{}
+  try{const r=await api('/stats.json',sTag);if(denied(r))expire();else if(r.ok){const tx=await r.text();sTag=r.headers.get('etag')||'';if(tx!==sText||!sTried){sText=tx;S=JSON.parse(tx);sTried=true;renderCostTab();if(W3)W3.runs(S.agents);{const k=busRunKey();{const t=tlRunKey();if(t!==tlK){tlK=t;if(loaded&&!expired&&!B.missing){if(put($('p-timeline'),renderTimeline()))tlHot='';fApply();markSel()}}}if(k!==busKey){busKey=k;if(loaded&&!expired&&!B.missing){put($('p-bus'),renderBus());fApply();markSel()}}}}}}catch{}
   sBusy=false}
 
 // ---- Report tab: the project and its tasks in numbers, for the owner or to paste into a status update. Pure reads of T, GR and S (stats.json);
@@ -1384,7 +1555,7 @@ function world(THREE,FX3){
 // ---- render ----
 function renderCostTab(){$('p-cost').innerHTML=expired?EXPIRED:renderCost();renderReportTab()}
 function renderReportTab(){const el=$('p-report');if(expired){el.innerHTML=EXPIRED;el._h='';return}if(!loaded||B.missing){put(el,!loaded?'<p class="empty">Reading the board…</p>':'<p class="empty">No board yet. It is read from <code>.bdh-stack/tasks.md</code>.</p>');return}if(put(el,renderReport()))markSel()}
-const PANES=()=>[$('tb'),$('p-flow'),$('p-bus'),$('p-tasks')];
+const PANES=()=>[$('tb'),$('p-flow'),$('p-bus'),$('p-tasks'),$('p-timeline')];
 function render(){
   renderHead();syncWorld();fRender();
   if(expired){for(const el of[...PANES(),$('p-cost')]){el.innerHTML=EXPIRED;el._h=''}return}
@@ -1392,7 +1563,7 @@ function render(){
     for(const el of PANES()){el.innerHTML=msg;el._h=''}return}
   const th=renderTeam(),tk=!editId&&!addG?renderTasks():null,fresh=th!==$('tb')._h||(tk!==null&&tk!==$('p-tasks')._h),old=CH&&fresh?snap():null;
   put($('tb'),th);if(tk!==null)put($('p-tasks'),tk);
-  const fl=put($('p-flow'),renderFlow());put($('p-bus'),renderBus());
+  const fl=put($('p-flow'),renderFlow());put($('p-bus'),renderBus());if(put($('p-timeline'),renderTimeline()))tlHot='';
   fApply();
   if(fl||tab==='flow')drawEdges();
   renderReportTab();
@@ -1407,7 +1578,7 @@ $('wview').addEventListener('click',()=>setView('chart'));
 $('tb').addEventListener('click',e=>{if(e.target.closest('[data-view]'))setView('3d')});
 const put=(el,h)=>{if(el._h!==h){el.innerHTML=h;el._h=h;return true}return false};
 function expire(){if(expired)return;expired=true;render();renderCostTab()}
-const TABS=['team','flow','bus','tasks','cost','report'];
+const TABS=['team','flow','bus','tasks','cost','report','timeline'];
 function setTab(t,focus){tab=t;try{localStorage.setItem('bdh-planet-tab',t)}catch{}
   for(const k of TABS){const on=k===t;$('t-'+k).setAttribute('aria-selected',on);$('t-'+k).tabIndex=on?0:-1;$('p-'+k).hidden=!on}
   syncWorld();fRender();if(t==='flow')drawEdges();if(DRAWER_TABS.includes(t))openDrawer();else $('drawer').hidden=true;
@@ -1421,9 +1592,9 @@ document.addEventListener('keydown',e=>{
   if(e.key==='Escape'&&(closeDrawer()||(W3&&W3.close())))return;
   if(/^(INPUT|SELECT|TEXTAREA)$/.test(e.target.tagName))return;
   if((e.key==='f'||e.key==='F')&&!$('fbar').hidden){e.preventDefault();($('fbar').querySelector('.fc[aria-pressed=true]')||$('fbar').querySelector('.fc')).focus();return}
-  const i='123456'.indexOf(e.key);if(i>=0)setTab(TABS[i],document.activeElement.closest('nav')!==null)});
+  const i='1234567'.indexOf(e.key);if(i>=0)setTab(TABS[i],document.activeElement.closest('nav')!==null)});
 new ResizeObserver(()=>drawEdges()).observe($('p-flow'));
-NARROW.addEventListener('change',()=>{$('p-flow')._h=$('p-bus')._h='';render()});
+NARROW.addEventListener('change',()=>{$('p-flow')._h=$('p-bus')._h=$('p-timeline')._h='';render()});
 if(document.fonts)document.fonts.ready.then(()=>drawEdges());
 // ---- toasts ----
 function toast(msg,undo,ms,word){while($('toasts').children.length>=2)$('toasts').firstChild.remove();const el=document.createElement('div');el.className='toast';const s=document.createElement('span');s.textContent=msg;el.append(s);
@@ -1491,14 +1662,24 @@ function play(old,ch){if(RM.matches||document.hidden)return;
 
 // ---- load ----
 let bTag='',sTag='';
+// One window per project: the server counts each time Claude finds this window already open (x-planet-focus on every board answer). When the count rises, come to the front.
+let focusSeen=null;
+function noteFocus(v){const n=Number(v);if(v===null||!Number.isInteger(n))return;
+  if(focusSeen===null){focusSeen=n;return}
+  if(n<=focusSeen){focusSeen=n;return}
+  focusSeen=n;try{window.focus()}catch{}toast('Already open: here it is');
+  if(!RM.matches){const h=document.querySelector('header');if(h)go(h,[{boxShadow:'0 0 0 0 rgba(56,214,245,0)'},{boxShadow:'0 0 28px 6px rgba(56,214,245,.55)'},{boxShadow:'0 0 0 0 rgba(56,214,245,0)'}],{duration:900})}}
+// A closing page tells the server, so the next press of the button opens a window instead of looking for this one.
+addEventListener('pagehide',()=>{try{fetch('/bye',{method:'POST',keepalive:true,headers:{...hdrs(),'x-planet-write':'1','content-type':'application/json'},body:'{}'}).catch(()=>{})}catch{}});
 async function load(force){
   if(busy&&!force)return;busy=true;
   try{const r=await api('/board.json',force?'':bTag);
     if(denied(r)){expire();busy=false;return}
     if(r.status!==304&&!r.ok)throw 0;
+    noteFocus(r.headers.get('x-planet-focus'));
     if(down){down=false;$('lost').classList.remove('on');document.body.classList.remove('down');$('livet').textContent='Live'}
     if(r.status!==304){const tx=await r.text();bTag=r.headers.get('etag')||'';
-      if(tx!==lastText||!loaded){lastText=tx;loaded=true;build(JSON.parse(tx));detect();render()}}
+      if(tx!==lastText||!loaded){lastText=tx;loaded=true;build(JSON.parse(tx));document.title=(B.project?B.project+' · ':'')+'Team planet';detect();render()}}
   }catch{if(!down){down=true;$('lost').classList.add('on');document.body.classList.add('down');$('livet').textContent='Offline'}}
   busy=false}
 

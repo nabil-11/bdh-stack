@@ -5,6 +5,10 @@
 //   node planet.js --open-browser <url>
 //   node planet.js --push <url>      (stats JSON on stdin; token in $PLANET_TOKEN)
 //   node planet.js --code <url>      (prints a one-time link code; token in $PLANET_TOKEN)
+//   node planet.js --window <url>    (prints `open` or `closed`: is a page open? token in $PLANET_TOKEN;
+//                                     exit 1 when the server could not be asked)
+//   node planet.js --focus-window   (brings the window titled $PLANET_WINDOW_TITLE to the front; exit 0 if it did;
+//                                     the title is read from the environment only, never from the command line)
 //
 // It listens on 127.0.0.1 only (port 0, a free one, unless --port says), prints
 // one line, `PLANET_URL http://127.0.0.1:<port>/`, once it is listening, and
@@ -19,6 +23,19 @@
 // Linux), then the default browser. --open-browser <url> opens it in the default
 // browser only. Exit code 0 if a window or tab was opened, 1 if none could be.
 // Programs are started without a shell, so an address can never run a command.
+//
+// One window per project: every /board.json request that passes the key check marks a
+// page as seen (lastView); a page is open while that was within 150 s (a hidden page
+// polls every 30 s, or about once a minute when Chrome throttles it); with no read key (a dev
+// run) no page ever counts as open. The page says POST /bye when it closes. Before it opens a window,
+// the module asks `--window`: when one is open it does not open another; it runs
+// `--focus-window` with PLANET_WINDOW_TITLE="<project> · Team planet" (the page sets that as its title once the
+// board loads). --focus-window never uses a shell and the title is limited to 120
+// characters with control characters removed. Windows: Windows PowerShell, started by its full
+// path from SystemRoot with the temp folder as working directory, runs a fixed command
+// (WScript.Shell AppActivate) and gets the title ONLY in $PLANET_WINDOW_TITLE.
+// Linux: `wmctrl -F -a <title>` (exact match). macOS: none (exit 1). The module then tells the user
+// where the window is.
 //
 //   /            the page (planet.html); holds no data, so it needs no key
 //   /vendor/three.module.js, /vendor/three.core.js   three.js for the 3D Team view (MIT),
@@ -73,6 +90,13 @@
 //   POST /code   (x-planet-token, like /stats) a one-time code for a link: { code }, 32 hex
 //                characters, good for 60 s and one use; at most 5 wait at a time. The module
 //                asks for it with `--code` and puts it in the link: <address>#c=<code>.
+//   POST /window (x-planet-token, like /code) { open: boolean }: is a page open (see above)? When
+//                it is, a counter goes up that every /board.json answer (200 and 304) carries
+//                as the header x-planet-focus; the open page sees it rise, brings itself to the
+//                front (window.focus()) and says "Already open".
+//   POST /bye    a closing page says so (sent on pagehide, keepalive). It needs the read key,
+//                x-planet-write: 1, content-type: application/json and (when sent) this
+//                server's own Origin, like the /task/* routes; 204. The page counts as closed.
 //   POST /pair   { code } trades a code for the read key: 200 { key }. It needs
 //                x-planet-write: 1, content-type: application/json and (when sent) this
 //                server's own Origin, like the /task/* routes, but no key. A wrong,
@@ -87,7 +111,8 @@ import { createServer } from 'node:http'
 import { open, readFile, rename, rm, stat } from 'node:fs/promises'
 import { spawn } from 'node:child_process'
 import { existsSync } from 'node:fs'
-import { basename, dirname, join, resolve } from 'node:path'
+import { basename, dirname, join, resolve, win32 } from 'node:path'
+import { tmpdir } from 'node:os'
 import { fileURLToPath } from 'node:url'
 import { MAX_BOARD_BYTES, addDeleted, addTaskLine, deleteTaskLine, editTaskLine, nextLabel, parse, removeDeleted, restoreTaskLine, setTaskStatus } from './board-model.js'
 import { checkToken, MAX_BODY, parsePosted, withHistory } from './stats-model.js'
@@ -105,6 +130,11 @@ const MAX_CODES = 5
 const MAX_PAIR_FAILS = 10
 const PAIR_WINDOW_MS = 60000
 const JSON_TYPE = 'application/json; charset=utf-8'
+// A page counts as open when it asked for the board within this long. A hidden page polls every
+// 30 s, but Chrome's intensive throttling runs the timers of a page hidden for over 5 minutes about
+// once a minute, so a minimised window must still count: 150 s. A normal close clears it at once
+// (POST /bye); a crash without /bye is covered by `/team-planet new`.
+export const WINDOW_OPEN_MS = 150000
 
 function options(argv) {
   const out = { root: '', port: 0, open: true, watchStdin: false }
@@ -154,7 +184,7 @@ function launch(cmd, args, extra = {}) {
     }
     const timer = setTimeout(() => end(true), 1500)
     try {
-      child = spawn(cmd, args, { stdio: 'ignore', detached: true, ...extra })
+      child = spawn(cmd, args, { stdio: 'ignore', detached: true, cwd: tmpdir(), ...extra })
     } catch {
       return end(false)
     }
@@ -412,13 +442,18 @@ export function makeServer(root, { token = '', readKey = '', history = null, his
   }
   const json = (res, status, body) => send(res, status, JSON_TYPE, JSON.stringify(body))
   // A JSON answer with an ETag: 304 with no body when the request already has it.
-  const tagged = (req, res, body) => {
+  const tagged = (req, res, body, extra = {}) => {
     const etag = `"${createHash('sha1').update(body, 'utf8').digest('hex').slice(0, 20)}"`
     const same = String(req.headers['if-none-match'] ?? '')
       .split(',')
       .some(v => v.trim().replace(/^W\//, '') === etag || v.trim() === '*')
-    return send(res, same ? 304 : 200, JSON_TYPE, same ? '' : body, DATA_CSP, { etag })
+    return send(res, same ? 304 : 200, JSON_TYPE, same ? '' : body, DATA_CSP, { ...extra, etag })
   }
+  // Presence: when a page last asked for the board (null: never, or it said goodbye),
+  // and a counter the module bumps each time it finds the window already open, so the
+  // open page can bring itself to the front.
+  let lastView = null
+  let focusSeq = 0
   // One-time link codes: random, kept in memory, each good once for CODE_TTL_MS.
   let codes = [] // { code, expires }, oldest first
   let misses = [] // when a wrong code was tried
@@ -572,6 +607,30 @@ export function makeServer(root, { token = '', readKey = '', history = null, his
     if (!writable) return json(res, 403, { error: 'read-only' })
     return json(res, 200, { code: issueCode(), expiresInMs: CODE_TTL_MS })
   }
+  // POST /window: is a page open? (x-planet-token, like /code.) When it is, the counter
+  // that /board.json carries as x-planet-focus goes up, so that page comes to the front.
+  const windowRoute = (req, res) => {
+    if (onlyPost(req, res)) return
+    if (!checkToken(req.headers['x-planet-token'], token)) return send(res, 403, 'text/plain; charset=utf-8', 'Forbidden')
+    const open = lastView !== null && clock() - lastView <= WINDOW_OPEN_MS
+    if (open) focusSeq++
+    return json(res, 200, { open })
+  }
+  // POST /bye: a page that is closing says so, so the next open is not taken for a focus.
+  // Same rules as the /task/* routes (read key, x-planet-write, JSON, own Origin), no body needed.
+  const byeRoute = async (req, res, host) => {
+    if (onlyPost(req, res)) return
+    const origin = req.headers.origin
+    const allowed =
+      readAllowed(req) &&
+      req.headers['x-planet-write'] === '1' &&
+      /^application\/json\s*(;|$)/i.test(String(req.headers['content-type'] || '')) &&
+      (origin === undefined || String(origin).toLowerCase() === `http://${host}`)
+    if (!allowed) return json(res, 403, { error: 'forbidden' })
+    await readBody(req, 1024, true)
+    lastView = null
+    return send(res, 204, 'text/plain; charset=utf-8', '')
+  }
   // POST /pair: the page trades a code for the read key.
   const pairRoute = async (req, res, host) => {
     if (onlyPost(req, res)) return
@@ -626,6 +685,8 @@ export function makeServer(root, { token = '', readKey = '', history = null, his
         return send(res, 204, 'text/plain; charset=utf-8', '')
       }
       if (path === '/code') return codeRoute(req, res)
+      if (path === '/window') return windowRoute(req, res)
+      if (path === '/bye') return await byeRoute(req, res, host)
       if (path === '/pair') return await pairRoute(req, res, host)
       if (['/task/edit', '/task/delete', '/task/restore', '/task/status', '/task/add'].includes(path)) return await taskRoute(req, res, host, path)
       if (req.method !== 'GET' && req.method !== 'HEAD') return send(res, 405, 'text/plain; charset=utf-8', 'Method not allowed')
@@ -649,6 +710,8 @@ export function makeServer(root, { token = '', readKey = '', history = null, his
       }
       if ((path === '/board.json' || path === '/stats.json') && !readAllowed(req)) return send(res, 401, 'text/plain; charset=utf-8', 'Unauthorized')
       if (path === '/board.json') {
+        // Only with a read key: a dev run with no key never counts a window as open.
+        if (readKey) lastView = clock()
         let body
         try {
           const model = parse(await readBoardText(join(root, BOARD)))
@@ -662,7 +725,7 @@ export function makeServer(root, { token = '', readKey = '', history = null, his
         } catch {
           body = { missing: true, writable }
         }
-        return tagged(req, res, JSON.stringify(body))
+        return tagged(req, res, JSON.stringify(body), { 'x-planet-focus': String(focusSeq) })
       }
       if (path === '/stats.json') {
         let body = stats ?? { available: false, reason: token ? 'no statistics yet' : 'statistics are off in this planet' }
@@ -714,6 +777,66 @@ export async function fetchCode(url, token) {
   }
 }
 
+// --window: asks a running planet whether a page is open (POST /window, same secret as
+// --code). Answers true or false, null when the server could not be asked. An open page
+// is told to bring itself to the front (the answer bumps x-planet-focus).
+export async function askWindow(url, token) {
+  const safe = safeLocalUrl(url)
+  if (!safe || !token) return null
+  try {
+    const res = await fetch(new URL('window', safe), { method: 'POST', headers: { 'x-planet-token': token } })
+    const body = res.ok ? await res.json() : null
+    return typeof body?.open === 'boolean' ? body.open : null
+  } catch {
+    return null
+  }
+}
+
+// The window title a command may carry: control characters out, at most 120 characters.
+export const windowTitle = title => (typeof title === 'string' ? [...title.replace(/[\u0000-\u001f\u007f-\u009f]/g, '')].slice(0, 120).join('').trim() : '')
+
+// The command that brings the window with this title to the front, with no shell, as
+// [program, args, options]; null when there is no title or no way on this system.
+// Windows: the title travels ONLY in the environment (PLANET_WINDOW_TITLE), never in the
+// command text, so it can not run anything. Linux: `wmctrl -F -a <title>` (exact title match), the title as one argument.
+export function focusCommand(title, platform = process.platform, env = process.env) {
+  const t = windowTitle(title)
+  if (!t) return null
+  if (platform === 'win32')
+    return [
+      // By full path, so no program in the current folder or on a user-set PATH entry can stand in for it.
+      win32.join(env.SystemRoot || 'C:\\Windows', 'System32', 'WindowsPowerShell', 'v1.0', 'powershell.exe'),
+      ['-NoProfile', '-NonInteractive', '-Command', 'exit [int](-not (New-Object -ComObject WScript.Shell).AppActivate($env:PLANET_WINDOW_TITLE))'],
+      { env: { ...env, PLANET_WINDOW_TITLE: t }, windowsHide: true, cwd: tmpdir() },
+    ]
+  if (platform === 'darwin') return null
+  return ['wmctrl', ['-F', '-a', t], { cwd: tmpdir() }]
+}
+
+// --focus-window: true when a window with that title was brought to the front.
+export function focusWindow(title, platform = process.platform, env = process.env, timeoutMs = 8000) {
+  const cmd = focusCommand(title, platform, env)
+  if (!cmd) return Promise.resolve(false)
+  return new Promise(done => {
+    let child
+    const end = ok => {
+      clearTimeout(timer)
+      done(ok)
+    }
+    const timer = setTimeout(() => {
+      child?.kill()
+      end(false)
+    }, timeoutMs)
+    try {
+      child = spawn(cmd[0], cmd[1], { stdio: 'ignore', ...cmd[2] })
+    } catch {
+      return end(false)
+    }
+    child.on('error', () => end(false))
+    child.on('exit', code => end(code === 0))
+  })
+}
+
 async function readStdin() {
   let text = ''
   process.stdin.setEncoding('utf8')
@@ -727,7 +850,16 @@ if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.ur
   const pushAt = process.argv.indexOf('--push')
   const browserAt = process.argv.indexOf('--open-browser')
   const codeAt = process.argv.indexOf('--code')
-  if (pushAt >= 0) {
+  const windowAt = process.argv.indexOf('--window')
+  const focusAt = process.argv.indexOf('--focus-window')
+  if (focusAt >= 0) {
+    focusWindow(process.env.PLANET_WINDOW_TITLE ?? '').then(ok => process.exit(ok ? 0 : 1))
+  } else if (windowAt >= 0) {
+    askWindow(process.argv[windowAt + 1] ?? '', process.env.PLANET_TOKEN ?? '').then(open => {
+      if (open === null) process.exit(1)
+      process.stdout.write(open ? 'open' : 'closed', () => process.exit(0))
+    })
+  } else if (pushAt >= 0) {
     push(process.argv[pushAt + 1] ?? '', process.env.PLANET_TOKEN ?? '', await readStdin()).then(ok => process.exit(ok ? 0 : 1))
   } else if (codeAt >= 0) {
     fetchCode(process.argv[codeAt + 1] ?? '', process.env.PLANET_TOKEN ?? '').then(code => {

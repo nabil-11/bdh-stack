@@ -57,6 +57,7 @@ Ships: a redesigned planet window: clear Now / Next / Blocked, token spend, clea
 - [ ] Find out why researcher ran on Haiku in 2 runs — owner: researcher — evidence: `agents/researcher.md`, transcripts — blocked by: nothing — deleted: 2026-12-16
 - [ ] Flip the repo to public on GitHub — owner: ceo — evidence: owner-only action — blocked by: nothing — approved 2026-12-16; gh CLI missing, owner flips it in GitHub settings — deleted: 2026-12-16
 - [ ] S2-01 Clean install test from the public URL, then start, team and done on a fresh project — owner: qa — evidence: `README.md` Install, never run — blocked by: the repo going public — deleted: 2026-12-16
+- [~] S3-07 Re-run .bdh-stack/measure/base.mjs on runs after 0.15.0 (20+ single-task backend runs, no batched or 4h+ runs) and compare — owner: researcher — evidence: S3-01 — blocked by: nothing — deleted: 2026-12-16
 
 ## Sprint 8: A planet that stays alive
 Ships: bloom that steps down instead of dying, a world that survives a GPU reset, and live agent runs as satellites on their role's hub

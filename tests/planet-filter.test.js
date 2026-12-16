@@ -212,11 +212,11 @@ test('filter keeps the graphs: class toggles only, no innerHTML in fApply', () =
 });
 test('f key: bar focus, ignored in inputs, with the dialog open, and with modifiers; does not clash with 1-6', () => {
   const k = between("document.addEventListener('keydown',e=>{\n  if(e.metaKey", "new ResizeObserver", 'key handler');
-  const iF = k.indexOf("e.key==='f'"), iIn = k.indexOf('INPUT|SELECT|TEXTAREA'), iDlg = k.indexOf("$('dlg').open"), iNum = k.indexOf("'123456'");
+  const iF = k.indexOf("e.key==='f'"), iIn = k.indexOf('INPUT|SELECT|TEXTAREA'), iDlg = k.indexOf("$('dlg').open"), iNum = k.indexOf("'1234567'");
   assert.ok(iDlg >= 0 && iDlg < iIn && iIn < iF && iF < iNum, 'order: dialog, inputs, f, then digits');
   assert.match(k, /e\.metaKey\|\|e\.ctrlKey\|\|e\.altKey/);
   assert.match(k, /!\$\('fbar'\)\.hidden/);
-  assert.ok(!'123456'.includes('f') && !'123456'.includes('F'));
+  assert.ok(!'1234567'.includes('f') && !'1234567'.includes('F'));
   // Esc in the bar clears, only when a filter is on
   assert.match(k, /e\.key==='Escape'&&\$\('fbar'\)\.contains\(document\.activeElement\)&&fon\(\)/);
 });

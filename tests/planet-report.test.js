@@ -116,8 +116,8 @@ test('markdown: headings, tables with pipes escaped, needs attention', () => {
 
 test('Report is the sixth tab and keeps the 3D Team tab first', () => {
   assert.match(html, /id="t-report"[^>]*aria-keyshortcuts="6"/);
-  assert.match(html, /TABS=\['team','flow','bus','tasks','cost','report'\]/);
-  assert.match(html, /DRAWER_TABS=\['flow','bus','report'\]/);
+  assert.match(html, /TABS=\['team','flow','bus','tasks','cost','report','timeline'\]/);
+  assert.match(html, /DRAWER_TABS=\['flow','bus','report','timeline'\]/);
 });
 
 test('Bus hover classes do not reuse a class the page styles elsewhere (it once moved the whole board)', () => {

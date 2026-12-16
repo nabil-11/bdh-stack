@@ -436,6 +436,51 @@ async function statusText($: any): Promise<string> {
   return formatStatus({ board, stats: null, git, project: root.split(/[\\/]/).filter(Boolean).pop() ?? '' })
 }
 
+// One planet window per project. Before it opens one, the module asks the server
+// (`planet.js --window`, the run's secret in its environment) whether a page is open:
+// the server counts a page as open while it keeps asking for the board. If one is, no
+// new window opens. `planet.js --focus-window` (the title, "<project> · Team planet", in $PLANET_WINDOW_TITLE) brings it to
+// the front (the page sets that title itself), and the open page also calls
+// window.focus() and says so, when the server's x-planet-focus count rises. If the
+// server cannot be asked, a window opens as it always did.
+const projectOf = (root: string) => root.split(/[\\/]/).filter(Boolean).pop() ?? ''
+
+// True when a page is open, false when none is, null when the server could not be asked.
+async function planetWindowOpen($: any, url: string): Promise<boolean | null> {
+  try {
+    const r = await $.process.run(['node', `${$.plugin.root}/scripts/planet.js`, '--window', url], {
+      env: { PLANET_TOKEN: planetToken },
+      timeoutMs: 8000,
+    })
+    const said = typeof r.stdout === 'string' ? r.stdout.trim() : ''
+    if (r.exitCode !== 0) return null
+    return said === 'open' ? true : said === 'closed' ? false : null
+  } catch {
+    return null
+  }
+}
+
+// Brings the open window to the front; false when the system could not do it.
+async function focusPlanetWindow($: any, root: string): Promise<boolean> {
+  try {
+    const r = await $.process.run(['node', `${$.plugin.root}/scripts/planet.js`, '--focus-window'], {
+      env: { PLANET_WINDOW_TITLE: `${projectOf(root)} · Team planet` },
+      timeoutMs: 10000,
+    })
+    return r.exitCode === 0
+  } catch {
+    return false
+  }
+}
+
+// 'focused' or 'hidden' when a window is already open (nothing new should open), null when none is.
+async function reusePlanetWindow($: any, url: string, root: string): Promise<'focused' | 'hidden' | null> {
+  if ((await planetWindowOpen($, url)) !== true) return null
+  return (await focusPlanetWindow($, root)) ? 'focused' : 'hidden'
+}
+
+const hiddenNote = (root: string) => `The planet window is already open: look for “${projectOf(root)} · Team planet” in your taskbar.`
+
 let opening = false
 let note = '' // what the last press of "Open planet window" did, shown in the pane
 async function openFromPane($: any) {
@@ -444,7 +489,13 @@ async function openFromPane($: any) {
   note = 'Opening the planet window…'
   $.ui.invalidate('ui.render')
   try {
-    const url = await startPlanet($, await $.session.root())
+    const root: string = await $.session.root()
+    const url = await startPlanet($, root)
+    const reuse = await reusePlanetWindow($, url, root)
+    if (reuse) {
+      note = reuse === 'focused' ? '' : hiddenNote(root)
+      return
+    }
     const how = await openPlanetWindow($, url)
     note = how === 'window' ? '' : how === 'browser' ? `Opened in your browser: ${url}` : `Could not open a window. Open this address yourself: ${await handLink($, url)}`
   } catch (e) {
@@ -463,7 +514,7 @@ export const register: Register = on => {
     })
     await $.command.register({
       name: 'team-planet',
-      description: 'Open the team planet in a small window (full: in your browser)',
+      description: 'Open the team planet in a small window, or bring the open one to the front (new: another window, full: in your browser)',
     })
     // Not "status": Claude Code has its own /status.
     await $.command.register({
@@ -509,13 +560,25 @@ export const register: Register = on => {
 
   on('command.run', { command: 'team-planet' }, async ($, e) => {
     try {
-      const url = await startPlanet($, await $.session.root())
+      const root: string = await $.session.root()
+      const url = await startPlanet($, root)
       if (/^\s*full\b/i.test(e.args ?? '')) {
         return {
           text: (await openInBrowser($, url))
             ? `Planet opened in your browser: ${url}`
             : `Could not open a browser. Open this address yourself: ${await handLink($, url)}`,
         }
+      }
+      // One window per project: an open one is brought to the front; `new` opens another anyway.
+      if (!/^\s*new\b/i.test(e.args ?? '')) {
+        const reuse = await reusePlanetWindow($, url, root)
+        if (reuse)
+          return {
+            text:
+              reuse === 'focused'
+                ? 'The planet window is already open: brought to the front. (/team-planet new opens another one)'
+                : `${hiddenNote(root)} (/team-planet new opens another one)`,
+          }
       }
       const how = await openPlanetWindow($, url)
       return {
