@@ -415,6 +415,29 @@ dialog .acts{display:flex;gap:8px;justify-content:flex-end}
 @keyframes br{50%{opacity:.55}}
 @keyframes bi{50%{transform:scale(1.18)}}
 
+/* search and recent changes */
+.seek{display:inline-flex;align-items:center;gap:8px;height:36px;padding:0 8px 0 11px;border-radius:10px;box-shadow:inset 0 0 0 1px var(--line2);color:var(--ink2);font-size:13px;min-width:170px}
+.seek:hover{background:var(--card2);color:var(--ink)}
+.seek .ico{width:16px;height:16px;color:inherit}.seek span{flex:1;text-align:left}
+kbd{font:500 11px var(--mono);padding:1px 6px;border-radius:6px;border:1px solid var(--line2);color:var(--mute);background:none}
+.sdlg{width:min(660px,calc(100vw - 24px));max-width:none;padding:0;margin:9vh auto auto;overflow:hidden}
+.sin{display:flex;align-items:center;gap:10px;padding:14px 16px;border-bottom:1px solid var(--line)}
+.sin .ico{width:18px;height:18px;color:var(--acc)}
+.sin input{flex:1;min-width:0;background:none;border:0;outline:0;color:var(--ink);font:500 16px var(--font)}
+.sin input::-webkit-search-cancel-button{display:none}
+.sh{margin:0!important;padding:10px 16px 4px;font:600 10.5px var(--font);letter-spacing:.16em;text-transform:uppercase;color:var(--mute)!important}
+#sres{list-style:none;margin:0;padding:4px 8px 10px;max-height:min(62vh,540px);overflow:auto}
+.fr{--c:var(--acc);display:grid;grid-template-columns:auto 1fr;column-gap:10px;row-gap:2px;padding:8px 10px;border-radius:10px;cursor:pointer;align-items:center}
+.fr .ico{width:15px;height:15px;color:var(--c);grid-row:1/span 2}
+.fr .fl{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:13.5px;color:var(--ink)}
+.fr .id{font:500 12px var(--mono);color:var(--acc)}
+.fr .fm{display:flex;align-items:center;gap:5px;flex-wrap:wrap;font-size:12px;color:var(--mute)}.fr .fm b{color:var(--ink2);font-weight:600}.fr .fm .av{width:16px;height:16px;font-size:7px}
+.fr:hover,.fr[aria-selected=true]{background:color-mix(in srgb,var(--acc) 12%,transparent)}
+.fr[aria-selected=true]{box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--acc) 45%,transparent)}
+.fr.off{cursor:default;opacity:.6}
+.fr mark{background:color-mix(in srgb,var(--warn) 32%,transparent);color:inherit;border-radius:3px}
+.fr.k-removed{--c:var(--blocked)}.fr.k-added,.fr.t-done{--c:var(--ready)}.fr.t-doing{--c:var(--doing)}.fr.t-todo{--c:var(--ink2)}.fr.k-owner,.fr.k-renamed{--c:var(--acc2)}
+.fnote{padding:8px 10px;font-size:12px;color:var(--mute)}
 /* team: the 3D world (three.js). Always a dark space viewport, in either theme, so it keeps the dark tokens inside. */
 .world{--bg:#070A10;--card2:rgba(34,46,70,.55);--line:rgba(120,160,220,.14);--line2:rgba(120,200,255,.28);--ink:#E8EEF8;--ink2:#B4BFD4;--mute:#8392AB;--acc:#38D6F5;--acc2:#8B7CFF;
   --doing:#7AA2FF;--ready:#4ADE80;--blocked:#FF6B7A;--done:#7F8AA0;--solid:#0E1420;--onacc:#04141A;
@@ -507,6 +530,8 @@ dialog .acts{display:flex;gap:8px;justify-content:flex-end}
 
 /* narrow: the call window (440 x 620). Tabs become a bottom strip, the HUD a row of chips, Workflow and Bus go vertical. */
 @media (max-width:719px){
+  .seek{min-width:0;width:36px;padding:0;justify-content:center}.seek span,.seek kbd{display:none}
+  .sdlg{margin-top:10px}.fr .fm{font-size:11.5px}
   header{padding:10px 14px;gap:6px 10px}
   .orb{width:44px;height:44px}
   .hd h1{font-size:19px}
@@ -564,6 +589,7 @@ dialog .acts{display:flex;gap:8px;justify-content:flex-end}
   <symbol id="i-pause" viewBox="0 0 16 16"><path d="M5 3.5v9M11 3.5v9" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></symbol>
   <symbol id="i-play" viewBox="0 0 16 16"><path d="M5 3v10l8-5z" fill="currentColor"/></symbol>
   <symbol id="i-reset" viewBox="0 0 16 16"><circle cx="8" cy="8" r="5.2" fill="none" stroke="currentColor" stroke-width="1.6"/><circle cx="8" cy="8" r="1.6" fill="currentColor"/><path d="M8 1v2.4M8 12.6V15M1 8h2.4M12.6 8H15" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></symbol>
+  <symbol id="i-search" viewBox="0 0 16 16"><circle cx="7" cy="7" r="4.6" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M10.4 10.4L14 14" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
   <symbol id="i-x" viewBox="0 0 16 16"><path d="M4 4l8 8M12 4l-8 8" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
   <symbol id="ti-team" viewBox="0 0 24 24"><circle cx="12" cy="12" r="5.5" fill="none" stroke="currentColor" stroke-width="1.6"/><ellipse cx="12" cy="12" rx="10.5" ry="3.6" fill="none" stroke="currentColor" stroke-width="1.6" transform="rotate(-20 12 12)"/><circle cx="20.2" cy="8.6" r="1.4" fill="currentColor"/></symbol>
   <symbol id="ti-flow" viewBox="0 0 24 24"><rect x="2" y="9.5" width="5" height="5" rx="1.3" fill="none" stroke="currentColor" stroke-width="1.6"/><rect x="17" y="3" width="5" height="5" rx="1.3" fill="none" stroke="currentColor" stroke-width="1.6"/><rect x="17" y="16" width="5" height="5" rx="1.3" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M7 12h4c1.5 0 2-1 2-2.5V7.5C13 6 13.6 5.5 15 5.5h2M11 12c1.5 0 2 1 2 2.5v1c0 1.5.6 2 2 2h2" fill="none" stroke="currentColor" stroke-width="1.6"/></symbol>
@@ -577,7 +603,7 @@ dialog .acts{display:flex;gap:8px;justify-content:flex-end}
   <div class="orb" id="orb" role="img" aria-label="Sprint progress"><span id="orbt">0%</span></div>
   <div class="hd"><p class="eyebrow" id="eyebrow">Team planet</p><h1 id="sprint">Team planet</h1><p class="goal" id="goal"></p>
     <button class="nowp" type="button" id="now" hidden></button></div>
-  <div class="hc"><span class="live" id="live" role="status"><i aria-hidden="true"></i><span id="livet">Live</span></span><select class="pick" id="pick" aria-label="Sprint" hidden></select><button class="theme" id="theme" type="button"></button></div>
+  <div class="hc"><button class="seek" id="seek" type="button" aria-label="Search tasks and recent changes" aria-keyshortcuts="/ Control+K" title="Search tasks and recent changes (/ or Ctrl K)"><svg class="ico" aria-hidden="true"><use href="#i-search"/></svg><span>Search</span><kbd aria-hidden="true">/</kbd></button><span class="live" id="live" role="status"><i aria-hidden="true"></i><span id="livet">Live</span></span><select class="pick" id="pick" aria-label="Sprint" hidden></select><button class="theme" id="theme" type="button"></button></div>
 </header>
 <p class="lost" id="lost" role="status">Can't reach the board. Trying again.</p>
 <nav aria-label="Views"><div class="rail" role="tablist" aria-label="Views">
@@ -623,6 +649,8 @@ dialog .acts{display:flex;gap:8px;justify-content:flex-end}
 <aside class="drawer glass" id="drawer" aria-labelledby="dr-h" hidden></aside>
 <dialog id="dlg" aria-labelledby="dlg-h"><h2 id="dlg-h">Delete this task?</h2><p id="dlg-p"></p>
   <div class="acts"><button class="btn ghost" type="button" id="dlg-no" autofocus>Cancel</button><button class="btn bad" type="button" id="dlg-yes">Delete</button></div></dialog>
+<dialog id="sdlg" class="sdlg" aria-label="Search tasks and recent changes"><div class="sin"><svg class="ico" aria-hidden="true"><use href="#i-search"/></svg><input id="sq" type="search" placeholder="Search tasks: label, title, owner, sprint" autocomplete="off" spellcheck="false" role="combobox" aria-expanded="true" aria-controls="sres" aria-autocomplete="list" aria-label="Search tasks"><kbd aria-hidden="true">Esc</kbd></div>
+  <p class="sh" id="sh" role="status"></p><ul id="sres" role="listbox" aria-label="Results"></ul></dialog>
 <div id="toasts" role="status" aria-live="polite"></div>
 <script>
 'use strict';
@@ -1570,6 +1598,7 @@ function render(){
   markSel();if(!$('drawer').hidden)openDrawer();
   if(W3){fsync3d();W3.update(teamModel())}
   if(CH){const c=CH;CH=null;if(W3&&use3d())W3.fx(c);if(fresh)play(old,c)}
+  if($('sdlg').open){if($('sq').value.trim())skDraw();else skChanges()}
 }
 // The 3D world shows when three.js loaded and the owner did not pick the chart; it draws only while the Team tab is on screen.
 function syncWorld(){const show=use3d()&&!expired;$('world').hidden=!show;if(W3)W3.active(show&&tab==='team'&&!document.hidden)}
@@ -1586,16 +1615,60 @@ function setTab(t,focus){tab=t;try{localStorage.setItem('bdh-planet-tab',t)}catc
 document.querySelector('nav').addEventListener('click',e=>{const b=e.target.closest('[role=tab]');if(b)setTab(b.id.slice(2))});
 document.querySelector('nav').addEventListener('keydown',e=>{const i=TABS.indexOf(tab),d=e.key==='ArrowRight'?1:e.key==='ArrowLeft'?-1:0;if(d){e.preventDefault();setTab(TABS[(i+d+TABS.length)%TABS.length],true)}});
 document.addEventListener('keydown',e=>{
-  if(e.metaKey||e.ctrlKey||e.altKey||$('dlg').open)return;
+  if(e.metaKey||e.ctrlKey||e.altKey||$('dlg').open||$('sdlg').open)return;
   if(e.key==='Escape'&&$('fbar').contains(document.activeElement)&&fon()){fclear();return}
   if(e.key==='Escape'&&(editId||addG)){editId=0;addG='';render();return}
   if(e.key==='Escape'&&(closeDrawer()||(W3&&W3.close())))return;
   if(/^(INPUT|SELECT|TEXTAREA)$/.test(e.target.tagName))return;
+  if(e.key==='/'){e.preventDefault();openSeek();return}
   if((e.key==='f'||e.key==='F')&&!$('fbar').hidden){e.preventDefault();($('fbar').querySelector('.fc[aria-pressed=true]')||$('fbar').querySelector('.fc')).focus();return}
   const i='1234567'.indexOf(e.key);if(i>=0)setTab(TABS[i],document.activeElement.closest('nav')!==null)});
 new ResizeObserver(()=>drawEdges()).observe($('p-flow'));
 NARROW.addEventListener('change',()=>{$('p-flow')._h=$('p-bus')._h=$('p-timeline')._h='';render()});
 if(document.fonts)document.fonts.ready.then(()=>drawEdges());
+// ---- Search and recent changes: one palette, opened by the Search button, / or Ctrl K. Empty, it lists the board's
+// recent changes (/changes.json: live, not committed, and git history); typed into, it searches every task of every
+// sprint by label, title, owner, sprint and evidence. Enter or a click opens the task: in Workflow with its panel when it
+// is in the sprint on screen, else in Tasks. ----
+let CHG=null,chgTag='',skAct=0,skIt=[];
+const ago=ms=>{const s=Math.max(0,(Date.now()-ms)/1000);return s<60?'just now':s<3600?Math.floor(s/60)+' min ago':s<86400?Math.floor(s/3600)+' h ago':s<7*86400?Math.floor(s/86400)+' d ago':new Date(ms).toLocaleDateString(undefined,{month:'short',day:'numeric'})};
+const SW={todo:'To do',doing:'Working',done:'Done'};
+async function skChanges(){try{const r=await api('/changes.json',chgTag);if(denied(r)){expire();return}if(r.ok){chgTag=r.headers.get('etag')||'';const j=await r.json();CHG={changes:Array.isArray(j.changes)?j.changes:[],history:!!j.history}}else if(r.status!==304&&!CHG)CHG={changes:[],history:false}}catch{if(!CHG)CHG={changes:[],history:false}}
+  if($('sdlg').open&&!$('sq').value.trim())skDraw()}
+const skTask=c=>{const k=String(c.label||'').toLowerCase();return(k&&T.find(x=>x.lab.toLowerCase()===k))||T.find(x=>x.t===strip(c.title||''))||null};
+function skFind(q){const ws=q.toLowerCase().split(/\s+/).filter(Boolean),out=[];
+  for(const x of T){const lab=x.lab.toLowerCase(),t=x.t.toLowerCase(),o=(x.o+' '+nameOf(x.o)).toLowerCase(),g=x.g.toLowerCase(),ev=x.ev.toLowerCase();let sc=0,ok=true;
+    for(const w of ws){const s=lab===w?100:lab.startsWith(w)?60:t.includes(w)?(t.split(/[^a-z0-9]+/).some(p=>p.startsWith(w))?25:12):o.includes(w)?10:g.includes(w)?6:ev.includes(w)?3:0;if(!s){ok=false;break}sc+=s}
+    if(ok)out.push({x,sc:sc+(x.d?0:2)})}
+  return out.sort((a,b)=>b.sc-a.sc||a.x.id-b.x.id).slice(0,40).map(r=>r.x)}
+// The words found, marked, on the raw text (escaped one character at a time, so a mark never cuts an entity).
+const skHl=(s,ws)=>{const L=s.toLowerCase(),m=new Array(s.length).fill(false);for(const w of ws){let i=w?L.indexOf(w):-1;while(i>=0){m.fill(true,i,i+w.length);i=L.indexOf(w,i+w.length)}}
+  let h='',on=false;for(let i=0;i<s.length;i++){if(m[i]!==on){h+=on?'</mark>':'<mark>';on=m[i]}h+=esc(s[i])}return h+(on?'</mark>':'')};
+function skDraw(){const q=$('sq').value.trim(),ws=q.toLowerCase().split(/\s+/).filter(Boolean);let h='';skIt=[];
+  if(q){const r=skFind(q);$('sh').textContent=r.length?`${r.length>=40?'40+':r.length} task${r.length===1?'':'s'}`:'No task matches';
+    h=r.map((x,i)=>{const v=vs(x);skIt.push(x.id);return `<li role="option" id="so${i}" class="fr s-${v}" aria-selected="false">${ico(v)}<span class="fl">${x.lab?`<span class="id">${skHl(tag(x),ws)}</span> `:""}${skHl(bare(x),ws)}</span><span class="fm">${WORD[v]} · ${av(x.o)}${skHl(nameOf(x.o),ws)} · ${skHl(x.g,ws)}</span></li>`}).join('')}
+  else{const L=CHG?CHG.changes:null;$('sh').textContent=!L?'Recent changes · reading…':L.length?'Recent changes':'Recent changes · none yet';
+    h=(L||[]).slice(0,60).map((c,i)=>{const x=c.count?null:skTask(c);skIt.push(x?x.id:0);const k=String(c.kind||''),lab=String(c.label||''),ti=strip(c.title||'');
+      const what=k==='status'?`${esc(SW[c.from]||c.from||'')} → <b>${esc(SW[c.to]||c.to||'')}</b>`:k==='added'?`<b>${c.count?c.count+' added':'Added'}</b>`:k==='removed'?`<b>${c.count?c.count+' removed or archived':'Removed'}</b>`:k==='owner'?`Owner ${esc(nameOf(c.from||''))} → <b>${esc(nameOf(c.to||''))}</b>`:'<b>Renamed</b>';
+      const ic=k==='status'?(c.to==='done'?'done':c.to==='doing'?'doing':'todo'):k==='removed'?'x':k==='added'?'todo':'reopen';
+      const src=c.source==='git'?`<span class="mono">${esc(c.commit||'git')}</span>`:c.source==='uncommitted'?'not committed':'live';
+      const t=lab&&ti.toUpperCase().startsWith(lab.toUpperCase())?ti.slice(lab.length).replace(/^[\s:.\-–]+/,'')||ti:ti;
+      return `<li role="option" id="so${i}" class="fr k-${esc(k)} t-${esc(c.to||'')}${x?'':' off'}" aria-selected="false"${x?'':' aria-disabled="true"'}>${ico(ic)}<span class="fl">${lab?`<span class="id">${esc(lab.toUpperCase())}</span> `:''}${esc(t)}</span><span class="fm">${what}${c.owner?` · ${esc(nameOf(c.owner))}`:''} · <time title="${esc(new Date(c.at).toLocaleString())}">${ago(+c.at||0)}</time> · ${src}</span></li>`}).join('');
+    if(CHG&&!CHG.history&&L&&L.length)h+=`<li class="fnote">Older changes come from git; this project has no history of tasks.md yet.</li>`}
+  $('sres').innerHTML=h;skAct=Math.min(skAct,Math.max(0,skIt.length-1));skMark()}
+function skMark(){const lis=$('sres').querySelectorAll('[role=option]');lis.forEach((li,i)=>li.setAttribute('aria-selected',i===skAct?'true':'false'));
+  if(lis[skAct]){$('sq').setAttribute('aria-activedescendant',lis[skAct].id);lis[skAct].scrollIntoView({block:'nearest'})}else $('sq').removeAttribute('aria-activedescendant')}
+function skGo(i){const x=byId.get(skIt[i]);if(!x)return;$('sdlg').close();if(x.g===curGroup()){select(x.id);setTab('flow')}else showInTasks(x.id)}
+function openSeek(){if(expired||!loaded||B.missing)return;const d=$('sdlg');if(d.open)return;$('sq').value='';skAct=0;skDraw();d.showModal();$('sq').focus();skChanges()}
+$('seek').addEventListener('click',openSeek);
+$('sq').addEventListener('input',()=>{skAct=0;skDraw()});
+$('sq').addEventListener('keydown',e=>{const n=skIt.length;
+  if((e.key==='ArrowDown'||e.key==='ArrowUp')&&n){e.preventDefault();skAct=(skAct+(e.key==='ArrowDown'?1:-1)+n)%n;skMark()}
+  else if(e.key==='Enter'){e.preventDefault();skGo(skAct)}});
+$('sres').addEventListener('click',e=>{const li=e.target.closest('[role=option]');if(li)skGo([...$('sres').querySelectorAll('[role=option]')].indexOf(li))});
+$('sdlg').addEventListener('click',e=>{if(e.target===$('sdlg'))$('sdlg').close()});
+// Ctrl K (Cmd K on a Mac) opens it from anywhere, even a field, and closes it again.
+document.addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&!e.altKey&&!e.shiftKey&&(e.key==='k'||e.key==='K')&&!$('dlg').open){e.preventDefault();if($('sdlg').open)$('sdlg').close();else openSeek()}});
 // ---- toasts ----
 function toast(msg,undo,ms,word){while($('toasts').children.length>=2)$('toasts').firstChild.remove();const el=document.createElement('div');el.className='toast';const s=document.createElement('span');s.textContent=msg;el.append(s);
   const kill=()=>el.remove();

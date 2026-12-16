@@ -66,6 +66,12 @@
 //                header: $PLANET_READ_KEY, given by the module that started the
 //                server. The page gets it by trading the link's one-time code (#c=, see /pair). Without
 //                that variable (a dev run) they are open, and a warning is printed.
+//   /changes.json  { changes, history } the board's recent changes, newest first, at most 120
+//                (changes-model.js): { at (ms), kind: added | removed | status | owner | renamed,
+//                label, title, owner, from?, to?, group?, source: live | uncommitted | git, commit? }.
+//                live: seen by this server between two reads of tasks.md; uncommitted: git diff
+//                HEAD; git: the last 40 commits that touched tasks.md. history: git had any.
+//                Same read key and ETag rules as /board.json.
 //   POST /task/edit    { line, rev, title?, owner? }   change a task's title and/or owner
 //   POST /task/delete  { line, rev }   remove a task line; it is kept under
 //                      "## Deleted" in .bdh-stack/archive.md
@@ -117,6 +123,7 @@ import { fileURLToPath } from 'node:url'
 import { MAX_BOARD_BYTES, addDeleted, addTaskLine, deleteTaskLine, editTaskLine, nextLabel, parse, removeDeleted, restoreTaskLine, setTaskStatus } from './board-model.js'
 import { checkToken, MAX_BODY, parsePosted, withHistory } from './stats-model.js'
 import { createHistory } from './history.js'
+import { MAX_CHANGES, MAX_COMMITS, gitChanges, mergeChanges, taskChanges, uncommittedChanges } from './changes-model.js'
 
 const HERE = fileURLToPath(new URL('.', import.meta.url))
 const BOARD = join('.bdh-stack', 'tasks.md')
@@ -441,6 +448,82 @@ export function makeServer(root, { token = '', readKey = '', history = null, his
     res.end(body)
   }
   const json = (res, status, body) => send(res, status, JSON_TYPE, JSON.stringify(body))
+  // Recent changes (changes-model.js). Live: every read of the board is compared with the one
+  // before, so a change made while this server runs is seen with its time (the file's mtime).
+  let seenText = null
+  let seenTasks = null
+  let live = []
+  const watchBoard = async text => {
+    if (text === seenText) return
+    const tasks = parse(text).tasks
+    if (seenTasks) {
+      let at = clock()
+      try {
+        at = Math.round((await stat(join(root, BOARD))).mtimeMs)
+      } catch {
+        // gone between the read and the stat: now will do
+      }
+      live = [...taskChanges(seenTasks, tasks, { at, source: 'live', groups: true }).reverse(), ...live].slice(0, MAX_CHANGES)
+    }
+    seenText = text
+    seenTasks = tasks
+  }
+  // git: the board's history and what changed since the last commit. git runs without a shell,
+  // with fixed arguments, in the project folder, at most 5 s and 4 MB; fsmonitor and external
+  // diff or textconv programs are turned off, so the project's git config runs no program. Read
+  // again when tasks.md changed or after 20 s. No git, or no repository: no history, no error.
+  const runGit = args =>
+    new Promise(done => {
+      let out = ''
+      let finished = false
+      let child
+      const finish = v => {
+        if (finished) return
+        finished = true
+        clearTimeout(timer)
+        done(v)
+      }
+      const timer = setTimeout(() => {
+        child?.kill()
+        finish('')
+      }, 5000)
+      timer.unref()
+      try {
+        child = spawn('git', ['-c', 'core.fsmonitor=false', '-c', 'core.quotepath=off', ...args], { cwd: root, stdio: ['ignore', 'pipe', 'ignore'], windowsHide: true })
+      } catch {
+        return finish('')
+      }
+      child.stdout.setEncoding('utf8')
+      child.stdout.on('data', d => {
+        out += d
+        if (out.length > 4e6) {
+          child.kill()
+          finish('')
+        }
+      })
+      child.on('error', () => finish(''))
+      child.on('close', code => finish(code === 0 ? out : ''))
+    })
+  const BOARD_GIT = '.bdh-stack/tasks.md'
+  let gitCache = { key: '', at: 0, git: [], unc: [] }
+  const changes = async () => {
+    let mtime = 0
+    try {
+      const text = await readBoardText(join(root, BOARD))
+      await watchBoard(text)
+      mtime = Math.round((await stat(join(root, BOARD))).mtimeMs)
+    } catch {
+      // no board: the history may still say what happened to it
+    }
+    if (gitCache.key !== String(mtime) || clock() - gitCache.at > 20000) {
+      const [log, diff] = await Promise.all([
+        runGit(['log', '-n', String(MAX_COMMITS), '--no-color', '--no-ext-diff', '--no-textconv', '--no-renames', '--format=%x1e%h%x09%ct', '-p', '-U0', '--', BOARD_GIT]),
+        runGit(['diff', '--no-color', '--no-ext-diff', '--no-textconv', '-U0', 'HEAD', '--', BOARD_GIT]),
+      ])
+      gitCache = { key: String(mtime), at: clock(), git: gitChanges(log), unc: uncommittedChanges(diff, mtime || clock()) }
+    }
+    return { changes: mergeChanges(live, gitCache.unc, gitCache.git), history: gitCache.git.length > 0 }
+  }
   // A JSON answer with an ETag: 304 with no body when the request already has it.
   const tagged = (req, res, body, extra = {}) => {
     const etag = `"${createHash('sha1').update(body, 'utf8').digest('hex').slice(0, 20)}"`
@@ -708,13 +791,15 @@ export function makeServer(root, { token = '', readKey = '', history = null, his
         })
         return res.end(req.method === 'HEAD' ? undefined : body)
       }
-      if ((path === '/board.json' || path === '/stats.json') && !readAllowed(req)) return send(res, 401, 'text/plain; charset=utf-8', 'Unauthorized')
+      if ((path === '/board.json' || path === '/stats.json' || path === '/changes.json') && !readAllowed(req)) return send(res, 401, 'text/plain; charset=utf-8', 'Unauthorized')
       if (path === '/board.json') {
         // Only with a read key: a dev run with no key never counts a window as open.
         if (readKey) lastView = clock()
         let body
         try {
-          const model = parse(await readBoardText(join(root, BOARD)))
+          const text = await readBoardText(join(root, BOARD))
+          const model = parse(text)
+          await watchBoard(text).catch(() => {})
           body = {
             project,
             updated: model.updated,
@@ -727,6 +812,7 @@ export function makeServer(root, { token = '', readKey = '', history = null, his
         }
         return tagged(req, res, JSON.stringify(body), { 'x-planet-focus': String(focusSeq) })
       }
+      if (path === '/changes.json') return tagged(req, res, JSON.stringify(await changes()))
       if (path === '/stats.json') {
         let body = stats ?? { available: false, reason: token ? 'no statistics yet' : 'statistics are off in this planet' }
         if (stats) {

@@ -1,7 +1,7 @@
 # BDH-STACK
 
 [![Licence: MIT](https://img.shields.io/badge/licence-MIT-blue.svg)](LICENSE)
-[![Version 0.24.0](https://img.shields.io/badge/version-0.24.0-informational.svg)](plugins/bdh-stack/.claude-plugin/plugin.json)
+[![Version 0.25.0](https://img.shields.io/badge/version-0.25.0-informational.svg)](plugins/bdh-stack/.claude-plugin/plugin.json)
 [![test](https://github.com/nabil-11/bdh-stack/actions/workflows/test.yml/badge.svg)](https://github.com/nabil-11/bdh-stack/actions/workflows/test.yml)
 
 A [Claude Code](https://code.claude.com) plugin that builds a virtual team for each project, plans its sprints and release, and shows the board live beside your chat.
@@ -187,6 +187,8 @@ The Team map is a small pane beside the chat with one button, **Open planet wind
 
 When **Show in Tasks** or **Report** takes you to another tab, a toast offers **Back to Bus** (or Workflow) for 8 seconds, with the task still picked.
 
+**Search and recent changes.** The **Search** button in the header, `/` or `Ctrl K` (`Cmd K` on a Mac) opens one search box. Empty, it lists the board's recent changes, newest first: a task added, removed or archived, moved from To do to Working or Done, given to another owner, or renamed, with who owns it, when, and where it comes from. "live" is a change the planet saw while it ran, "not committed" one made since the last commit, and a short commit hash one from git (the last 40 commits that touched `tasks.md`). A whole sprint archived at once is one line. Type, and it searches every task of every sprint by label, title, owner, sprint and evidence, with the words marked. Use the arrow keys and Enter, or click: a task of the sprint on screen opens in Workflow with its panel, any other in Tasks. `Esc` closes it.
+
 **Filter.** Team, Workflow, Bus, Tasks and Timeline share one filter bar: **All**, **Working**, **Blocked**, **Ready** and **Done**, each with its count, and a role picker. You can pick several states. Tasks hides what does not match; Workflow, Bus and Timeline dim it; the 3D planet dims the other roles' hubs without moving anything. The choice is saved in this browser. Press `f` to reach the bar and `Esc` inside it to clear the filter.
 
 **What you see.** Every task has one state, with a shape and a word, never colour alone:
@@ -204,6 +206,7 @@ When **Show in Tasks** or **Report** takes you to another tab, a toast offers **
 | --- | --- |
 | `1` to `7` | Go to Team, Workflow, Bus, Tasks, Cost, Report or Timeline (not while you type in a field) |
 | Left, Right | Move between the tabs while the tab strip has focus |
+| `/` or `Ctrl K` | Search tasks and see recent changes (`/` not while you type in a field; `Cmd K` on a Mac) |
 | `f` | Go to the filter bar (not while you type in a field) |
 | `Esc` | Clear the filter while the filter bar has focus; otherwise close an open Edit or Add task form, the panel of a task, or the card of a role on the planet |
 
