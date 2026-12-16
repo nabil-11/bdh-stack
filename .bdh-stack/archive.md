@@ -50,3 +50,16 @@ Ships: a redesigned planet window: clear Now / Next / Blocked, token spend, clea
 - [x] R-01 What users of a Claude Code team view value most: features, layout, colours — owner: commercial — evidence: plugins/bdh-stack/scripts/planet.html — blocked by: nothing
 - [x] R-02 Redesign the planet window from scratch with the needed features, keeping the board and stats contracts — owner: designer — evidence: plugins/bdh-stack/scripts/planet.html — blocked by: R-01
 - [x] R-03 Test the new window: all tabs, mini view, toasts, zoom, errors, speed — owner: qa — evidence: tests/ — blocked by: R-02
+
+## Deleted
+
+- [ ] Hold the LinkedIn posts until others can install the repo — owner: commercial — evidence: repo private at last check — blocked by: the clean install test — deleted: 2026-12-16
+- [ ] Find out why researcher ran on Haiku in 2 runs — owner: researcher — evidence: `agents/researcher.md`, transcripts — blocked by: nothing — deleted: 2026-12-16
+- [ ] Flip the repo to public on GitHub — owner: ceo — evidence: owner-only action — blocked by: nothing — approved 2026-12-16; gh CLI missing, owner flips it in GitHub settings — deleted: 2026-12-16
+- [ ] S2-01 Clean install test from the public URL, then start, team and done on a fresh project — owner: qa — evidence: `README.md` Install, never run — blocked by: the repo going public — deleted: 2026-12-16
+
+## Sprint 8: A planet that stays alive
+Ships: bloom that steps down instead of dying, a world that survives a GPU reset, and live agent runs as satellites on their role's hub
+- [x] S8-01 Quality tiers from real frame cost (not rAF gap) and WebGL context-loss recovery in world() — owner: designer — evidence: planet.html:1042, no webglcontextlost — blocked by: nothing
+- [x] S8-02 Live run satellites: each running agent orbits its role's hub with task label and run time, from stats.json — owner: designer — evidence: planet.html:734 runs only in Cost tab — blocked by: S8-01
+- [x] S8-03 Test tiers, context loss and run satellites — owner: qa — evidence: tests/planet-page.test.js — blocked by: S8-01, S8-02

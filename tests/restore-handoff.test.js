@@ -19,7 +19,7 @@ test('a handoff is printed once and kept as handoff.last.md', () => {
     fs.writeFileSync(path.join(dir, '.bdh-stack', 'handoff.md'), 'Next: S5-04\n');
     const first = run(dir);
     assert.strictEqual(first.status, 0);
-    assert.match(first.stdout, /saved before \/clear:\n\nNext: S5-04/);
+    assert.match(first.stdout, /<handoff-file>\nNext: S5-04\n/);
     assert.ok(!fs.existsSync(path.join(dir, '.bdh-stack', 'handoff.md')));
     assert.strictEqual(fs.readFileSync(path.join(dir, '.bdh-stack', 'handoff.last.md'), 'utf8'), 'Next: S5-04\n');
     const second = run(dir);

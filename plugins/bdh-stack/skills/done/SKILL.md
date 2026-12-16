@@ -12,9 +12,9 @@ You cannot run `/clear` or `/compact`; only the user can. Your job is to leave n
 ## 1. Save
 
 - If `.bdh-stack/tasks.md` exists, tick what is finished (`[~]` or `[ ]` to `[x]`) and add any new task you found.
-- If a sprint now has no open tasks, move it to `.bdh-stack/archive.md`: append the whole sprint block as it is, keep what is already there, then remove it from `tasks.md`.
+- If a sprint now has no open tasks, move it to `.bdh-stack/archive.md`: append the whole sprint block as it is, keep what is already there, then remove it from `tasks.md`. If `archive.md` does not exist, create it with the header `# Team board archive`. No open tasks means every task is `[x]`. A sprint with no tasks, or with only blocked tasks, is not finished.
 - Run `git status`. Say plainly what is uncommitted and on which branch. Do not commit.
-- If nothing was given above, take the next step from the board's first open task. If the board has none, treat it as nothing next.
+- If nothing was given above, take the next step from the board's first open task. If the board has none, or there is no next sprint, treat it as nothing next: pick `/clear`, no handoff.
 
 If this closes a sprint, also compare what shipped with the sprint's goal, and check `.bdh-stack/team.md` against the next sprint. Propose who can stop, and edit `team.md` only after the user's OK. If the next sprint needs knowledge nobody has, run `/bdh-stack:hire` with its goal. A role with no work in the next sprint costs nothing while it stays out of the tasks.
 
@@ -33,7 +33,7 @@ Use the first row that fits:
 
 ## 3. Handoff
 
-Only for the handoff row. Write `.bdh-stack/handoff.md`, under 30 lines:
+Only for the handoff row. First make sure the project's `.gitignore` has the line `.bdh-stack/handoff*.md`, so a handoff is never committed by accident. Add it if it is missing, and create `.gitignore` if there is none. Then write `.bdh-stack/handoff.md`, under 30 lines:
 
 ```markdown
 # Handoff
@@ -46,7 +46,7 @@ Read first: <file:line>
 Do not redo: <what was tried and failed>
 ```
 
-Use `file:line` instead of code or logs. Never write a secret's value. On any other row, delete an old `handoff.md` if there is one, because it comes back after the next `/clear`.
+Use `file:line` instead of code or logs. Never write a secret's value. On any other row, delete an old `handoff.md` if there is one, because it comes back after the next `/clear`. A handoff is for the next `/clear` only: the hook prints it once, then renames it to `handoff.last.md`.
 
 ## Answer
 

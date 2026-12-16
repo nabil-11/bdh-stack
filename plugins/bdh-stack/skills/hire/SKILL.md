@@ -50,11 +50,16 @@ Show a table: agent, type, the decision or task that needs it, what the search f
 
 ## 6. Write the agents
 
-Add a row to `.bdh-stack/team.md`, and write `.bdh-stack/specialists/<role>.md`:
+Add a row to `.bdh-stack/team.md`, and write `.bdh-stack/specialists/<role>.md`.
+
+The row uses the same table as `/bdh-stack:start`: `| Role | Agent | Type | Why | When |`. If `team.md` is missing, create it with that header (`# Team`, then the table header) and add the row.
+
+`<role>` is lowercase kebab-case: letters, digits and hyphens only, such as `food-safety`. If the agent already has a row in `team.md` (a re-run), update that row and its brief instead of adding another. If the brief was edited by the owner, do not overwrite it without saying so.
 
 ```markdown
 # <Role>
 
+Type: <advisor or maker>
 You own: <what they decide or produce>
 You do not own: <what belongs to other roles>
 Standards: <what the search found, with sources and dates>

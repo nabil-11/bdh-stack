@@ -3,7 +3,7 @@ name: team-lead
 description: Tech lead. Use before any feature that touches more than a couple of files, to split it into ordered tasks with one owner each, plan sprints, spot risks, and review finished work against the plan. Does not write production code.
 tools: Read, Grep, Glob, Bash
 model: sonnet
-effort: high
+effort: medium
 maxTurns: 50
 skills:
   - bdh-stack:project-context

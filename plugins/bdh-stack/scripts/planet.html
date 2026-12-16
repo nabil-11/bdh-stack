@@ -327,6 +327,8 @@ dialog .acts{display:flex;gap:8px;justify-content:flex-end}
 .wl.nx{border-color:rgba(251,191,36,.75);box-shadow:0 0 18px rgba(251,191,36,.25)}.wl.nx b{padding-right:38px}
 .wl.min{grid-template-rows:auto;padding:3px 10px 3px 5px;border-radius:99px;clip-path:none;opacity:.88}.wl.min i{display:none}.wl.min .av{grid-row:auto;width:20px;height:20px}.wl.min b{font-size:11.5px;color:var(--ink2)}
 .wl.min:hover,.wl.min.hot,.wl.min:focus-visible{opacity:1}
+.wl .rn{grid-column:2;color:var(--acc)}.wl .rn .rd{text-shadow:0 0 6px var(--acc)}
+.wcard .rl{display:grid;gap:4px;font-size:12px;border-top:1px solid var(--line);padding-top:8px}.wcard .rl .t{margin-left:auto;padding-left:8px;color:var(--ink2);flex:none}.wcard .rl .rd{color:var(--acc);flex:none}
 .wst{position:absolute;left:0;top:0;display:flex;align-items:center;gap:5px;font:600 10.5px var(--font);letter-spacing:.2em;text-transform:uppercase;text-shadow:0 0 10px currentColor;white-space:nowrap;transform-origin:0 0;translate:-50% 0;will-change:transform}
 .wst b{display:grid;place-items:center;width:16px;height:16px;border-radius:50%;border:1px solid currentColor;font:600 9.5px var(--mono);letter-spacing:0}
 .wst.off{opacity:.38}
@@ -745,7 +747,7 @@ function renderCost(){
   <h2>Running now</h2><div class="panel glass">${run.length?`<ul class="agents">${run.map(a=>`<li>${av(a.role||a.type||'agent')}<b>${esc(nameOf(a.role||a.type||'agent'))}</b><span>${esc(String(a.description||'').trim()||'Working')}</span><span class="mono">${a.startTime?dur(Date.now()-a.startTime):''}</span></li>`).join('')}</ul>`:'<p class="mute">No agents running.</p>'}</div>
   <h2>Context and limits</h2><div class="panel glass">${lim.length?lim.map(([n,p])=>`<div class="bar"><span>${esc(n)}</span><span class="track" role="img" aria-label="${esc(n)} ${p}% used"><i style="width:${Math.min(100,p)}%"></i></span><span class="v">${p}%</span></div>`).join(''):'<span class="mute">Not reported yet.</span>'}</div>`}
 async function fetchStats(){if(sBusy||expired||document.hidden)return;sBusy=true;
-  try{const r=await api('/stats.json',sTag);if(denied(r))expire();else if(r.ok){const tx=await r.text();sTag=r.headers.get('etag')||'';if(tx!==sText||!sTried){sText=tx;S=JSON.parse(tx);sTried=true;renderCostTab()}}}catch{}
+  try{const r=await api('/stats.json',sTag);if(denied(r))expire();else if(r.ok){const tx=await r.text();sTag=r.headers.get('etag')||'';if(tx!==sText||!sTried){sText=tx;S=JSON.parse(tx);sTried=true;renderCostTab();if(W3)W3.runs(S.agents)}}}catch{}
   sBusy=false}
 
 // ---- 3D Team view (three.js and its bloom add-ons, served from /vendor, never a CDN). The planet is the sprint: its sea of done work rises from the south.
@@ -753,18 +755,20 @@ async function fetchStats(){if(sBusy||expired||document.hidden)return;sBusy=true
 // its tasks as moons round it. Glowing tubes are the hand-offs between roles: a meteor runs down them when work can move, and stalls half way when it is blocked.
 // One gold ring marks the next task. Done bursts, start flares, blocked shocks and a sprint-done wave play the board's changes. Drag tilts it, the wheel or a pinch zooms. ----
 let W3=null,VIEW='3d';try{if(localStorage.getItem('bdh-planet-view')==='chart')VIEW='chart'}catch{}
-const WS={on:false,raf:0,frame:null};
+const WS={on:false,raf:0,frame:null,lost:false};
 // three r187 needs WebGL2.
 function hasGL(){try{const c=document.createElement('canvas'),g=c.getContext('webgl2');if(!g)return false;const x=g.getExtension('WEBGL_lose_context');if(x)x.loseContext();return true}catch{return false}}
 // The one animation loop of the world: it runs only while the world is on screen and motion is allowed; otherwise wkick draws a single still frame.
-function wloop(t){WS.raf=0;if(!WS.on||document.hidden)return;WS.frame(t);
+function wloop(t){WS.raf=0;if(!WS.on||document.hidden)return;if(WS.lost)return;WS.frame(t);
   WS.raf=!RM.matches?requestAnimationFrame(wloop):0}
-function wkick(){if(!WS.frame||!WS.on)return;
+// A world that cannot draw (context never came back) is dropped for the org chart, as when the import fails.
+function w3fail(){WS.on=false;if(WS.raf)cancelAnimationFrame(WS.raf);WS.raf=0;WS.frame=null;W3=null;render()}
+function wkick(){if(!WS.frame||!WS.on||WS.lost)return;
   if(!document.hidden&&!RM.matches){if(!WS.raf)WS.raf=requestAnimationFrame(wloop)}else WS.frame(performance.now())}
 function world(THREE,FX3){
   const box=$('world'),cv=$('wcv'),lab=$('wlab'),card=$('wcard'),hud=$('whud'),lead=$('wlead');
   const R=new THREE.WebGLRenderer({canvas:cv,antialias:true,alpha:false,powerPreference:'low-power'});
-  R.setPixelRatio(Math.min(devicePixelRatio||1,FX3?1.5:2));R.setClearColor(0x020308,1);R.toneMapping=THREE.ACESFilmicToneMapping;R.toneMappingExposure=1.1;
+  const PR0=Math.min(devicePixelRatio||1,FX3?1.5:2);R.setPixelRatio(PR0);R.setClearColor(0x020308,1);R.toneMapping=THREE.ACESFilmicToneMapping;R.toneMappingExposure=1.1;
   const S3=new THREE.Scene(),cam=new THREE.PerspectiveCamera(42,1,.1,900),V=(x,y,z)=>new THREE.Vector3(x||0,y||0,z||0),now=()=>performance.now()/1000;
   const ADD={transparent:true,depthWrite:false,blending:THREE.AdditiveBlending};
   const col=h=>new THREE.Color(h),hdr=(h,k)=>col(h).multiplyScalar(k);
@@ -844,8 +848,27 @@ function world(THREE,FX3){
     const el=document.createElement('button');el.type='button';el.className='wl';lab.append(el);el.addEventListener('click',()=>openCard(o));
     el.addEventListener('pointerenter',()=>{hot=o;u.uHot.value=1;wkick()});el.addEventListener('pointerleave',()=>{if(hot===o)hot=null;u.uHot.value=0;wkick()});
     el.addEventListener('focus',()=>{hot=o;wkick()});el.addEventListener('blur',()=>{if(hot===o)hot=null;wkick()});
-    const a={o,g,q,u,h,hit,bk,el,st:-1,v:'idle',col:C.idle.clone(),tcol:C.idle.clone(),flare:0,pos:V(),home:V(),tgt:V(),d:null,lw:0,lh:0,full:true};
+    const a={o,g,q,u,h,hit,bk,el,st:-1,v:'idle',col:C.idle.clone(),tcol:C.idle.clone(),flare:0,pos:V(),home:V(),tgt:V(),d:null,lw:0,lh:0,full:true,runs:[],sig:'',hh:'',al:'',rt:null};
     A.set(o,a);return a}
+  // Running agents as satellites: one small bright glow per run (up to 3 a hub) circling its role's hub on a tilted orbit; the hub's tag counts them.
+  const lap=ms=>{const s=Math.max(0,Math.round(ms/1000));return s<60?s+'s':s<3600?Math.floor(s/60)+'m':Math.floor(s/3600)+'h'+String(Math.floor(s%3600/60)).padStart(2,'0')+'m'};
+  const cr=V(),cu=V(),cf=V(),SATS=new Map(),SCOL=hdr(0xbff6ff,1.8);let RL=[],lastRt=0;
+  const hubOf=r=>{for(const k of[r.role,String(r.type||'').replace(/^bdh-stack:/,'')]){if(!k)continue;if(A.has(k))return k;const l=String(k).toLowerCase();if(A.has(l))return l}return''};
+  const runAge=a=>lap(Date.now()-Math.min(...a.runs.map(r=>+r.startTime||Date.now())));
+  // the hub's tag: its usual two lines plus "● 2 runs · 3m" (oldest run), full-size while anything runs; the label reads the count too
+  function paint(a){const n=a.runs.length;a.el.innerHTML=a.hh+(n?`<i class="rn"><span class="rd" aria-hidden="true">●</span> ${n} run${n>1?'s':''} · <span class="rt">${runAge(a)}</span>${n>3?` +${n-3}`:''}</i>`:'');
+    a.rt=a.el.querySelector('.rt');a.el.classList.toggle('min',!(a.full||n));a.el.setAttribute('aria-label',a.al+(n?` ${n} agent${n>1?'s':''} running.`:''));a.lw=0}
+  function satOut(t){S3.remove(t.m);t.m.material.dispose();SATS.delete(t.id)}
+  function apply(){const by=new Map(),ids=new Set(),mov=!RM.matches,s=now();
+    for(const r of RL)if(r&&r.status==='running'){const o=hubOf(r);if(o){if(!by.has(o))by.set(o,[]);by.get(o).push(r)}}
+    for(const a of A.values()){const rs=(by.get(a.o)||[]).sort((x,y)=>(x.startTime||0)-(y.startTime||0)),sig=rs.map(r=>r.id+r.description).join('|');a.runs=rs;
+      rs.slice(0,3).forEach((r,i)=>{ids.add(r.id);let t=SATS.get(r.id);if(!t){const m=glow(SCOL,.1,0);m.material.depthTest=false;m.renderOrder=4;S3.add(m);
+          t={id:r.id,o:a.o,m,t0:s,end:0,i,ph:Math.random()*6.28,sp:(.8+.25*i)*(i%2?-1:1),tl:.45+i*.5};SATS.set(r.id,t)}
+        t.o=a.o;t.i=i;t.end=0});
+      if(sig!==a.sig){a.sig=sig;paint(a);if(cardFor===a.o)openCard(a.o,true)}}
+    // a run that left: it fades; a completed one gives a small done burst first
+    for(const t of SATS.values())if(!ids.has(t.id)&&!t.end){t.end=s;const r=RL.find(x=>x&&x.id===t.id),a=A.get(t.o);if(mov&&a&&r&&r.status==='completed'){burst(a.pos,C.done,26,1.3);a.flare=Math.max(a.flare,.5)}}
+    wkick()}
 
   // The hand-offs: one glowing tube per pair of roles where a task of one waits on a task of the other, bent over the planet's face. Cyan once the work it
   // waits on is done, with a pulse running to the role that can start; red when the waiting task is blocked, its meteor stalled half way; faint when both are done.
@@ -892,7 +915,9 @@ function world(THREE,FX3){
     vig=new FX3.ShaderPass({uniforms:{tDiffuse:{value:null},uT:{value:0}},vertexShader:QVS,
       fragmentShader:'uniform sampler2D tDiffuse;uniform float uT;varying vec2 vUv;void main(){vec4 c=texture2D(tDiffuse,vUv);vec2 d=vUv-.5;c.rgb*=1.-.75*dot(d,d);float g=fract(sin(dot(vUv*vec2(812.,431.)+uT,vec2(12.9898,78.233)))*43758.5453);c.rgb+=(g-.5)*.01;gl_FragColor=c;}'});
     comp.addPass(vig);comp.addPass(new FX3.OutputPass())}catch{comp=null}
-  let slow=0,frames=0;
+  // Quality tiers driven by the real cost of a frame (not the rAF gap, which a 30 Hz screen or energy saver stretches): 0 full, 1 lower pixel ratio, 2 weaker bloom, 3 no composer.
+  const TPR=[1,.75,.6,.75],TMAX=comp?3:2;let tier=0,cSum=0,cN=0,okWin=0,upNeed=3,upAt=-1,warm=performance.now()+2000,useComp=!!comp;
+  const baseBloom=bloom?bloom.strength:0;
 
   // camera: it faces the stages; drag tilts it a little, the wheel or a pinch zooms, and it sways gently unless paused
   const TH0=0,PH0=1.36;
@@ -919,8 +944,10 @@ function world(THREE,FX3){
   $('wspin').addEventListener('click',()=>{spinOn=!spinOn;spinBtn();touched()});spinBtn();
   // Fit the planet and the tags beside it in the frame.
   const fit=()=>{const t=Math.tan(21*Math.PI/180);fitR=Math.max(PR*(NARROW.matches?1.3:1.75)/(t*cam.aspect),PR*1.42/t,6)};
-  new ResizeObserver(()=>{W=box.clientWidth;H=box.clientHeight;if(!W||!H)return;R.setSize(W,H,false);if(comp){comp.setPixelRatio(R.getPixelRatio());comp.setSize(W,H)}
-    starU.uPR.value=R.getPixelRatio();cam.aspect=W/H;cam.updateProjectionMatrix();fit();for(const a of A.values())a.lw=0;wkick()}).observe(box);
+  // one place keeps renderer, composer and star size in step (resize and tier changes both come here)
+  const size=()=>{if(!W||!H)return;R.setPixelRatio(PR0*TPR[tier]);R.setSize(W,H,false);if(comp){comp.setPixelRatio(R.getPixelRatio());comp.setSize(W,H)}starU.uPR.value=R.getPixelRatio()};
+  const setTier=n=>{tier=n;useComp=!!comp&&n<3;if(bloom)bloom.strength=n>=2?baseBloom*.5:baseBloom;cSum=cN=okWin=0;warm=performance.now()+1000;size();wkick()};
+  new ResizeObserver(()=>{W=box.clientWidth;H=box.clientHeight;if(!W||!H)return;size();cam.aspect=W/H;cam.updateProjectionMatrix();fit();for(const a of A.values())a.lw=0;wkick()}).observe(box);
 
   // the card of one role: state, open tasks in run order, what it waits on, a way to Workflow and Tasks
   const WD={idle:'Nothing left',done:'All done',doing:'Working',todo:'Ready',blocked:'Blocked'};
@@ -928,6 +955,7 @@ function world(THREE,FX3){
     card.innerHTML=`<div class="ch">${av(o)}<b>${esc(nameOf(o))}</b><span class="eyebrow">${d.st+1} · ${STAGES[d.st][0]}</span><button class="ib" type="button" data-x aria-label="Close">${ico('x')}</button></div>
       <p class="state s-${v==='done'?'idle':v}">${ico(v==='done'?'done':v)}${WD[v]} · <span class="mono">${d.done}/${d.mine.length}</span> done${wait?` · <span class="mono">${esc(wait)}</span>`:''}</p>
       ${d.open.length?`<ol>${d.open.slice(0,5).map(x=>{const w=vs(x);return `<li class="s-${w}">${ico(w)}<span><span class="mono">${esc(tag(x))}</span> ${esc(bare(x))}</span></li>`}).join('')}</ol>${d.open.length>5?`<p class="mute">+${d.open.length-5} more</p>`:''}`:'<p class="mute">Nothing left in this sprint.</p>'}
+      ${a.runs.length?`<ul class="rl" aria-label="Running agents">${a.runs.slice(0,5).map(r=>`<li><span class="rd" aria-hidden="true">●</span><span>${esc(String(r.description||'').trim()||'Working')}</span><span class="t mono" data-st="${+r.startTime||0}">${r.startTime?lap(Date.now()-r.startTime):''}</span></li>`).join('')}</ul>`:''}
       <div style="display:flex;gap:8px;flex-wrap:wrap">${d.cur?`<button class="btn sm" type="button" data-flow>Show in Workflow</button>`:''}<button class="btn sm ghost" type="button" data-tasks>Open in Tasks</button></div>`;
     card.hidden=false;if(!keep)card.querySelector('[data-x]').focus()}
   function close(){if(card.hidden)return false;const o=cardFor;card.hidden=true;cardFor='';const a=A.get(o);if(a&&box.contains(document.activeElement))a.el.focus();return true}
@@ -944,9 +972,9 @@ function world(THREE,FX3){
       a.full=v==='doing'||v==='blocked'||isNx;
       a.el.className='wl s-'+(v==='done'?'idle':v)+(a.full?'':' min')+(isNx?' nx':'');
       const job=d.cur?(v==='blocked'?waits(d.cur):tag(d.cur)+' · '+clip(bare(d.cur),26)):d.done?`${d.done}/${d.mine.length} done ✓`:'Nothing left';
-      a.el.innerHTML=`${av(d.o)}<b>${esc(nameOf(d.o))}</b>${isNx?`<span class="nxk">${nxV==='doing'?'NOW':'NEXT'}</span>`:''}<i>${esc(job)}</i>`;
-      a.el.setAttribute('aria-label',`${nameOf(d.o)}, stage ${d.st+1} ${STAGES[d.st][0]}: ${v==='idle'||v==='done'?'nothing left':(v==='doing'?'working on ':v==='todo'?'next: ':'blocked on ')+tag(d.cur)+' '+bare(d.cur)}. ${d.done} of ${d.mine.length} done.${isNx?' '+(nxV==='doing'?'Now':'Next')+' in the run order.':''}`);
-      a.lw=0}
+      a.hh=`${av(d.o)}<b>${esc(nameOf(d.o))}</b>${isNx?`<span class="nxk">${nxV==='doing'?'NOW':'NEXT'}</span>`:''}<i>${esc(job)}</i>`;
+      a.al=`${nameOf(d.o)}, stage ${d.st+1} ${STAGES[d.st][0]}: ${v==='idle'||v==='done'?'nothing left':(v==='doing'?'working on ':v==='todo'?'next: ':'blocked on ')+tag(d.cur)+' '+bare(d.cur)}. ${d.done} of ${d.mine.length} done.${isNx?' '+(nxV==='doing'?'Now':'Next')+' in the run order.':''}`;
+      paint(a)}
     for(const[o,a]of A)if(!seen.has(o)){a.g.removeFromParent();a.el.remove();A.delete(o);if(cardFor===o)close();if(hot===o)hot=null}
     // places: each stage's roles stacked on its meridian, the busiest first nearest the middle
     const used=[0,0,0,0,0];
@@ -969,7 +997,7 @@ function world(THREE,FX3){
       <span class="wchips"><span class="chip s-doing">${ico('doing')}${work} working</span>${blk?`<span class="chip s-blocked">${ico('blocked')}${blk} blocked</span>`:''}</span>`;
     box.setAttribute('aria-label',`3D team map of ${m.g||'the sprint'}: ${done} of ${m.L.length} tasks done, ${work} working, ${blk} blocked`);
     if(first)fit();
-    if(cardFor)openCard(cardFor,true);first=false;wkick()}
+    apply();if(cardFor)openCard(cardFor,true);first=false;wkick()}
 
   // the board's changes, played in the world: a done task fires its meteors down the hand-offs it opens
   function fx(ch){if(!WS.on||RM.matches)return;let n=0;const s=now();
@@ -1007,7 +1035,7 @@ function world(THREE,FX3){
 
   // one frame
   let last=0;
-  WS.frame=t=>{const dt=last?Math.min(.05,(t-last)/1000):0;last=t;const s=t/1000,mov=!RM.matches;
+  WS.frame=t=>{if(WS.lost)return;const c0=performance.now(),dt=last?Math.min(.05,(t-last)/1000):0;last=t;const s=t/1000,mov=!RM.matches;
     if(intro<0)intro=mov?s:s-9;const ik=Math.min(1,(s-intro)/1.8),ie=1-Math.pow(2,-10*ik);
     if(mov&&spinOn&&!ptr.size&&t-lastUser>4000)sway+=dt;
     px+=(tx-px)*Math.min(1,dt*2);py+=(ty-py)*Math.min(1,dt*2);
@@ -1021,9 +1049,18 @@ function world(THREE,FX3){
       a.h.material.color.copy(a.col);a.h.material.opacity=a.v==='idle'?.1:a.v==='done'?.18:.32+(a.v==='doing'?.18*Math.sin(s*4):0);
       a.g.getWorldPosition(a.pos);
       const px2=hp*a.pos.distanceTo(cam.position),pop=Math.min(1,Math.max(0,(ik-.3-a.st*.08)*3));
-      a.q.scale.setScalar(px2*(a.v==='idle'||a.v==='done'?.85:1)*(1+a.flare*.4)*(mov?pop:1));a.q.quaternion.copy(cam.quaternion);a.bk.quaternion.copy(cam.quaternion);a.bk.scale.setScalar(a.q.scale.x*1.05);a.h.scale.setScalar(px2*2);
+      a.px=px2;a.q.scale.setScalar(px2*(a.v==='idle'||a.v==='done'?.85:1)*(1+a.flare*.4)*(mov?pop:1));a.q.quaternion.copy(cam.quaternion);a.bk.quaternion.copy(cam.quaternion);a.bk.scale.setScalar(a.q.scale.x*1.05);a.h.scale.setScalar(px2*2);
       if(a.o===nxFor){nxRing.visible=ik>=.6;nxRing.position.copy(a.home);nxRing.quaternion.copy(cam.quaternion);nxRing.scale.setScalar(px2*1.55*(mov?pop:1))}}
     if(!A.get(nxFor))nxRing.visible=false;
+    // the satellites: tilted orbits in the camera's frame (still when motion is reduced), a flare on spawn, a fade when the run ends
+    if(SATS.size){cr.set(1,0,0).applyQuaternion(cam.quaternion);cu.set(0,1,0).applyQuaternion(cam.quaternion);cf.set(0,0,1).applyQuaternion(cam.quaternion);
+      for(const t of SATS.values()){const a=A.get(t.o),age=s-t.t0,f=t.end?1-(s-t.end)/.8:1;if(!a||f<=0){satOut(t);continue}
+        const ph=t.ph+(mov?s*t.sp:0),r=(a.px||.1)*(.72+.13*t.i),tl=t.tl;
+        t.m.position.copy(a.pos).addScaledVector(cr,Math.cos(ph)*r).addScaledVector(cu,Math.sin(ph)*Math.cos(tl)*r).addScaledVector(cf,Math.sin(ph)*Math.sin(tl)*r);
+        t.m.scale.setScalar((a.px||.1)*.34*(1+(mov?2.2*Math.exp(-age*3.5):0)));t.m.material.opacity=Math.min(1,age*5)*f}}
+    // once a second: the elapsed times in the tags and the open card
+    if(s-lastRt>1){lastRt=s;for(const a of A.values())if(a.rt){const v=runAge(a);if(a.rt.textContent!==v){a.rt.textContent=v;a.lw=0}}
+      for(const e of card.querySelectorAll('.rl .t[data-st]'))if(+e.dataset.st)e.textContent=lap(Date.now()-e.dataset.st)}
     // the hand-offs: bend each tube between its hubs, run its meteor, stall it when blocked, light the ones of the hovered role
     let flying=0;for(const e of E.values())if(e.h0>=0&&!e.stall&&s-e.h0<e.dur)flying++;
     for(const e of E.values()){const a=A.get(e.fa),b=A.get(e.fb);if(!a||!b){e.m.visible=false;continue}e.m.visible=ik>=.5;shape(e,a.home,b.home);
@@ -1038,10 +1075,18 @@ function world(THREE,FX3){
     for(let i=FX.length-1;i>=0;i--){const f=FX[i],k=(s-f.t0)/f.dur;if(k>=1){S3.remove(f.o);if(f.own)f.o.geometry.dispose();f.o.material.dispose();FX.splice(i,1);continue}
       if(f.face)f.o.quaternion.copy(cam.quaternion);f.step(k)}
     labels();
-    if(comp){vig.uniforms.uT.value=s%10;comp.render()}else R.render(S3,cam);
-    // A GPU that cannot afford bloom (frames over 22 ms on average, over 60 frames) drops it.
-    if(comp&&mov&&dt){slow+=dt*1000;frames++;if(frames===60){if(slow/60>22)comp=null;slow=0;frames=0}}};
-  return{update,fx,close,active(on){if(WS.on===on)return;WS.on=on;if(on){last=0;wkick()}else if(WS.raf){cancelAnimationFrame(WS.raf);WS.raf=0}}}
+    if(useComp){vig.uniforms.uT.value=s%10;comp.render()}else R.render(S3,cam);
+    // Judge the cost of 60 animated frames (skipping the shader compile after start or resume): over 12 ms steps down, under 5 ms for 3 windows in a row steps up; each bounce back doubles the wait.
+    if(mov&&dt&&c0>warm){cSum+=performance.now()-c0;if(++cN===60){const avg=cSum/60;cSum=cN=0;
+      if(upAt>=0&&++upAt>upNeed)upAt=-1; // upAt counts windows since a step up (setTier does not reset it); a step down inside upNeed of it is a bounce
+      if(avg>12&&tier<TMAX){if(upAt>=0)upNeed=Math.min(24,upNeed*2);upAt=-1;setTier(tier+1)}
+      else if(avg<5&&tier>0){if(++okWin>=upNeed){upAt=0;setTier(tier-1)}}else if(avg>=5)okWin=0}}};
+  // A lost WebGL context stops the loop; if it comes back, re-upload what three.js does not (the glow texture, the composer targets) and draw; if not, the org chart takes over.
+  let lostT=0;
+  cv.addEventListener('webglcontextlost',e=>{e.preventDefault();WS.lost=true;if(WS.raf){cancelAnimationFrame(WS.raf);WS.raf=0}clearTimeout(lostT);lostT=setTimeout(w3fail,8000)});
+  cv.addEventListener('webglcontextrestored',()=>{clearTimeout(lostT);
+    try{if(R.getContext().isContextLost())throw 0;tex.needsUpdate=true;size();warm=performance.now()+2000;last=0;WS.lost=false;WS.frame(performance.now());wkick()}catch{w3fail()}});
+  return{update,fx,close,runs(l){RL=Array.isArray(l)?l:[];apply()},active(on){if(WS.on===on)return;WS.on=on;if(on){last=0;warm=performance.now()+2000;wkick()}else if(WS.raf){cancelAnimationFrame(WS.raf);WS.raf=0}}}
 }
 
 // ---- render ----
@@ -1219,7 +1264,7 @@ let started=false;
 function tick(){if(expired)return;load();setTimeout(tick,document.hidden?30000:2000)}
 document.addEventListener('visibilitychange',()=>{syncWorld();if(started&&!document.hidden&&!expired){load();fetchStats()}});
 // three.js is imported only when this browser has WebGL2; a failed import or context leaves the org chart. Bloom is optional: without it the world still draws.
-if(hasGL())Promise.all([import('/vendor/three.module.js'),import('/vendor/three-bloom.js').catch(()=>null)]).then(([m,fx])=>{try{W3=world(m,fx)}catch{W3=null}render()},()=>{});
+if(hasGL())Promise.all([import('/vendor/three.module.js'),import('/vendor/three-bloom.js').catch(()=>null)]).then(([m,fx])=>{try{W3=world(m,fx);if(S)W3.runs(S.agents)}catch{W3=null}render()},()=>{});
 ready.then(()=>{started=true;if(expired){render();renderCostTab();return}load();fetchStats();setTimeout(tick,2000)});
 setInterval(fetchStats,5000);
 </script>

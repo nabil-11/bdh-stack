@@ -3,7 +3,7 @@ name: release
 description: Release engineer. Use for CI, deploy and rollback scripts, environment variables, migrations at release time, and readiness checks before anything ships.
 tools: Read, Grep, Glob, Edit, Write, Bash
 model: sonnet
-effort: high
+effort: medium
 maxTurns: 50
 skills:
   - bdh-stack:project-context

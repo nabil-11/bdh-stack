@@ -20,7 +20,9 @@ Read what exists: manifests, docs, code and `git log`. If the concept is still u
 
 Do not ask what the repo already answers. If an older board exists at `.claude/bdh-stack/tasks.md`, carry its open tasks into `.bdh-stack/tasks.md`.
 
-If `~/.claude/bdh-stack/profiles/` holds a profile whose description matches this repo, or the user names one, use it as the base for `project.md`, and keep only the parts for this repo.
+Profiles are optional. They are markdown files in `~/.claude/bdh-stack/profiles/`, in your own home folder, outside the plugin. Each file starts with one line saying what kind of repo it fits, then holds starting facts in the same headings as `project.md`. If the folder does not exist or is empty, go on without one.
+
+A profile matches when its first line names the same kind of project, stack or audience as this repo. If more than one fits, or you are unsure, ask the user. If the user names a profile, use that one. Use it as the base for `project.md`, and keep only the parts for this repo. Never copy private details from a profile (names, emails, secrets) into `project.md` or any other file that gets committed.
 
 ## 2. Build the necessary team
 
@@ -68,20 +70,22 @@ Steps: <how it ships, and how to undo it>
 ```markdown
 # Team
 
-| Role | Agent | Why | When |
-| --- | --- | --- | --- |
-| <role> | <agent> | <reason> | <when> |
+| Role | Agent | Type | Why | When |
+| --- | --- | --- | --- | --- |
+| <role> | <agent> | <advisor or maker> | <reason> | <when> |
 
 Left out: <role>: <reason>
 ```
 
 For each agent from the search, write its brief as `/bdh-stack:hire` step 6 shows.
 
+Make sure the project's `.gitignore` has the line `.bdh-stack/handoff*.md`, so a handoff is never committed by accident. Add it if it is missing, and create `.gitignore` if there is none.
+
 If you cannot write these files, stop and tell the user why. Specialists need their briefs, so do not run them without one.
 
 ## 6. Listen first
 
-Run each `before start` specialist, one agent per specialist, with its brief, and wait for all of them. Ask for requirements the team can test. Then:
+Run each `before start` specialist, one agent per specialist, as `bdh-stack:advisor` or `bdh-stack:maker` by its `Type` in `team.md`, with its brief, and wait for all of them. Ask for requirements the team can test. Then:
 
 - Add the requirements to `## Rules` in `project.md`.
 - Tell the user what a real expert must still check.

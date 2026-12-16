@@ -6,7 +6,6 @@ Updated: 2026-12-16
 
 ## Sprint 2: Launch gates and the receipt
 Ships: a clean install that works, the planet proven in a real chat, a sprint cost for every run, `/bdh-stack:status`, and safer agent limits, in 0.12.0
-- [ ] S2-01 Clean install test from the public URL, then start, team and done on a fresh project — owner: qa — evidence: `README.md` Install, never run — blocked by: the repo going public
 - [ ] S2-02 Prove the planet window in a real VS Code chat: button, tabs, stats after a reply — owner: qa — evidence: only tested headless — blocked by: nothing
 - [x] S2-03 Confirm the minimum Claude Code version for hooks modules and put it in the README — owner: researcher — evidence: `README.md` Install — blocked by: nothing
 - [x] S2-04 Price imported history runs at list prices — owner: backend — evidence: `stats-model.js` historyRun — blocked by: nothing
@@ -22,8 +21,8 @@ Ships: `/bdh-stack:next` with an in-progress marker, short task lines, a fix-loo
 - [x] S3-03 Short task lines (200 chars) and team-lead reads only open sprint and backlog — owner: backend — evidence: `agents/team-lead.md` — blocked by: nothing
 - [x] S3-04 Cap fix loops at 2 rounds, then stop and ask the owner — owner: backend — evidence: `skills/team/SKILL.md` Check step — blocked by: nothing
 - [x] S3-05 Make done archive finished sprints and print the next `/bdh-stack:next` line — owner: backend — evidence: `skills/done/SKILL.md` — blocked by: S3-02
-- [ ] S3-06 Set release and team-lead effort to medium, after the owner approves — owner: backend — evidence: `agents/release.md`, `agents/team-lead.md` — blocked by: nothing
-- [ ] S3-07 Re-run .bdh-stack/measure/base.mjs on runs after 0.15.0 (20+ single-task backend runs, no batched or 4h+ runs) and compare — owner: researcher — evidence: S3-01 — blocked by: nothing
+- [x] S3-06 Set release and team-lead effort to medium, after the owner approves — owner: backend — evidence: `agents/release.md`, `agents/team-lead.md` — blocked by: nothing
+- [~] S3-07 Re-run .bdh-stack/measure/base.mjs on runs after 0.15.0 (20+ single-task backend runs, no batched or 4h+ runs) and compare — owner: researcher — evidence: S3-01 — blocked by: nothing
 - [x] S3-08 (superseded by S4) Neural pipeline view as the main tab — owner: designer — evidence: `planet.html` — blocked by: nothing
 - [x] S3-10 (superseded by S4) AI core and circuit bus views — owner: designer — evidence: prototype artifact — blocked by: S3-08
 - [x] S3-09 (superseded by S4) Test the neural pipeline view — owner: qa — evidence: `tests/` — blocked by: S3-08, S3-10
@@ -65,15 +64,19 @@ Ships: a three.js planet with bloom on the Team tab, Workflow and Bus back as vi
 - [x] S6-06 Tests: vendor files, fonts, unique ids, five tabs; browser check at 440 and 1400 px — owner: qa — evidence: `tests/planet-page.test.js` — blocked by: S6-04, S6-05
 
 ## Backlog
-- [ ] Decide whether to drop unshown stats.json fields in 0.19 — owner: ceo — evidence: `stats-model.js:260-269` — blocked by: nothing
-- [ ] Test uncovered paths: private profile, done closing a sprint, hire step 6, note after /clear — owner: qa — evidence: 0 real runs of start or hire — blocked by: nothing
-- [ ] Check whether qa edits only test files — owner: security — evidence: `agents/qa.md:4` allows Edit and Write — blocked by: nothing
-- [ ] Find out why researcher ran on Haiku in 2 runs — owner: researcher — evidence: `agents/researcher.md`, transcripts — blocked by: nothing
-- [ ] Flip the repo to public on GitHub — owner: ceo — evidence: owner-only action — blocked by: nothing
-- [ ] Hold the LinkedIn posts until others can install the repo — owner: commercial — evidence: repo private at last check — blocked by: the clean install test
-- [ ] Check turn.step effort, $.agent.list() usage and $.store totals in a real session — owner: researcher — evidence: `register.tsx` — blocked by: nothing
+- [x] Save the specialist type (advisor/maker) in team.md and the brief template — owner: backend — evidence: start/SKILL.md:71,84, hire/SKILL.md:160-167 — blocked by: nothing
+- [x] hire: define the team.md row format, re-run rule and a safe <role> file name — owner: backend — evidence: hire/SKILL.md:157 — blocked by: nothing
+- [x] start: define the private profile format and keep private details out of project.md — owner: backend — evidence: start/SKILL.md:23 — blocked by: nothing
+- [x] done: archive.md header, what "no open tasks" means, no next sprint, handoff expiry — owner: backend — evidence: done/SKILL.md:187-191 — blocked by: nothing
+- [x] Review handoff.md injection on /clear from a cloned repo's .bdh-stack/ — owner: security — evidence: restore-handoff.js — blocked by: nothing — fixed: restore-handoff.js checks + frame, gitignore step
+- [ ] Optional PreToolUse guard so qa can Edit/Write only tests — owner: backend — evidence: hooks/hooks.json has SessionStart only — blocked by: owner decision
+- [x] Check Sprint 8 in a real browser: tier steps, context loss and restore with a running agent, satellites, reduced motion — owner: qa — evidence: tests are source-only — blocked by: nothing — passed: headless Chromium, 7 screenshots
+- [x] Decide whether to drop unshown stats.json fields in 0.19 — owner: ceo — evidence: `stats-model.js:260-269` — blocked by: nothing — decided: keep all, revisit past 100 KB
+- [x] Test uncovered paths: private profile, done closing a sprint, hire step 6, note after /clear — owner: qa — evidence: 0 real runs of start or hire — blocked by: nothing — code paths tested; skill gaps listed below
+- [x] Check whether qa edits only test files — owner: security — evidence: `agents/qa.md:4` allows Edit and Write — blocked by: nothing — no breach found; rule added to qa.md
+- [x] Check turn.step effort, $.agent.list() usage and $.store totals in a real session — owner: researcher — evidence: `register.tsx` — blocked by: nothing — confirmed; agent.list fields are undocumented
 - [ ] Test the planet window opening on macOS and Linux — owner: qa — evidence: `plugins/bdh-stack/scripts/planet.js` browser commands are only unit-tested — blocked by: nothing
-- [ ] Link a T-label blocker across groups like title phrases, or document it — owner: backend — evidence: `board-model.js` link() — blocked by: nothing
+- [x] Link a T-label blocker across groups like title phrases, or document it — owner: backend — evidence: `board-model.js` link() — blocked by: nothing — already done since 0.18.0
 
 ## Sprint 7: The command globe
 Ships: a clearer 3D Team screen (stages as sectors of the planet, roles on its face, hand-offs as meteor lines, one gold next ring), in 0.20.0
