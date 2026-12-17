@@ -1,0 +1,100 @@
+'use strict';
+// planet.html CEO tab: the verdict and its reasons, the pace from the board's changes, the finish date, what needs a decision, the sprint cards.
+const test = require('node:test');
+const assert = require('node:assert');
+const fs = require('fs');
+const path = require('path');
+
+const html = fs.readFileSync(path.join(__dirname, '..', 'plugins', 'bdh-stack', 'scripts', 'planet.html'), 'utf8').replace(/\r\n/g, '\n');
+const between = (from, to, what) => {
+  const a = html.indexOf(from); assert.ok(a >= 0, 'not found in planet.html: ' + what);
+  const b = html.indexOf(to, a); assert.ok(b > a, 'end not found in planet.html: ' + what);
+  return html.slice(a, b);
+};
+const lineOf = (from, what) => { const a = html.indexOf(from); assert.ok(a >= 0, what); return html.slice(a, html.indexOf('\n', a)); };
+const SRC = [
+  between('const esc=s=>', 'const NARROW=', 'helpers'),
+  between('let T=[],GR=[]', '// ---- header ----', 'board data'),
+  lineOf('const num=v=>', 'num'),
+  between('// ---- CEO tab', 'function ceoDonut', 'ceo model'),
+].join('\n').replace("let PICK='';try{PICK=localStorage.getItem('bdh-planet-sprint')||''}catch{}", "let PICK='';");
+
+const NOW = new Date(2026, 11, 17, 15, 0).getTime(), DAY = 864e5;
+function load({ tasks, groups, changes = null, agents = null }) {
+  const h = new Function('NOW', `let S=null,CHG=null;${SRC}
+    return {build,ceoModel,set:(c,a)=>{CHG=c;S=a}};`)(NOW);
+  h.build({ project: 'demo', tasks: tasks.map((t, i) => ({ id: i + 1, title: `${t.l} ${t.t || 'Task'}`, owner: t.o || 'backend', status: t.st || (t.by ? 'blocked' : 'ready'), doing: !!t.doing,
+    deps: t.deps || [], group: t.g || 'Sprint 1', label: t.l.toLowerCase(), blockedBy: t.by || '' })), groups: groups || [{ name: 'Sprint 1', kind: 'sprint' }] });
+  h.set(changes && { changes, history: true }, agents && { available: true, agents, allTime: { costUsd: 12, runs: 6 } });
+  return h.ceoModel(NOW);
+}
+const done = (label, daysAgo) => ({ at: NOW - daysAgo * DAY, kind: 'status', label, title: label, owner: 'backend', from: 'doing', to: 'done', source: 'git' });
+
+test('on track: work in progress, little blocked; the pace gives a finish date', () => {
+  const m = load({
+    tasks: [{ l: 'A-1', st: 'done' }, { l: 'A-2', st: 'done' }, { l: 'A-3', doing: true }, { l: 'A-4' }, { l: 'A-5' }, { l: 'A-6' }],
+    changes: [done('A-1', 0), done('A-1', 0), done('A-2', 2), done('A-9', 30)],
+  });
+  assert.equal(m.v, 'ok');
+  assert.equal(m.pct, 33);
+  assert.deepEqual(m.days.map(d => d.n), [0, 0, 0, 0, 1, 0, 1], 'a task counts once a day; older changes stay out');
+  assert.equal(m.week, 2);
+  assert.equal(m.today, 1);
+  assert.equal(m.eta, NOW + Math.ceil(4 / (2 / 7)) * DAY);
+  assert.match(m.why[0], /1 task in progress, none blocked/);
+});
+
+test('stuck when every open task is blocked; at risk when a quarter is blocked or nothing finished this week', () => {
+  const stuck = load({ tasks: [{ l: 'A-1', st: 'done' }, { l: 'A-2', by: 'legal sign-off' }, { l: 'A-3', by: 'A-2' }] });
+  assert.equal(stuck.v, 'stuck');
+  assert.match(stuck.why[0], /All 2 open tasks are blocked/);
+  const risk = load({ tasks: [{ l: 'A-1', doing: true }, { l: 'A-2', by: 'budget' }, { l: 'A-3' }], changes: [done('A-0', 20)] });
+  assert.equal(risk.v, 'risk');
+  assert.ok(risk.why.some(w => /1 of 3 open tasks are blocked/.test(w)));
+  assert.ok(risk.why.some(w => /Nothing was finished in the last 7 days/.test(w)));
+  assert.equal(risk.eta, null, 'no pace, no finish date');
+});
+
+test('waiting to start when tasks are ready but nobody works; done when every task is', () => {
+  const idle = load({ tasks: [{ l: 'A-1' }, { l: 'A-2' }], agents: [] });
+  assert.equal(idle.v, 'idle');
+  assert.match(idle.why.join(' '), /2 tasks are ready, but nobody is working/);
+  const live = load({ tasks: [{ l: 'A-1' }], agents: [{ id: 'x', role: 'backend', description: 'A-1 build', startTime: NOW - 60000, endTime: null, source: 'live' }] });
+  assert.equal(live.v, 'ok', 'a running agent counts as work');
+  assert.equal(live.running.length, 1);
+  const fin = load({ tasks: [{ l: 'A-1', st: 'done' }] });
+  assert.equal(fin.v, 'done');
+  assert.equal(load({ tasks: [] }).v, 'none');
+});
+
+test('needs a decision: the CEO\'s own tasks first, then blocked (outside blockers first), then tasks with no owner', () => {
+  const m = load({ tasks: [
+    { l: 'A-1', doing: true }, { l: 'A-2', by: 'A-1', deps: [1] }, { l: 'A-3', by: 'legal sign-off' }, { l: 'A-4', o: 'ceo' }, { l: 'A-5', o: 'unassigned' },
+  ] });
+  assert.deepEqual(m.dec.map(d => d.x.lab), ['a-4', 'a-3', 'a-2', 'a-5']);
+  assert.equal(m.dec[0].why, 'yours to decide');
+  assert.match(m.dec[1].why, /waits on legal sign-off/);
+  assert.ok(m.why.some(w => /1 task waits on you/.test(w)));
+  assert.ok(m.why.some(w => /1 open task has no owner/.test(w)));
+  assert.equal(m.v, 'risk');
+});
+
+test('sprint cards: the one on the planet first, then open ones after it, then finished ones; four at most', () => {
+  const groups = ['Sprint 1', 'Sprint 2', 'Sprint 3', 'Sprint 4', 'Sprint 5'].map(name => ({ name, kind: 'sprint' }));
+  const m = load({ groups, tasks: [
+    { l: 'S1-1', g: 'Sprint 1', st: 'done' }, { l: 'S2-1', g: 'Sprint 2', st: 'done' }, { l: 'S3-1', g: 'Sprint 3', doing: true },
+    { l: 'S4-1', g: 'Sprint 4' }, { l: 'S5-1', g: 'Sprint 5' },
+  ] });
+  assert.deepEqual(m.cards.map(c => c.name), ['Sprint 3', 'Sprint 4', 'Sprint 5', 'Sprint 2']);
+  assert.ok(m.cards[0].cur);
+  assert.deepEqual(m.cards.map(c => c.st), ['doing', 'todo', 'todo', 'done']);
+  assert.equal(m.perTask, null, 'no stats, no cost a task');
+});
+
+test('CEO is the first tab, key 1, and the 3D world moves into its centre', () => {
+  assert.match(html, /id="t-ceo"[^>]*aria-keyshortcuts="1"/);
+  assert.match(html, /<section role="tabpanel" id="p-ceo"/);
+  assert.match(html, /let tab='ceo'/);
+  assert.match(html, /home=inCeo\?\$\('cc'\):\$\('p-team'\)/);
+  assert.match(html, /W3\.active\(show&&\(tab==='team'\|\|inCeo\)/);
+});

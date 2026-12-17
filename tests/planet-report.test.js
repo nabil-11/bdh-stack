@@ -114,9 +114,9 @@ test('markdown: headings, tables with pipes escaped, needs attention', () => {
   assert.match(md, /- Done: 43% \(3 of 7 tasks\)/);
 });
 
-test('Report is the sixth tab and keeps the 3D Team tab first', () => {
-  assert.match(html, /id="t-report"[^>]*aria-keyshortcuts="6"/);
-  assert.match(html, /TABS=\['team','flow','bus','tasks','cost','report','timeline'\]/);
+test('Report is the seventh tab, after the CEO and 3D Team tabs', () => {
+  assert.match(html, /id="t-report"[^>]*aria-keyshortcuts="7"/);
+  assert.match(html, /TABS=\['ceo','team','flow','bus','tasks','cost','report','timeline'\]/);
   assert.match(html, /DRAWER_TABS=\['flow','bus','report','timeline'\]/);
 });
 

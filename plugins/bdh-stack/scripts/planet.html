@@ -508,6 +508,99 @@ kbd{font:500 11px var(--mono);padding:1px 6px;border-radius:6px;border:1px solid
 .wcard ol{display:grid;gap:4px;font-size:12.5px}
 .wcard li{display:flex;gap:6px;align-items:center}.wcard li span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 
+/* ceo: the whole project round the planet, for the owner. Always a dark space deck, like the world, in either theme. */
+.ceo{--bg:#070A10;--card2:rgba(34,46,70,.55);--line:rgba(120,160,220,.14);--line2:rgba(120,200,255,.28);--ink:#E8EEF8;--ink2:#B4BFD4;--mute:#8392AB;--acc:#38D6F5;--acc2:#8B7CFF;
+  --doing:#7AA2FF;--ready:#4ADE80;--blocked:#FF6B7A;--done:#7F8AA0;--warn:#FBBF24;--solid:#0E1420;--onacc:#04141A;
+  position:relative;width:100vw;margin:-12px 0 0 calc(50% - 50vw);padding:14px clamp(10px,2vw,22px) 22px;color:var(--ink);display:grid;gap:12px;
+  background:radial-gradient(70% 60% at 50% 40%,#0d1c3c 0%,#071024 45%,#03050b 80%,#020308 100%)}
+.cp{position:relative;background:linear-gradient(160deg,rgba(14,22,40,.86),rgba(7,11,22,.74));border:1px solid rgba(120,200,255,.2);border-radius:16px;padding:14px 16px;backdrop-filter:blur(10px);min-width:0}
+.cp::before,.cp::after{content:"";position:absolute;width:9px;height:9px;border:1.5px solid var(--acc);opacity:.6;pointer-events:none}
+.cp::before{left:-1px;top:-1px;border-right:0;border-bottom:0;border-radius:8px 0 0 0}.cp::after{right:-1px;bottom:-1px;border-left:0;border-top:0;border-radius:0 0 8px 0}
+.cp h2{margin:0 0 10px;font:600 14px/1.2 var(--disp);letter-spacing:.01em;display:flex;align-items:center;gap:8px}.cp h2 .x{margin-left:auto;font:500 11px var(--mono);color:var(--mute)}
+.cp .none{color:var(--mute);font-size:12.5px;margin:0}
+.ckpis{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px}
+.ck{--kc:var(--acc);display:grid;grid-template-columns:auto 1fr;align-items:center;column-gap:12px;padding:12px 14px}
+.ck .ki{grid-row:1/span 2;display:grid;place-items:center;width:44px;height:44px;border-radius:50%;color:var(--kc);background:color-mix(in srgb,var(--kc) 14%,transparent);box-shadow:0 0 18px color-mix(in srgb,var(--kc) 40%,transparent),inset 0 0 0 1.5px var(--kc)}
+.ck .ki .ico{width:20px;height:20px}
+.ck b{font:600 28px/1 var(--disp);font-variant-numeric:tabular-nums;color:#f2f8ff;text-shadow:0 0 14px color-mix(in srgb,var(--kc) 45%,transparent)}
+.ck>span:last-child{font-size:12px;color:var(--ink2);display:flex;gap:6px;align-items:baseline;flex-wrap:wrap}.ck em{font:normal 500 11px var(--mono);color:var(--kc)}
+.ck.k-doing{--kc:var(--warn)}.ck.k-done{--kc:var(--ready)}.ck.k-blocked{--kc:var(--blocked)}.ck.k-pct{--kc:var(--acc2)}
+.ck.k-blocked.zero{--kc:var(--done)}
+.cmid{display:grid;grid-template-columns:minmax(230px,290px) minmax(0,1fr) minmax(250px,320px);gap:12px;min-height:clamp(440px,62vh,720px)}
+.cside{display:grid;gap:12px;align-content:start;min-width:0}
+.cv{--vc:var(--ready)}.cv.v-risk,.cv.v-idle{--vc:var(--warn)}.cv.v-stuck{--vc:var(--blocked)}.cv.v-done{--vc:var(--acc)}.cv.v-none{--vc:var(--mute)}
+.cv .vh{display:flex;align-items:center;gap:10px;margin:0;font:600 22px/1.1 var(--disp);color:var(--vc);text-shadow:0 0 16px color-mix(in srgb,var(--vc) 50%,transparent)}
+.cv .vh i{width:12px;height:12px;border-radius:50%;background:var(--vc);box-shadow:0 0 12px var(--vc);flex:none}
+.cv ul{margin:10px 0 0;padding:0;list-style:none;display:grid;gap:6px;font-size:12.5px;color:var(--ink2)}.cv li{display:flex;gap:7px}.cv li::before{content:"›";color:var(--vc)}
+.cv .eta{margin:10px 0 0;padding-top:10px;border-top:1px solid var(--line);font-size:12.5px;color:var(--ink2)}.cv .eta b{color:var(--ink);font-family:var(--mono);font-weight:500}
+.cdo{display:grid;grid-template-columns:auto 1fr;gap:14px;align-items:center}
+.cdo svg{width:112px;height:112px}.cdo .dt{font:600 22px var(--disp);fill:#f2f8ff}.cdo .ds{font:500 9px var(--font);fill:var(--mute);letter-spacing:.12em}
+.cdo ul{margin:0;padding:0;list-style:none;display:grid;gap:7px;font-size:12.5px}.cdo li{display:grid;grid-template-columns:auto 1fr auto;gap:7px;align-items:center}
+.cdo li i{width:10px;height:10px;border-radius:50%;background:var(--c)}.cdo li b{font:500 12px var(--mono);color:var(--ink2)}
+.ccen{position:relative;min-width:0;border-radius:18px;overflow:hidden;isolation:isolate;min-height:420px}
+.ccen .world{position:absolute;inset:0 0 66px 0;width:auto;height:auto;margin:0;border:0;background:transparent;-webkit-mask-image:radial-gradient(80% 78% at 50% 46%,#000 62%,transparent 100%);mask-image:radial-gradient(80% 78% at 50% 46%,#000 62%,transparent 100%)}
+.ccen .world .whud,.ccen .world .lg,.ccen .world .whint,.ccen .world #wview{display:none}
+.ccen .world .wtools{top:auto;bottom:8px;right:10px}
+.cov{position:absolute;inset:0;z-index:5;pointer-events:none}
+.corb{position:absolute;left:50%;top:44%;translate:-50% -50%;width:min(52%,300px);aspect-ratio:1;border-radius:50%;display:grid;place-items:center;
+  background:radial-gradient(circle at 35% 30%,rgba(56,214,245,.35),rgba(8,20,48,.9) 60%),conic-gradient(var(--acc) calc(var(--p)*1%),rgba(120,160,220,.15) 0);box-shadow:0 0 60px rgba(56,214,245,.35),inset 0 0 40px rgba(139,124,255,.3)}
+.corb b{font:600 44px var(--disp);text-shadow:0 0 18px rgba(56,214,245,.7)}
+.cln{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.cln path{fill:none;stroke:rgba(120,200,255,.45);stroke-width:1.2;stroke-dasharray:3 4}
+.cln path.on{stroke:var(--acc);stroke-dasharray:none;filter:drop-shadow(0 0 4px var(--acc))}
+.csp{--sc:var(--acc);position:absolute;width:min(200px,27%);pointer-events:auto;display:grid;grid-template-columns:auto 1fr;column-gap:10px;row-gap:2px;align-items:center;text-align:left;cursor:pointer;color:var(--ink);font:inherit;
+  padding:10px 12px;background:linear-gradient(135deg,rgba(14,22,40,.9),rgba(8,12,24,.8));border:1px solid color-mix(in srgb,var(--sc) 45%,transparent);border-radius:12px;
+  box-shadow:0 0 22px color-mix(in srgb,var(--sc) 22%,transparent);backdrop-filter:blur(8px);transition:box-shadow .2s,border-color .2s,translate .2s}
+.csp:hover,.csp:focus-visible{border-color:var(--sc);box-shadow:0 0 28px color-mix(in srgb,var(--sc) 45%,transparent);outline:none;translate:0 -2px}
+.csp.on{border-color:var(--sc);box-shadow:0 0 30px color-mix(in srgb,var(--sc) 50%,transparent)}
+.csp .si{grid-row:1/span 4;display:grid;place-items:center;width:34px;height:34px;border-radius:50%;color:var(--sc);background:color-mix(in srgb,var(--sc) 16%,transparent);box-shadow:inset 0 0 0 1.5px var(--sc)}
+.csp b{font:600 13.5px/1.2 var(--disp);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.csp>span:not(.si):not(.tr){font:500 11px var(--mono);color:var(--ink2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.csp .tr{grid-column:2;height:4px;border-radius:4px;background:rgba(120,160,220,.18);overflow:hidden;margin-top:4px}.csp .tr i{display:block;height:100%;background:var(--sc);box-shadow:0 0 8px var(--sc)}
+.csp.s-done{--sc:var(--ready)}.csp.s-blocked{--sc:var(--blocked)}.csp.s-doing{--sc:var(--warn)}.csp.s-todo{--sc:var(--acc2)}
+.csp.p0{left:2.5%;top:5%}.csp.p1{right:2.5%;top:5%}.csp.p2{left:2.5%;top:66%}.csp.p3{right:2.5%;top:66%}
+.cpipe{position:absolute;left:50%;bottom:10px;translate:-50% 0;z-index:6;display:flex;align-items:center;gap:6px;pointer-events:auto;padding:8px 14px;border-radius:99px;white-space:nowrap;
+  background:linear-gradient(90deg,rgba(7,11,24,.82),rgba(14,22,40,.88),rgba(7,11,24,.82));border:1px solid rgba(120,200,255,.25);box-shadow:0 0 40px rgba(56,214,245,.18);backdrop-filter:blur(8px)}
+.cpipe button{--pc:var(--acc);display:flex;align-items:center;gap:8px;background:none;border:0;color:var(--ink);font:inherit;cursor:pointer;padding:4px 8px;border-radius:99px}
+.cpipe button:hover,.cpipe button:focus-visible{background:color-mix(in srgb,var(--pc) 14%,transparent);outline:none}
+.cpipe .pd{display:grid;place-items:center;width:30px;height:30px;border-radius:50%;color:var(--pc);background:color-mix(in srgb,var(--pc) 16%,transparent);box-shadow:0 0 14px color-mix(in srgb,var(--pc) 45%,transparent),inset 0 0 0 1.5px var(--pc)}
+.cpipe .pd .ico{width:15px;height:15px}
+.cpipe .pl{display:grid;text-align:left;line-height:1.15}.cpipe .pl small{font-size:10.5px;color:var(--ink2);letter-spacing:.06em;text-transform:uppercase}.cpipe .pl b{font:600 16px var(--disp);color:var(--pc)}
+.cpipe .ar{color:var(--mute);font-size:14px}
+.cpipe .s-blocked{--pc:var(--blocked)}.cpipe .s-todo{--pc:var(--acc2)}.cpipe .s-doing{--pc:var(--warn)}.cpipe .s-done{--pc:var(--ready)}
+.cag ul{margin:0;padding:0;list-style:none;display:grid;gap:8px}
+.cag li{display:grid;grid-template-columns:auto minmax(0,1fr);column-gap:10px;align-items:center;padding:9px 10px;border-radius:12px;background:rgba(120,160,220,.06);border:1px solid var(--line)}
+.cag li .av{grid-row:1/span 3;width:34px;height:34px;font-size:12px;box-shadow:0 0 14px rgba(56,214,245,.35)}
+.cag li b{font:600 13px var(--disp);display:flex;gap:6px;align-items:baseline}.cag li b em{margin-left:auto;font:normal 500 10.5px var(--mono);color:var(--acc)}
+.cag li>span:not(.av):not(.bar){font-size:11.5px;color:var(--ink2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cag .bar{height:3px;border-radius:3px;background:rgba(120,160,220,.16);overflow:hidden;margin-top:5px}.cag .bar i{display:block;height:100%;width:40%;background:linear-gradient(90deg,transparent,var(--acc),transparent);animation:cgo 1.6s linear infinite}
+.cag li.off{opacity:.7}.cag li.off .bar i{animation:none;width:100%;background:var(--done)}
+@keyframes cgo{from{translate:-100% 0}to{translate:250% 0}}
+@keyframes cpulse{50%{opacity:.35}}
+.clive{display:inline-flex;align-items:center;gap:5px;margin-left:auto;padding:2px 9px;border-radius:99px;font:600 11px var(--font);color:var(--ready);background:rgba(74,222,128,.12);border:1px solid rgba(74,222,128,.35)}
+.clive i{width:7px;height:7px;border-radius:50%;background:currentColor;box-shadow:0 0 8px currentColor;animation:cpulse 1.6s ease-in-out infinite}.clive.off{color:var(--mute);background:transparent;border-color:var(--line)}.clive.off i{animation:none}
+.csd dl{display:grid;grid-template-columns:1fr auto;gap:6px 12px;margin:0;font-size:12.5px}.csd dt{color:var(--ink2)}.csd dd{margin:0;font:500 12.5px var(--mono);text-align:right}
+.csd .big{font:600 26px/1 var(--disp);color:#f2f8ff;margin:0 0 10px}.csd .big small{font:500 11px var(--font);color:var(--mute);margin-left:6px}
+.cbot{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.cdl{margin:0;padding:0;list-style:none;display:grid;gap:4px}
+.cdl li{display:grid;grid-template-columns:auto auto minmax(0,1fr);gap:2px 9px;align-items:center;padding:7px 8px;border-radius:10px;cursor:pointer;font-size:12.5px}
+.cdl li:hover,.cdl li:focus-visible{background:rgba(120,160,220,.08);outline:none}
+.cdl li i{width:9px;height:9px;border-radius:50%;background:var(--c,var(--acc));box-shadow:0 0 8px var(--c,var(--acc))}
+.cdl li b{font:600 12px var(--mono)}.cdl li span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.cdl li small{grid-column:3;color:var(--mute);font-size:11.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cvel svg{width:100%;height:auto;max-height:130px;display:block;overflow:visible}
+.cvel .gl{stroke:rgba(120,160,220,.12)}.cvel .ln{fill:none;stroke:var(--acc);stroke-width:2;filter:drop-shadow(0 0 4px var(--acc))}.cvel .ar{fill:url(#cvg)}
+.cvel .pt{fill:var(--bg);stroke:var(--acc);stroke-width:2}.cvel text{font:500 10px var(--font);fill:var(--mute)}.cvel .vl{fill:var(--ink);font-family:var(--mono)}
+.cvel p{margin:6px 0 0;font-size:12px;color:var(--ink2)}
+.cact{margin:0;padding:0;list-style:none;display:grid;gap:6px}
+.cact li{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:9px;align-items:center;font-size:12.5px}
+.cact li .ai{display:grid;place-items:center;width:22px;height:22px;border-radius:50%;color:var(--c);background:color-mix(in srgb,var(--c) 16%,transparent)}.cact li .ai .ico{width:12px;height:12px}
+.cact li span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.cact li small{color:var(--mute);font:500 11px var(--mono);white-space:nowrap}
+.cact .k-added{--c:var(--acc)}.cact .k-done{--c:var(--ready)}.cact .k-doing{--c:var(--warn)}.cact .k-todo{--c:var(--acc2)}.cact .k-removed{--c:var(--blocked)}.cact .k-owner,.cact .k-renamed{--c:var(--acc2)}
+@media (max-width:1180px){.cmid{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.ccen{grid-column:1/-1;grid-row:1;min-height:440px}.ckpis{grid-template-columns:repeat(3,minmax(0,1fr))}.cbot{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.cbot>:last-child{grid-column:1/-1}}
+@media (max-width:719px){.ceo{padding:10px 10px 90px}.cmid,.cbot{grid-template-columns:minmax(0,1fr)}.ckpis{grid-template-columns:repeat(2,minmax(0,1fr))}.ckpis>:last-child{grid-column:1/-1}.ck b{font-size:22px}.ck .ki{width:34px;height:34px}
+  .ccen{min-height:360px}.csp{width:44%}.csp.p2,.csp.p3{display:none}.cpipe{gap:0;padding:6px 8px}.cpipe .pl small{display:none}.cpipe .ar{display:none}}
+@media (prefers-reduced-motion:reduce){.cag .bar i,.clive i{animation:none}.csp{transition:none}}
+
 /* report: the project in numbers; tables scroll sideways when narrow */
 .rtw{overflow-x:auto;padding:4px 8px}
 .rtab{width:100%;border-collapse:collapse;font-size:13px}
@@ -596,6 +689,7 @@ kbd{font:500 11px var(--mono);padding:1px 6px;border-radius:6px;border:1px solid
   <symbol id="i-reset" viewBox="0 0 16 16"><circle cx="8" cy="8" r="5.2" fill="none" stroke="currentColor" stroke-width="1.6"/><circle cx="8" cy="8" r="1.6" fill="currentColor"/><path d="M8 1v2.4M8 12.6V15M1 8h2.4M12.6 8H15" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></symbol>
   <symbol id="i-search" viewBox="0 0 16 16"><circle cx="7" cy="7" r="4.6" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M10.4 10.4L14 14" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
   <symbol id="i-x" viewBox="0 0 16 16"><path d="M4 4l8 8M12 4l-8 8" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
+  <symbol id="ti-ceo" viewBox="0 0 24 24"><path d="M3 20.5h18" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/><path d="M5 17V11M10 17V7M15 17v-4M20 17V4" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/><circle cx="20" cy="4" r="1.6" fill="currentColor"/></symbol>
   <symbol id="ti-team" viewBox="0 0 24 24"><circle cx="12" cy="12" r="5.5" fill="none" stroke="currentColor" stroke-width="1.6"/><ellipse cx="12" cy="12" rx="10.5" ry="3.6" fill="none" stroke="currentColor" stroke-width="1.6" transform="rotate(-20 12 12)"/><circle cx="20.2" cy="8.6" r="1.4" fill="currentColor"/></symbol>
   <symbol id="ti-flow" viewBox="0 0 24 24"><rect x="2" y="9.5" width="5" height="5" rx="1.3" fill="none" stroke="currentColor" stroke-width="1.6"/><rect x="17" y="3" width="5" height="5" rx="1.3" fill="none" stroke="currentColor" stroke-width="1.6"/><rect x="17" y="16" width="5" height="5" rx="1.3" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M7 12h4c1.5 0 2-1 2-2.5V7.5C13 6 13.6 5.5 15 5.5h2M11 12c1.5 0 2 1 2 2.5v1c0 1.5.6 2 2 2h2" fill="none" stroke="currentColor" stroke-width="1.6"/></symbol>
   <symbol id="ti-bus" viewBox="0 0 24 24"><path d="M2 6h6l2 3h12M2 18h6l2-3h12M4 6v12" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/><rect x="13" y="7" width="6" height="4" rx="1" fill="currentColor"/><circle cx="4" cy="12" r="1.6" fill="currentColor"/></symbol>
@@ -612,13 +706,14 @@ kbd{font:500 11px var(--mono);padding:1px 6px;border-radius:6px;border:1px solid
 </header>
 <p class="lost" id="lost" role="status">Can't reach the board. Trying again.</p>
 <nav aria-label="Views"><div class="rail" role="tablist" aria-label="Views">
-  <button role="tab" id="t-team" aria-controls="p-team" aria-keyshortcuts="1"><svg class="ti" aria-hidden="true"><use href="#ti-team"/></svg><span>Team</span></button>
-  <button role="tab" id="t-flow" aria-controls="p-flow" aria-keyshortcuts="2"><svg class="ti" aria-hidden="true"><use href="#ti-flow"/></svg><span>Workflow</span></button>
-  <button role="tab" id="t-bus" aria-controls="p-bus" aria-keyshortcuts="3"><svg class="ti" aria-hidden="true"><use href="#ti-bus"/></svg><span>Bus</span></button>
-  <button role="tab" id="t-tasks" aria-controls="p-tasks" aria-keyshortcuts="4"><svg class="ti" aria-hidden="true"><use href="#ti-tasks"/></svg><span>Tasks</span></button>
-  <button role="tab" id="t-cost" aria-controls="p-cost" aria-keyshortcuts="5"><svg class="ti" aria-hidden="true"><use href="#ti-cost"/></svg><span>Cost</span></button>
-  <button role="tab" id="t-report" aria-controls="p-report" aria-keyshortcuts="6"><svg class="ti" aria-hidden="true"><use href="#ti-report"/></svg><span>Report</span></button>
-  <button role="tab" id="t-timeline" aria-controls="p-timeline" aria-keyshortcuts="7"><svg class="ti" aria-hidden="true"><use href="#ti-timeline"/></svg><span>Timeline</span></button>
+  <button role="tab" id="t-ceo" aria-controls="p-ceo" aria-keyshortcuts="1"><svg class="ti" aria-hidden="true"><use href="#ti-ceo"/></svg><span>CEO</span></button>
+  <button role="tab" id="t-team" aria-controls="p-team" aria-keyshortcuts="2"><svg class="ti" aria-hidden="true"><use href="#ti-team"/></svg><span>Team</span></button>
+  <button role="tab" id="t-flow" aria-controls="p-flow" aria-keyshortcuts="3"><svg class="ti" aria-hidden="true"><use href="#ti-flow"/></svg><span>Workflow</span></button>
+  <button role="tab" id="t-bus" aria-controls="p-bus" aria-keyshortcuts="4"><svg class="ti" aria-hidden="true"><use href="#ti-bus"/></svg><span>Bus</span></button>
+  <button role="tab" id="t-tasks" aria-controls="p-tasks" aria-keyshortcuts="5"><svg class="ti" aria-hidden="true"><use href="#ti-tasks"/></svg><span>Tasks</span></button>
+  <button role="tab" id="t-cost" aria-controls="p-cost" aria-keyshortcuts="6"><svg class="ti" aria-hidden="true"><use href="#ti-cost"/></svg><span>Cost</span></button>
+  <button role="tab" id="t-report" aria-controls="p-report" aria-keyshortcuts="7"><svg class="ti" aria-hidden="true"><use href="#ti-report"/></svg><span>Report</span></button>
+  <button role="tab" id="t-timeline" aria-controls="p-timeline" aria-keyshortcuts="8"><svg class="ti" aria-hidden="true"><use href="#ti-timeline"/></svg><span>Timeline</span></button>
 </div></nav>
 <div class="fbar" id="fbar" role="group" aria-label="Filter tasks (press f)" hidden>
   <button class="fc" type="button" data-st="" aria-pressed="true">All<span class="fcn">0</span></button>
@@ -631,6 +726,17 @@ kbd{font:500 11px var(--mono);padding:1px 6px;border-radius:6px;border:1px solid
   <span class="sr" id="fsum" role="status"></span>
 </div>
 <main>
+  <section role="tabpanel" id="p-ceo" aria-labelledby="t-ceo" tabindex="-1">
+    <div class="ceo" id="ceo">
+      <div class="ckpis" id="ck" role="group" aria-label="The project in five numbers"></div>
+      <div class="cmid">
+        <div class="cside" id="cl"></div>
+        <div class="ccen" id="cc" role="group" aria-label="The planet: the sprint on screen, its sprints round it"><div class="cov" id="cov"></div></div>
+        <div class="cside" id="cr"></div>
+      </div>
+      <div class="cbot" id="cb"></div>
+    </div>
+  </section>
   <section role="tabpanel" id="p-team" aria-labelledby="t-team" tabindex="-1">
     <div class="world" id="world" role="group" aria-label="3D team map" hidden>
       <canvas id="wcv" aria-hidden="true"></canvas>
@@ -704,9 +810,9 @@ async function write(path,body){
 
 // ---- board data ----
 let T=[],GR=[],B={missing:false,writable:false,project:''},byId=new Map(),loaded=false,lastText='',busy=false,down=false;
-let tab='team',editId=0,addG='',pending=null,SEL=0;const openG=new Map();
+let tab='ceo',editId=0,addG='',pending=null,SEL=0;const openG=new Map();
 // tab names for "Back to …" and the tabs that show a selected task's drawer
-const TNAME={team:'Team',flow:'Workflow',bus:'Bus',tasks:'Tasks',cost:'Cost',report:'Report',timeline:'Timeline'},DRAWER_TABS=['flow','bus','report','timeline'];
+const TNAME={ceo:'CEO',team:'Team',flow:'Workflow',bus:'Bus',tasks:'Tasks',cost:'Cost',report:'Report',timeline:'Timeline'},DRAWER_TABS=['flow','bus','report','timeline'];
 const vs=x=>x.d?'done':x.p?'doing':x.st==='blocked'?'blocked':'todo';
 const bare=x=>x.lab&&x.t.toUpperCase().startsWith(x.lab.toUpperCase())?(x.t.slice(x.lab.length).replace(/^[\s:.\-–]+/,'')||x.t):x.t;
 const tag=x=>x.lab?x.lab.toUpperCase():clip(bare(x),20);
@@ -1111,7 +1217,7 @@ function flevels(L,f=FIL){const lv=new Map(),ids=new Set(L.map(x=>x.id));
   return lv}
 const fnames=(f=FIL)=>f.s.map(k=>FLAB[k]).join(', ');
 const fsave=()=>{try{if(fon())localStorage.setItem(FKEY,JSON.stringify(FIL));else localStorage.removeItem(FKEY)}catch{}};
-function fRender(){const bar=$('fbar'),show=tab!=='cost'&&tab!=='report'&&loaded&&!expired&&!B.missing&&T.length>0;bar.hidden=!show;if(!show)return;
+function fRender(){const bar=$('fbar'),show=tab!=='ceo'&&tab!=='cost'&&tab!=='report'&&loaded&&!expired&&!B.missing&&T.length>0;bar.hidden=!show;if(!show)return;
   const g=curGroup(),L=T.filter(x=>x.g===g),cn=fcount(L);
   for(const b of bar.querySelectorAll('.fc')){const s=b.dataset.st;b.setAttribute('aria-pressed',s?FIL.s.includes(s):!FIL.s.length);b.querySelector('.fcn').textContent=s?cn[s]:cn.all}
   const ow=[...new Set([...L.map(x=>x.o),FIL.r].filter(Boolean))].sort((a,b)=>stageOf(a)-stageOf(b)||nameOf(a).localeCompare(nameOf(b))),
@@ -1595,37 +1701,144 @@ function world(THREE,FX3){
   return{update,fx,close,filter(i){FI=i;hudF();wkick()},runs(l){RL=Array.isArray(l)?l:[];apply()},active(on){if(WS.on===on)return;WS.on=on;if(on){last=0;warm=performance.now()+2000;wkick()}else if(WS.raf){cancelAnimationFrame(WS.raf);WS.raf=0}}}
 }
 
+// ---- CEO tab: the whole project for its owner, round the planet. Five numbers, a verdict with its reasons and a finish date,
+// the sprints as cards round the globe (a click puts that sprint on the planet), the pipeline under it, the agents at work,
+// the spend, what needs a decision, the pace of the last seven days and the latest changes. Pure reads of T, GR, S and CHG. ----
+const DAY=864e5,cDay=ms=>{const d=new Date(ms);d.setHours(0,0,0,0);return d.getTime()};
+const CEOV={ok:'On track',risk:'At risk',idle:'Waiting to start',stuck:'Stuck',done:'Done',none:'No tasks yet'};
+function ceoModel(now){now=now||Date.now();
+  const all=T.length,c={done:0,doing:0,todo:0,blocked:0};for(const x of T)c[vs(x)]++;
+  const open=all-c.done,pct=all?Math.round(c.done/all*100):0,cur=curGroup();
+  const state=L=>{const n=L.length,d=L.filter(x=>x.d).length;return!n?'todo':d===n?'done':L.some(x=>vs(x)==='doing')?'doing':L.every(x=>x.d||vs(x)==='blocked')?'blocked':d?'doing':'todo'};
+  const sprints=GR.filter(g=>g.kind==='sprint'&&T.some(x=>x.g===g.name)).map(g=>{const L=T.filter(x=>x.g===g.name),d=L.filter(x=>x.d).length;
+    return{name:g.name,goal:g.goal,n:L.length,done:d,pct:L.length?Math.round(d/L.length*100):0,st:state(L),cur:g.name===cur,open:d<L.length}});
+  // the sprint on the planet first, then the open ones after it, then the last finished ones: four at most
+  const ci=sprints.findIndex(x=>x.cur),cards=[];if(ci>=0)cards.push(sprints[ci]);
+  for(const x of sprints.slice(ci+1))if(cards.length<4&&x.open)cards.push(x);
+  for(const x of sprints.slice(0,Math.max(ci,0)).reverse())if(cards.length<4)cards.push(x);
+  for(const x of sprints)if(cards.length<4&&!cards.includes(x))cards.push(x);
+  // pace: tasks marked done a day, the last seven days, from the board's changes (a task counts once a day)
+  const known=!!CHG,ch=known&&Array.isArray(CHG.changes)?CHG.changes:[],t0=cDay(now),days=[...Array(7)].map((_,i)=>({at:t0-(6-i)*DAY,n:0})),seen=new Set();
+  for(const e of ch){if(!e||e.kind!=='status'||e.to!=='done'||!(+e.at>0))continue;const k=cDay(+e.at),d=days.find(y=>y.at===k);if(!d)continue;
+    const id=k+':'+(e.label||e.title);if(seen.has(id))continue;seen.add(id);d.n++}
+  const week=days.reduce((a,d)=>a+d.n,0),rate=week/7,today=days[6].n;
+  const added=ch.filter(e=>e&&e.kind==='added'&&+e.at>=now-7*DAY).length;
+  const eta=open&&rate>0?now+Math.ceil(open/rate)*DAY:null;
+  const agents=S&&Array.isArray(S.agents)?S.agents:[],running=agents.filter(a=>a&&a.source!=='history'&&a.endTime==null);
+  const lastRuns=agents.filter(a=>a&&a.endTime!=null).sort((a,b)=>(+b.endTime||0)-(+a.endTime||0)).slice(0,3);
+  const mine=T.filter(x=>!x.d&&x.o==='ceo'),blocked=T.filter(x=>vs(x)==='blocked'),unowned=T.filter(x=>!x.d&&x.o==='unassigned');
+  // the verdict and its reasons, worst first
+  const why=[];let v='ok';const pl=(n,w)=>n+' '+w+(n===1?'':'s');
+  if(!all)v='none';else if(!open){v='done';why.push('Every task is done.')}
+  else{
+    if(!c.doing&&!c.todo){v='stuck';why.push(`All ${pl(open,'open task')} are blocked.`)}
+    else{
+      if(c.blocked&&c.blocked/open>=.25){v='risk';why.push(`${c.blocked} of ${pl(open,'open task')} are blocked.`)}
+      if(ch.length&&!week){v='risk';why.push('Nothing was finished in the last 7 days.')}
+      if(unowned.length){if(v==='ok')v='risk';why.push(`${pl(unowned.length,'open task')} ${unowned.length===1?'has':'have'} no owner.`)}
+      if(!c.doing&&!running.length){if(v==='ok')v='idle';why.push(`${pl(c.todo,'task')} ${c.todo===1?'is':'are'} ready, but nobody is working.`)}
+    }
+    if(mine.length)why.push(`${pl(mine.length,'task')} ${mine.length===1?'waits':'wait'} on you.`);
+    if(v==='ok')why.unshift(c.doing?`${pl(c.doing,'task')} in progress, ${c.blocked?c.blocked+' blocked':'none blocked'}.`:'Work is moving.');
+  }
+  // what needs a decision: the owner's own tasks, then blocked ones (those waiting on something not on the board first), then tasks with no owner
+  const dec=[...mine.map(x=>({x,why:'yours to decide',c:'var(--acc)'})),
+    ...blocked.filter(x=>!mine.includes(x)).sort((a,b)=>(a.deps.length?1:0)-(b.deps.length?1:0)||a.id-b.id).map(x=>({x,why:waits(x)+' · '+nameOf(x.o),c:'var(--blocked)'})),
+    ...unowned.filter(x=>!mine.includes(x)&&vs(x)!=='blocked').map(x=>({x,why:'no owner',c:'var(--warn)'}))];
+  const has=!!S&&S.available!==false;
+  const cost=has?num(S.allTime&&S.allTime.costUsd)??num(S.totals&&S.totals.costUsd):null;
+  const runs=has?num(S.allTime&&S.allTime.runs)??(agents.length||null):null;
+  return{all,c,open,pct,cur,sprints,cards,days,week,rate,today,added,eta,known,has,running,lastRuns,mine,blocked,unowned,v,why,dec,cost,runs,
+    perTask:cost!=null&&c.done?cost/c.done:null,next:runOrder(cur)[0]||null}}
+function ceoDonut(m){const R=44,C=2*Math.PI*R,parts=[['done','var(--ready)'],['doing','var(--warn)'],['todo','var(--acc2)'],['blocked','var(--blocked)']];let off=0;
+  const arcs=m.all?parts.map(([k,col])=>{const f=m.c[k]/m.all,a=`<circle r="${R}" cx="56" cy="56" fill="none" stroke="${col}" stroke-width="11" stroke-dasharray="${(f*C).toFixed(2)} ${C.toFixed(2)}" stroke-dashoffset="${(-off*C).toFixed(2)}" transform="rotate(-90 56 56)"/>`;off+=f;return f?a:''}).join(''):'';
+  return `<svg viewBox="0 0 112 112" role="img" aria-label="${m.pct}% done"><circle r="${R}" cx="56" cy="56" fill="none" stroke="rgba(120,160,220,.15)" stroke-width="11"/>${arcs}<text class="dt" x="56" y="54" text-anchor="middle" dominant-baseline="middle">${m.pct}%</text><text class="ds" x="56" y="74" text-anchor="middle">DONE</text></svg>
+    <ul>${parts.map(([k,col])=>`<li><i style="--c:${col}"></i><span>${WORD[k]}</span><b>${m.c[k]} · ${m.all?Math.round(m.c[k]/m.all*100):0}%</b></li>`).join('')}</ul>`}
+function ceoVel(m){const W=300,H=96,P=14,mx=Math.max(1,...m.days.map(d=>d.n)),X=i=>P+i*(W-2*P)/6,Y=n=>H-8-n/mx*(H-26);
+  const pts=m.days.map((d,i)=>[X(i),Y(d.n)]),line=pts.map((p,i)=>(i?'L':'M')+p[0].toFixed(1)+','+p[1].toFixed(1)).join('');
+  const wd=d=>new Date(d.at).toLocaleDateString('en',{weekday:'short'});
+  return `<svg viewBox="0 0 ${W} ${H+16}" role="img" aria-label="Tasks finished a day, last 7 days: ${m.days.map(d=>wd(d)+' '+d.n).join(', ')}"><defs><linearGradient id="cvg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#38D6F5" stop-opacity=".35"/><stop offset="1" stop-color="#38D6F5" stop-opacity="0"/></linearGradient></defs>
+    ${[0,.5,1].map(f=>`<line class="gl" x1="${P}" x2="${W-P}" y1="${(H-8-f*(H-26)).toFixed(1)}" y2="${(H-8-f*(H-26)).toFixed(1)}"/>`).join('')}
+    <path class="ar" d="${line}L${X(6)},${H-8}L${X(0)},${H-8}Z"/><path class="ln" d="${line}"/>
+    ${pts.map((p,i)=>`<circle class="pt" cx="${p[0].toFixed(1)}" cy="${p[1].toFixed(1)}" r="3.5"/>${m.days[i].n?`<text class="vl" x="${p[0].toFixed(1)}" y="${(p[1]-8).toFixed(1)}" text-anchor="middle">${m.days[i].n}</text>`:''}<text x="${p[0].toFixed(1)}" y="${H+12}" text-anchor="middle">${wd(m.days[i])}</text>`).join('')}</svg>`}
+const ceoDate=ms=>new Date(ms).toLocaleDateString('en',{month:'short',day:'numeric'});
+function renderCeo(){
+  if(expired)return{k:'',l:'',r:'',b:'',o:EXPIRED};
+  if(!loaded||B.missing)return{k:'',l:'',r:'',b:'',o:`<p class="empty">${!loaded?'Reading the board…':'No board yet. It is read from <code>.bdh-stack/tasks.md</code>.'}</p>`};
+  const m=ceoModel(),c=m.c,s1=n=>n===1?'':'s';
+  const kpi=(cls,icon,n,label,sub)=>`<div class="cp ck ${cls}"><span class="ki">${icon}</span><b>${n}</b><span>${label}${sub?` <em>${sub}</em>`:''}</span></div>`;
+  const k=kpi('k-all',ico('todo'),m.all,'Tasks',m.added?'+'+m.added+' this week':'')+kpi('k-pct',ico('reopen'),m.pct+'%','Done',m.v==='done'?'':CEOV[m.v])+
+    kpi('k-doing',ico('doing'),c.doing,'Working',m.running.length?m.running.length+' agent'+s1(m.running.length)+' live':'')+
+    kpi('k-done',ico('done'),c.done,'Completed',m.today?'+'+m.today+' today':m.week?'+'+m.week+' this week':'')+
+    kpi('k-blocked'+(c.blocked?'':' zero'),ico('blocked'),c.blocked,'Blocked',m.dec.length?m.dec.length+' to decide':'');
+  const eta=m.v==='done'?'':!m.known?'Reading the pace…':m.eta?`At <b>${m.rate.toFixed(1)}</b> tasks a day, the <b>${m.open}</b> open tasks finish around <b>${ceoDate(m.eta)}</b>.`:m.open?'No task was finished this week, so there is no finish date yet.':'';
+  const l=`<section class="cp cv v-${m.v}" aria-label="Verdict"><h2>Verdict<span class="x">${esc(clip(B.project||'',24))}</span></h2><p class="vh" role="status"><i aria-hidden="true"></i>${CEOV[m.v]}</p>${m.why.length?`<ul>${m.why.slice(0,4).map(w=>`<li>${esc(w)}</li>`).join('')}</ul>`:''}${eta?`<p class="eta">${eta}</p>`:''}${m.next?`<p class="eta">${vs(m.next)==='doing'?'Now':'Next'}: <b>${esc(tag(m.next))}</b> ${esc(clip(bare(m.next),48))} · ${esc(nameOf(m.next.o))}</p>`:''}</section>
+    <section class="cp" aria-label="Workflow progress"><h2>Workflow progress</h2><div class="cdo">${ceoDonut(m)}</div></section>`;
+  const row=(a,off)=>`<li${off?' class="off"':''}>${av(a.role||'agent')}<b>${esc(nameOf(a.role||'agent'))}<em class="mono"${off?'':` data-st="${+a.startTime||0}"`}>${off?(a.endTime?ago(+a.endTime):''):(a.startTime?dur(Date.now()-a.startTime):'')}</em></b><span>${esc(clip(String(a.description||'').trim()||(off?'Finished':'Working'),60))}</span><span class="bar"><i></i></span></li>`;
+  const ag=m.running.slice(0,4).map(a=>row(a,false)).join(''),past=m.running.length?'':m.lastRuns.map(a=>row(a,true)).join('');
+  const r=`<section class="cp cag" aria-label="Agents at work"><h2>Agents at work<span class="clive${m.running.length?'':' off'}"><i aria-hidden="true"></i>${m.running.length?'Live':'Idle'}</span></h2>
+      ${ag?`<ul>${ag}</ul>${m.running.length>4?`<p class="none" style="margin-top:8px">+${m.running.length-4} more agents</p>`:''}`:m.has?`<p class="none">No agent is running.${past?' The last runs:':''}</p>${past?`<ul style="margin-top:8px">${past}</ul>`:''}`:'<p class="none">No usage reported yet.</p>'}</section>
+    <section class="cp csd" aria-label="Spend"><h2>Spend<span class="x">at list prices</span></h2>${m.cost!=null?`<p class="big">${fmtUsd(m.cost)}<small>all time</small></p>`:''}<dl>
+      <dt>Agent runs</dt><dd>${m.runs??'—'}</dd><dt>Cost a finished task</dt><dd>${m.perTask!=null?fmtUsd(m.perTask):'—'}</dd><dt>Tasks left</dt><dd>${m.open}</dd>
+      <dt>Sprints closed</dt><dd>${m.sprints.filter(x=>!x.open).length} of ${m.sprints.length}</dd></dl></section>`;
+  const dl=m.dec.slice(0,5).map(d=>`<li data-cgo="${d.x.id}" tabindex="0" role="button" style="--c:${d.c}"><i aria-hidden="true"></i><b>${esc(tag(d.x))}</b><span>${esc(clip(bare(d.x),60))}</span><small>${esc(d.why)}</small></li>`).join('');
+  const chg=m.known?CHG.changes.slice(0,6):[],AK={added:'added',removed:'removed',owner:'owner',renamed:'renamed'};
+  const act=chg.map(e=>{const kk=e.kind==='status'?String(e.to||'todo'):AK[e.kind]||'added',lab=String(e.label||'')||clip(strip(String(e.title||'')),28);
+    const what=e.kind==='status'?(SW[e.to]||String(e.to||'')).toLowerCase():e.kind==='owner'?'now with '+nameOf(String(e.owner||'')):AK[e.kind]||'changed';
+    return `<li class="k-${esc(kk)}"><span class="ai">${ico(kk==='done'?'done':kk==='doing'?'doing':kk==='removed'?'x':'todo')}</span><span><b class="mono">${esc(lab)}</b> ${esc(what)}</span><small>${+e.at?ago(+e.at):''}</small></li>`}).join('');
+  const b=`<section class="cp" aria-label="Needs your decision"><h2>Needs your decision<span class="x">${m.dec.length}</span></h2>${dl?`<ul class="cdl">${dl}</ul>${m.dec.length>5?`<p class="none" style="margin-top:6px">+${m.dec.length-5} more in Tasks</p>`:''}`:'<p class="none">Nothing is waiting on a decision.</p>'}</section>
+    <section class="cp cvel" aria-label="Pace"><h2>Pace<span class="x">${m.known?m.week+' done in 7 days':''}</span></h2>${m.known?ceoVel(m):'<p class="none">Reading the board history…</p>'}${m.known&&m.eta?`<p>Finish around <b class="mono">${ceoDate(m.eta)}</b> at this pace.</p>`:''}</section>
+    <section class="cp" aria-label="Recent activity"><h2>Recent activity${m.known&&CHG.history?'<span class="x">with git history</span>':''}</h2>${act?`<ul class="cact">${act}</ul>`:`<p class="none">${m.known?'No changes yet.':'Reading the changes…'}</p>`}</section>`;
+  // the sprints round the planet, with a line from each card to the globe
+  const AN=[[23,15,40,32],[77,15,60,32],[23,72,40,62],[77,72,60,62]];
+  const cards=m.cards.map((x,i)=>`<button type="button" class="csp p${i} s-${x.st}${x.cur?' on':''}" data-csp="${esc(x.name)}" aria-pressed="${x.cur}" aria-label="${esc(x.name+': '+x.done+' of '+x.n+' done'+(x.cur?', on the planet':'. Put it on the planet'))}"><span class="si">${ico(x.st==='done'?'done':x.st==='blocked'?'blocked':x.st==='doing'?'doing':'todo')}</span><b>${esc(x.name)}</b><span>${x.n} tasks · ${x.pct}%</span>${x.goal?`<span>${esc(clip(x.goal,34))}</span>`:''}<span class="tr"><i style="width:${x.pct}%"></i></span></button>`).join('');
+  const lines=`<svg class="cln" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">${m.cards.map((x,i)=>{const[a,b2,cx,cy]=AN[i];return `<path class="${x.cur?'on':''}" vector-effect="non-scaling-stroke" d="M${a},${b2} C${(a+cx)/2},${b2} ${(a+cx)/2},${cy} ${cx},${cy}"/>`}).join('')}</svg>`;
+  const pipe=`<div class="cpipe" role="group" aria-label="The pipeline: open a stage in Tasks">${[['blocked','Blocked'],['todo','Ready'],['doing','Working'],['done','Done']].map(([k2,w],i)=>`${i?'<span class="ar" aria-hidden="true">→</span>':''}<button type="button" class="s-${k2}" data-cst="${k2}" aria-label="${w}: ${c[k2]}. Show in Tasks"><span class="pd">${ico(k2)}</span><span class="pl"><small>${w}</small><b>${c[k2]}</b></span></button>`).join('')}</div>`;
+  const orb=W3?'':`<div class="corb" style="--p:${m.pct}" role="img" aria-label="${m.pct}% done"><b>${m.pct}%</b></div>`;
+  return{k,l,r,b,o:orb+lines+cards+pipe}}
+function renderCeoTab(){const h=renderCeo();put($('ck'),h.k);put($('cl'),h.l);put($('cr'),h.r);put($('cb'),h.b);put($('cov'),h.o)}
+// the changes feed the pace and the activity: read again every 30 s while the CEO tab is on screen
+let ceoT=0;
+function ceoPoll(force){if(tab!=='ceo'||document.hidden||expired||!loaded)return;const t=Date.now();if(!force&&t-ceoT<30000)return;ceoT=t;skChanges().then(()=>renderCeoTab())}
+setInterval(()=>{ceoPoll(false);if(tab==='ceo'&&!document.hidden)for(const e of document.querySelectorAll('#cr em[data-st]'))if(+e.dataset.st)e.textContent=dur(Date.now()-+e.dataset.st)},1000);
+$('p-ceo').addEventListener('click',e=>{
+  const sp=e.target.closest('[data-csp]');if(sp){PICK=sp.dataset.csp;try{localStorage.setItem('bdh-planet-sprint',PICK)}catch{}render();return}
+  const st=e.target.closest('[data-cst]');if(st){FIL={s:[st.dataset.cst],r:''};fsave();setTab('tasks');render();return}
+  const go=e.target.closest('[data-cgo]');if(go){const id=+go.dataset.cgo,x=byId.get(id);if(!x)return;if(x.g!==curGroup()){showInTasks(id);return}select(id,go);setTab('flow')}});
+$('p-ceo').addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.matches('[data-cgo]')){e.preventDefault();e.target.click()}});
 // ---- render ----
-function renderCostTab(){$('p-cost').innerHTML=expired?EXPIRED:renderCost();renderReportTab()}
+function renderCostTab(){$('p-cost').innerHTML=expired?EXPIRED:renderCost();renderReportTab();renderCeoTab()}
 function renderReportTab(){const el=$('p-report');if(expired){el.innerHTML=EXPIRED;el._h='';return}if(!loaded||B.missing){put(el,!loaded?'<p class="empty">Reading the board…</p>':'<p class="empty">No board yet. It is read from <code>.bdh-stack/tasks.md</code>.</p>');return}if(put(el,renderReport()))markSel()}
 const PANES=()=>[$('tb'),$('p-flow'),$('p-bus'),$('p-tasks'),$('p-timeline')];
 function render(){
   renderHead();syncWorld();fRender();
-  if(expired){for(const el of[...PANES(),$('p-cost')]){el.innerHTML=EXPIRED;el._h=''}return}
+  if(expired){for(const el of[...PANES(),$('p-cost')]){el.innerHTML=EXPIRED;el._h=''}renderCeoTab();return}
   if(!loaded||B.missing){const msg=!loaded?'<p class="empty">Reading the board…</p>':'<p class="empty">No board yet. It is read from <code>.bdh-stack/tasks.md</code>.</p>';
-    for(const el of PANES()){el.innerHTML=msg;el._h=''}return}
+    for(const el of PANES()){el.innerHTML=msg;el._h=''}renderCeoTab();return}
   const th=renderTeam(),tk=!editId&&!addG?renderTasks():null,fresh=th!==$('tb')._h||(tk!==null&&tk!==$('p-tasks')._h),old=CH&&fresh?snap():null;
   put($('tb'),th);if(tk!==null)put($('p-tasks'),tk);
   const fl=put($('p-flow'),renderFlow());put($('p-bus'),renderBus());if(put($('p-timeline'),renderTimeline()))tlHot='';
   fApply();
   if(fl||tab==='flow')drawEdges();
-  renderReportTab();
+  renderReportTab();renderCeoTab();
   markSel();if(!$('drawer').hidden)openDrawer();
   if(W3){fsync3d();W3.update(teamModel())}
   if(CH){const c=CH;CH=null;if(W3&&use3d())W3.fx(c);if(fresh)play(old,c)}
   if($('sdlg').open){if($('sq').value.trim())skDraw();else skChanges()}
 }
 // The 3D world shows when three.js loaded and the owner did not pick the chart; it draws only while the Team tab is on screen.
-function syncWorld(){const show=use3d()&&!expired;$('world').hidden=!show;if(W3)W3.active(show&&tab==='team'&&!document.hidden)}
+function syncWorld(){const w=$('world'),inCeo=tab==='ceo',home=inCeo?$('cc'):$('p-team');
+  if(w.parentNode!==home)home.insertBefore(w,home.firstChild);
+  const show=!expired&&(inCeo?!!W3:use3d());w.hidden=!show;if(W3)W3.active(show&&(tab==='team'||inCeo)&&!document.hidden)}
 function setView(v){VIEW=v;try{localStorage.setItem('bdh-planet-view',v)}catch{}$('tb')._h='';render()}
 $('wview').addEventListener('click',()=>setView('chart'));
 $('tb').addEventListener('click',e=>{if(e.target.closest('[data-view]'))setView('3d')});
 const put=(el,h)=>{if(el._h!==h){el.innerHTML=h;el._h=h;return true}return false};
 function expire(){if(expired)return;expired=true;render();renderCostTab()}
-const TABS=['team','flow','bus','tasks','cost','report','timeline'];
+const TABS=['ceo','team','flow','bus','tasks','cost','report','timeline'];
 function setTab(t,focus){tab=t;try{localStorage.setItem('bdh-planet-tab',t)}catch{}
   for(const k of TABS){const on=k===t;$('t-'+k).setAttribute('aria-selected',on);$('t-'+k).tabIndex=on?0:-1;$('p-'+k).hidden=!on}
-  syncWorld();fRender();if(t==='flow')drawEdges();if(DRAWER_TABS.includes(t))openDrawer();else $('drawer').hidden=true;
+  syncWorld();fRender();if(t==='flow')drawEdges();if(t==='ceo')ceoPoll(true);if(DRAWER_TABS.includes(t))openDrawer();else $('drawer').hidden=true;
   if(focus)$('t-'+t).focus()}
 document.querySelector('nav').addEventListener('click',e=>{const b=e.target.closest('[role=tab]');if(b)setTab(b.id.slice(2))});
 document.querySelector('nav').addEventListener('keydown',e=>{const i=TABS.indexOf(tab),d=e.key==='ArrowRight'?1:e.key==='ArrowLeft'?-1:0;if(d){e.preventDefault();setTab(TABS[(i+d+TABS.length)%TABS.length],true)}});
@@ -1637,7 +1850,7 @@ document.addEventListener('keydown',e=>{
   if(/^(INPUT|SELECT|TEXTAREA)$/.test(e.target.tagName))return;
   if(e.key==='/'){e.preventDefault();openSeek();return}
   if((e.key==='f'||e.key==='F')&&!$('fbar').hidden){e.preventDefault();($('fbar').querySelector('.fc[aria-pressed=true]')||$('fbar').querySelector('.fc')).focus();return}
-  const i='1234567'.indexOf(e.key);if(i>=0)setTab(TABS[i],document.activeElement.closest('nav')!==null)});
+  const i='12345678'.indexOf(e.key);if(i>=0)setTab(TABS[i],document.activeElement.closest('nav')!==null)});
 new ResizeObserver(()=>drawEdges()).observe($('p-flow'));
 NARROW.addEventListener('change',()=>{$('p-flow')._h=$('p-bus')._h=$('p-timeline')._h='';render()});
 if(document.fonts)document.fonts.ready.then(()=>drawEdges());
