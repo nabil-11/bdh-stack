@@ -547,3 +547,27 @@ test('planet.html has only inline scripts, no inline event handlers or javascrip
   assert.doesNotMatch(html, /<[a-z][^>]*\son[a-z]+\s*=/i);
   assert.doesNotMatch(html, /javascript:/i);
 });
+
+test('a run that names several tasks of a sprint shows on each, and its cost stays in the overhead', async () => {
+  const { derive, sharedTasks } = await model();
+  const tasks = [
+    { id: 1, label: 'ax-01', title: 'AX-01 Phrases', status: 'done', group: 'Sprint 1' },
+    { id: 2, label: 'ax-02', title: 'AX-02 Help translation', status: 'done', group: 'Sprint 1' },
+    { id: 3, label: 'ax-03', title: 'AX-03 Goal tick', status: 'ready', group: 'Sprint 1' },
+    { id: 4, label: 'ax-05', title: 'AX-05 Picker', status: 'ready', group: 'Sprint 1' },
+  ];
+  const tok = { input: 10, output: 5, cacheRead: 0, cacheWrite: 0, total: 15 };
+  const run = (id, description) => ({ id, type: 'bdh-stack:backend', role: 'backend', description, model: null, effort: null, status: 'completed', startTime: 0, endTime: 1000, tokens: tok, costUsd: 1, taskId: null, lastSeen: 1000 });
+  const list = [run('r1', 'AX-01..AX-03 server tasks'), run('r2', 'AX-01 alone')];
+  list[1].taskId = 1;
+  assert.deepEqual(sharedTasks(list[0], tasks, 'Sprint 1').map(t => t.id), [1, 2, 3]);
+  const out = derive(list, tasks, 1000, { main: null, sessionTotal: null, sessionCostUsd: null, allTimeMain: null });
+  assert.deepEqual(Object.keys(out.sharedByTask).sort(), ['1', '2', '3']);
+  assert.equal(out.sharedByTask['2'].runs, 1);
+  assert.deepEqual(out.sharedByTask['2'].labels, ['AX-01', 'AX-02', 'AX-03']);
+  // never split: the task keeps only its own run, the shared one is the sprint's
+  assert.equal(out.byTask['1'].runs, 1);
+  assert.equal(out.byTask['2'], undefined);
+  assert.equal(out.overhead.bySprint['Sprint 1'].costUsd, 1);
+  assert.equal(out.sharedByTask['4'], undefined);
+});

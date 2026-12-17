@@ -32,6 +32,10 @@ Each task has one owner. If two roles seem to share a task, split it.
 
 Label first: when you launch an agent for a board task, its `description` starts with the task label, such as "S4-20 frontend scaffold". A run for a whole sprint starts with "S4 plan" or "S4 review". The board and the stats match runs to tasks by that label.
 
+One task per run. If one agent must do several tasks, its `description` names every one of them, as a range or a list: "S4-01..S4-04 server tasks" or "S4-01 S4-03 S4-07 fixes". A run that names only the first task is never linked to the others.
+
+Keep the board current as you go, not only at the end: mark a task `[~]` when you launch its agent, and `[x]` as soon as that agent reports it finished, before you launch the next one. If a later check sends it back, set it to `[~]` again. The Team map shows the board live, so a task left at `[~]` looks like work still running.
+
 ## The board
 
 Save it to `.bdh-stack/tasks.md`, keeping tasks already marked done. Keep each new task line to 200 characters or less, and put the details in `.bdh-stack/plan.md`:
@@ -81,7 +85,7 @@ Pick the size yourself, without launching an agent:
 
 For a large request, stop after the sprint, unless the user asked for all of them. Show what changed, so a wrong direction costs one sprint.
 
-Use only the roles the request needs. At every size, the owner's agent does the work: never edit project files from this session. Each agent starts empty, so give it only its task, the files and the contract, never the whole conversation.
+Use only the roles the request needs. At every size, the owner's agent does the work: never edit project files from this session. The board in `.bdh-stack/` is the exception: you keep it. Each agent starts empty, so give it only its task, the files and the contract, never the whole conversation.
 
 1. **A real choice to make** (a color, a name, a design, an approach): run `/bdh-stack:devil` first.
 2. **New feature or real cost:** `commercial`, then `ceo`. Stop on a no-go.
@@ -89,7 +93,7 @@ Use only the roles the request needs. At every size, the owner's agent does the 
 4. **Check the team:** if this task needs knowledge nobody in `team.md` has, run `/bdh-stack:hire` with the task. Skip this for a small fix.
 5. **Listen first:** run the specialists whose `When` in `team.md` matches this work, before anyone builds. Add their requirements to the tasks.
 6. **More than a couple of files:** `team-lead` writes the tasks. Add them to the board.
-7. **Build:** run the tasks in the plan's order. Use `isolation: "worktree"` for tasks that run in parallel, and give each agent the contract it depends on.
+7. **Build:** run the tasks in the plan's order, each marked `[~]` when it starts and `[x]` when it is finished. Use `isolation: "worktree"` for tasks that run in parallel, and give each agent the contract it depends on.
 8. **Check:** once, after the last build task. `qa` for every code change. `security` for any change to sign-in, tokens, sessions, permissions, webhooks, payments, personal data or secrets.
 9. **Before shipping:** `release`, then the specialists marked `before release`, then `team-lead` reviews against the plan.
 

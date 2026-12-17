@@ -56,11 +56,14 @@
 //                { available: false, reason } until some arrive
 //                Per board task: byTask[taskId] = { runs, tokens, costUsd, durationMs,
 //                lastRunAt, label, title }; each agents[] entry has durationMs.
+//                sharedByTask[taskId] = { runs, tokens, costUsd, durationMs, lastRunAt,
+//                labels }: runs that named several tasks of one sprint, shown on each
+//                of them, their cost kept in the sprint's overhead.
 //                It also holds what the module does not know: past agent runs read
 //                from Claude Code's history on this machine, read-only (history.js),
 //                re-read at most every 60 s, and sooner (5 s) when an agent has just
 //                finished. Those runs say source: 'history'; the sections that
-//                depend on runs (byRole, byTask, byGroup, overhead, coverage) are
+//                depend on runs (byRole, byTask, sharedByTask, byGroup, overhead, coverage) are
 //                worked out again with them. A project with no history gets none.
 //                Both JSON files need the run's read key in the x-planet-key
 //                header: $PLANET_READ_KEY, given by the module that started the

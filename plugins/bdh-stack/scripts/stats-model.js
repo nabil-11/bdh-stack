@@ -617,6 +617,25 @@ export function classifyRun(run, tasks) {
   return group ? { kind: 'sprint', group, scope: 'sprint', labels } : { kind: 'unmatched', scope: 'unmatched', labels }
 }
 
+/**
+ * The board tasks a sprint-scope run names, in `group`: each label it names
+ * (ranges included) gives the one task of the group with that label (else the
+ * only one still open). The run is shown on each of them; its cost is not split.
+ * @param {Run} run
+ * @param {BoardTask[]} tasks
+ * @param {string} group
+ * @returns {BoardTask[]}
+ */
+export function sharedTasks(run, tasks, group) {
+  const inGroup = tasks.filter(t => (t.group ?? GROUP) === group)
+  const out = []
+  for (const l of labelsNamed(run.full ?? run.description, inGroup.map(t => String(t.label || '').toLowerCase()))) {
+    const t = pick(inGroup.filter(x => String(x.label || '').toLowerCase() === l))
+    if (t && !out.includes(t)) out.push(t)
+  }
+  return out
+}
+
 /** @param {Tokens} a @param {Tokens} b @returns {Tokens} a minus b, never below zero */
 const subTokens = (a, b) => ({
   input: Math.max(0, a.input - b.input),
@@ -646,6 +665,8 @@ export function derive(list, tasks, now, session) {
   /** @type {Record<string, ReturnType<typeof bucket>>} */
   const sprints = Object.create(null)
   const unmatched = bucket()
+  /** @type {Record<string, ReturnType<typeof bucket> & { labels: string[] }>} */
+  const shared = Object.create(null)
   const used = new Set()
   for (const r of list) {
     const c = classifyRun(r, tasks)
@@ -655,6 +676,11 @@ export function derive(list, tasks, now, session) {
     } else if (c.kind === 'sprint') {
       addRun((sprints[c.group] ??= bucket()), r, now)
       addRun(/** @type {any} */ (groups[c.group]), r, now)
+      for (const t of sharedTasks(r, tasks, c.group)) {
+        const s = (shared[String(t.id)] ??= { ...bucket(), labels: /** @type {string[]} */ ([]) })
+        addRun(s, r, now)
+        for (const l of c.labels) if (!s.labels.includes(l) && s.labels.length < MAX_LABELS) s.labels.push(l)
+      }
     } else addRun(unmatched, r, now)
   }
   for (const t of tasks) if (used.has(t.id)) /** @type {any} */ (groups[t.group ?? GROUP]).tasksWithUsage += 1
@@ -665,6 +691,9 @@ export function derive(list, tasks, now, session) {
   return {
     byRole,
     byTask,
+    // Runs that named several tasks of one sprint ("AX-01..AX-04 server tasks"): each
+    // named task shows them, while their cost stays in the sprint's overhead.
+    sharedByTask: Object.fromEntries(Object.entries(shared)),
     byGroup: Object.fromEntries(
       Object.entries(groups).map(([name, g]) => [name, { tasks: g.tasks, tasksWithUsage: g.tasksWithUsage, ...plain(g) }]),
     ),

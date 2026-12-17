@@ -71,6 +71,7 @@ export function historyRun(
 export function mergeRuns(live: Record<string, Run>, history: Record<string, Run> | Run[]): Record<string, Run>
 export function sprintOf(description: string, tasks: BoardTask[]): string | null
 export function classifyRun(run: Run, tasks: BoardTask[]): Classified
+export function sharedTasks(run: Run, tasks: BoardTask[], group: string): BoardTask[]
 export function withHistory(stats: any, history: Run[], tasks: BoardTask[]): any
 export function mergeSessionRecord(prev: SessionRecord | null | undefined, now: SessionRecord): SessionRecord
 export function buildStats(input: {
