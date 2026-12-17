@@ -136,3 +136,21 @@ test('the sprint shown is where the agents running now work, not an old sprint w
   // no agent running: the first task marked working decides, as before
   assert.equal(load({ tasks, groups, agents: [] }).cur, 'Sprint RC');
 });
+
+test('with no agent running, the sprint the team last worked in wins over an old working mark', () => {
+  const groups = [{ name: 'Sprint RC', kind: 'sprint' }, { name: 'Sprint PS', kind: 'sprint' }, { name: 'Sprint QX', kind: 'sprint' }];
+  const tasks = [
+    { l: 'RC-05', doing: true, g: 'Sprint RC' },
+    { l: 'PS-01', st: 'done', g: 'Sprint PS' },
+    { l: 'PS-03', g: 'Sprint PS' },
+    { l: 'QX-01', g: 'Sprint QX' },
+  ];
+  const ran = [{ id: 'old', taskId: 1, endTime: NOW - 3 * DAY, source: 'history' }, { id: 'new', taskId: 2, endTime: NOW - 600e3, source: 'live' }];
+  assert.equal(load({ tasks, groups, agents: ran }).cur, 'Sprint PS');
+  // that sprint finished: the next open sprint after it
+  const doneTasks = tasks.map(t => (t.l === 'PS-03' ? { ...t, st: 'done' } : t));
+  assert.equal(load({ tasks: doneTasks, groups, agents: ran }).cur, 'Sprint QX');
+  // a board change counts too, when it is the latest thing that happened
+  const changes = [{ at: NOW - 60e3, kind: 'status', label: 'QX-01', title: 'QX-01', owner: 'backend', from: 'ready', to: 'doing', source: 'git' }];
+  assert.equal(load({ tasks, groups, agents: ran, changes }).cur, 'Sprint QX');
+});

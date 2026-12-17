@@ -848,7 +848,18 @@ function liveGroup(){let ag=[];try{ag=S&&Array.isArray(S.agents)?S.agents.filter
   if(!ag.length)return'';const n=new Map();
   for(const x of T){const t=tag(x);if(ag.some(a=>+a.taskId===x.id||(x.lab&&Array.isArray(a.labels)&&a.labels.some(l=>String(l).toUpperCase()===t))))n.set(x.g,(n.get(x.g)||0)+1)}
   let best='',bn=0;for(const g of GR){const k=n.get(g.name)||0;if(k>bn){bn=k;best=g.name}}return best}
-function autoGroup(){const lg=liveGroup();if(lg)return lg;const d=T.find(x=>x.p);if(d)return d.g;
+// With no agent running: the sprint the team last worked in (the latest agent run or board change on one of
+// its tasks), or the next open sprint after it once that one is finished. Old [~] marks do not decide.
+function recentGroup(){let best='',at=0;const sprint=x=>x&&GR.some(g=>g.name===x.g&&g.kind==='sprint');
+  try{const ag=S&&Array.isArray(S.agents)?S.agents:[];
+    for(const a of ag){if(!a)continue;const t=+(a.endTime||a.lastSeen||a.startTime)||0;if(t<=at)continue;
+      const ls=Array.isArray(a.labels)?a.labels.map(l=>String(l).toUpperCase()):[];
+      const x=T.find(y=>+a.taskId===y.id)||T.find(y=>y.lab&&ls.includes(tag(y)));if(sprint(x)){best=x.g;at=t}}
+    const ch=CHG&&Array.isArray(CHG.changes)?CHG.changes:[];
+    for(const e of ch){const t=e?+e.at||0:0;if(t<=at||!e.label)continue;const L=String(e.label).toUpperCase(),x=T.find(y=>y.lab&&tag(y)===L);if(sprint(x)){best=x.g;at=t}}}catch{}
+  if(!best||T.some(x=>x.g===best&&isOpen(x)))return best;
+  const i=GR.findIndex(g=>g.name===best),nx=GR.slice(i+1).find(g=>g.kind==='sprint'&&T.some(x=>x.g===g.name&&isOpen(x)));return nx?nx.name:best}
+function autoGroup(){const lg=liveGroup()||recentGroup();if(lg)return lg;const d=T.find(x=>x.p);if(d)return d.g;
   const g=GR.find(g=>g.kind==='sprint'&&T.some(x=>x.g===g.name&&isOpen(x)))||GR.find(g=>T.some(x=>x.g===g.name&&isOpen(x)));
   return g?g.name:(GR.length?GR[GR.length-1].name:'')}
 // A sprint the owner picked in the header wins while it still exists.
@@ -1911,7 +1922,7 @@ if(document.fonts)document.fonts.ready.then(()=>drawEdges());
 let CHG=null,chgTag='',skAct=0,skIt=[];
 const ago=ms=>{const s=Math.max(0,(Date.now()-ms)/1000);return s<60?'just now':s<3600?Math.floor(s/60)+' min ago':s<86400?Math.floor(s/3600)+' h ago':s<7*86400?Math.floor(s/86400)+' d ago':new Date(ms).toLocaleDateString(undefined,{month:'short',day:'numeric'})};
 const SW={todo:'To do',doing:'Working',done:'Done'};
-async function skChanges(){try{const r=await api('/changes.json',chgTag);if(denied(r)){expire();return}if(r.ok){chgTag=r.headers.get('etag')||'';const j=await r.json();CHG={changes:Array.isArray(j.changes)?j.changes:[],history:!!j.history}}else if(r.status!==304&&!CHG)CHG={changes:[],history:false}}catch{if(!CHG)CHG={changes:[],history:false}}
+async function skChanges(){try{const r=await api('/changes.json',chgTag);if(denied(r)){expire();return}if(r.ok){chgTag=r.headers.get('etag')||'';const j=await r.json();CHG={changes:Array.isArray(j.changes)?j.changes:[],history:!!j.history};if(loaded&&!expired&&!B.missing&&curGroup()!==gSeen)render()}else if(r.status!==304&&!CHG)CHG={changes:[],history:false}}catch{if(!CHG)CHG={changes:[],history:false}}
   if($('sdlg').open&&!$('sq').value.trim())skDraw()}
 const skTask=c=>{const k=String(c.label||'').toLowerCase();return(k&&T.find(x=>x.lab.toLowerCase()===k))||T.find(x=>x.t===strip(c.title||''))||null};
 function skFind(q){const ws=q.toLowerCase().split(/\s+/).filter(Boolean),out=[];
