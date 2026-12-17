@@ -53,7 +53,8 @@ export function parse(text) {
     const heading = /^##\s+(.+)$/.exec(line)
     if (heading) {
       const name = (heading[1] ?? '').trim()
-      const sprint = /^sprint\s+(\d+)\s*[:\-—–]?\s*(.*)$/i.exec(name)
+      // "Sprint 4: goal", and a sprint named by a code, "Sprint RC: goal" (capitals and digits, up to 6).
+      const sprint = /^sprint\s+(\d+)\s*[:\-—–]?\s*(.*)$/i.exec(name) ?? /^[Ss]print\s+([A-Z][A-Z0-9]{0,5})(?:\s*[:\-—–]\s*(.*))?$/.exec(name)
       current = sprint
         ? { name: `Sprint ${sprint[1] ?? ''}`, goal: (sprint[2] ?? '').trim(), kind: 'sprint', at: row + 1, tasks: [] }
         : { name, goal: '', kind: /^backlog$/i.test(name) ? 'backlog' : 'other', at: row + 1, tasks: [] }
@@ -645,11 +646,13 @@ export function setTaskStatus(text, line, rev, status) {
  */
 export function nextLabel(group, tasks) {
   const sprint = /^Sprint (\d{1,4})$/.exec(group)
-  if (!sprint) return ''
-  const re = new RegExp(`^s${sprint[1]}-(\\d{1,4})`, 'i')
+  const code = sprint ? '' : (/^Sprint ([A-Z][A-Z0-9]{0,5})$/.exec(group)?.[1] ?? '')
+  if (!sprint && !code) return ''
+  const prefix = sprint ? `S${sprint[1]}` : code
+  const re = new RegExp(`^${prefix.toLowerCase()}-(\\d{1,4})`, 'i')
   let max = 0
   for (const t of tasks) max = Math.max(max, Number(re.exec(t.label)?.[1] ?? 0))
-  return `S${sprint[1]}-${String(max + 1).padStart(2, '0')}`
+  return `${prefix}-${String(max + 1).padStart(2, '0')}`
 }
 
 /** A text for one field of a new line: one line, filled, up to `max` characters, no " — name:" in it. @param {unknown} v @param {number} max */

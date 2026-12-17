@@ -17,6 +17,7 @@ const SRC = [
   between('let T=[],GR=[]', '// ---- header ----', 'board data'),
   lineOf('const num=v=>', 'num'),
   lineOf('const rpRunsOf=', 'rpRunsOf'),
+  between('const QUIET=', '\nfunction rpTaskHtml', 'staleOf'),
   between('// ---- CEO tab', 'function ceoDonut', 'ceo model'),
 ].join('\n').replace("let PICK='';try{PICK=localStorage.getItem('bdh-planet-sprint')||''}catch{}", "let PICK='';");
 
@@ -34,7 +35,7 @@ const done = (label, daysAgo) => ({ at: NOW - daysAgo * DAY, kind: 'status', lab
 test('on track: work in progress, little blocked; the pace gives a finish date', () => {
   const m = load({
     tasks: [{ l: 'A-1', st: 'done' }, { l: 'A-2', st: 'done' }, { l: 'A-3', doing: true }, { l: 'A-4' }, { l: 'A-5' }, { l: 'A-6' }],
-    changes: [done('A-1', 0), done('A-1', 0), done('A-2', 2), done('A-9', 30)],
+    changes: [done('A-1', 0), done('A-1', 0), done('A-2', 2), done('A-9', 30), { ...done('A-3', 0.2), from: 'todo', to: 'doing' }],
   });
   assert.equal(m.v, 'ok');
   assert.equal(m.pct, 33);
@@ -118,7 +119,7 @@ test('a task marked working whose agents all finished is called out and put up f
       { id: 'b', taskId: 2, endTime: null, source: 'live' },
     ],
   });
-  assert.ok(m.why.some(w => /1 task still marked working after its agents finished/.test(w)), m.why.join(' | '));
+  assert.ok(m.why.some(w => /1 task marked working, but nobody is on it/.test(w)), m.why.join(' | '));
   assert.ok(m.why.some(w => /^1 task in progress/.test(w)), 'the stale task is not counted as in progress: ' + m.why.join(' | '));
   assert.deepEqual(m.dec.map(d => d.x.lab), ['a-1']);
 });
@@ -153,4 +154,20 @@ test('with no agent running, the sprint the team last worked in wins over an old
   // a board change counts too, when it is the latest thing that happened
   const changes = [{ at: NOW - 60e3, kind: 'status', label: 'QX-01', title: 'QX-01', owner: 'backend', from: 'ready', to: 'doing', source: 'git' }];
   assert.equal(load({ tasks, groups, agents: ran, changes }).cur, 'Sprint QX');
+});
+
+test('a working task with no run whose line has not changed for days is idle; a fresh one is not', () => {
+  const ch = (label, daysAgo) => ({ at: NOW - daysAgo * DAY, kind: 'status', label, title: label, owner: 'backend', from: 'ready', to: 'doing', source: 'git' });
+  const m = load({
+    tasks: [{ l: 'RD-01', doing: true }, { l: 'RD-02', doing: true }, { l: 'RD-03', doing: true }, { l: 'RD-04' }],
+    changes: [ch('RD-01', 5), ch('RD-02', 0.5)],
+    agents: [],
+  });
+  // RD-01: quiet for 5 days; RD-02: changed today; RD-03: no change in the git history at all
+  assert.deepEqual(m.stale.map(x => x.lab), ['rd-01', 'rd-03']);
+  assert.ok(m.why.some(w => /2 tasks marked working, but nobody is on them/.test(w)), m.why.join(' | '));
+  assert.ok(m.dec.some(d => d.x.lab === 'rd-01' && /nobody on it for days/.test(d.why)));
+  // with no git history, a missing change says nothing
+  const n = load({ tasks: [{ l: 'RD-03', doing: true }], changes: null, agents: [] });
+  assert.deepEqual(n.stale, []);
 });

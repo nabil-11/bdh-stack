@@ -361,3 +361,13 @@ test('[~] with no label or a label range is doing; [~ ] and [ ~] are not tasks',
   const { tasks } = parse('## Sprint 1: Go\n- [~] plain — owner: qa\n- [~] S1-01..S1-03 Range — owner: qa\n- [~ ] bad\n- [ ~] bad\n');
   assert.deepEqual(tasks.map(t => [t.doing, t.status]), [[true, 'ready'], [true, 'ready']]);
 });
+
+test('a sprint named by a code ("Sprint RC: goal") is a sprint; its next label follows the code', async () => {
+  const { parse, nextLabel } = await import(require('url').pathToFileURL(require('path').join(__dirname, '..', 'plugins', 'bdh-stack', 'scripts', 'board-model.js')).href);
+  const b = parse('## Sprint RC: Aiva real conversation\n- [x] RC-01 a — owner: backend\n- [ ] RC-04 b — owner: qa\n## Sprint RD\n## Sprint planning notes\n## Sprint 4 — goal\n');
+  assert.deepStrictEqual(b.groups.map(g => [g.name, g.kind, g.goal]), [
+    ['Sprint RC', 'sprint', 'Aiva real conversation'], ['Sprint RD', 'sprint', ''], ['Sprint planning notes', 'other', ''], ['Sprint 4', 'sprint', 'goal'],
+  ]);
+  assert.strictEqual(nextLabel('Sprint RC', b.tasks), 'RC-05');
+  assert.strictEqual(nextLabel('Sprint RD', []), 'RD-01');
+});

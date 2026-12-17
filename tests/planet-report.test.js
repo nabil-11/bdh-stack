@@ -26,7 +26,7 @@ const SRC = [
 
 function harness() {
   const el = { addEventListener() {}, querySelector() { return null; }, querySelectorAll() { return []; } };
-  const body = `let S=null;const RM={matches:true},$=()=>(${JSON.stringify(null)},EL),put=()=>true,markSel=()=>{},openDrawer=()=>{},setTab=()=>{},toast=()=>{},select=()=>{};
+  const body = `let S=null,CHG=null;const RM={matches:true},$=()=>(${JSON.stringify(null)},EL),put=()=>true,markSel=()=>{},openDrawer=()=>{},setTab=()=>{},toast=()=>{},select=()=>{};
     ${SRC}
     return {build,reportModel,renderReport,rpTaskHtml,reportMarkdown,setS:v=>{S=v},setPick:v=>{PICK=v},setRPG:v=>{RPG=v},getT:()=>T};`;
   return new Function('EL', 'document', 'navigator', body)(el, { createElement() { return {}; }, body: { append() {} } }, {});

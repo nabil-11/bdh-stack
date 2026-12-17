@@ -1343,12 +1343,16 @@ function renderReport(){
 const rpShared=x=>rpObj(S&&S.sharedByTask,String(x.id));
 // this task's runs from stats.json: its own (taskId) and the shared ones that name its label
 const rpRunsOf=x=>{const ag=S&&Array.isArray(S.agents)?S.agents:[],t=tag(x);return ag.filter(a=>a&&(+a.taskId===x.id||(x.lab&&a.taskId==null&&Array.isArray(a.labels)&&a.labels.some(l=>String(l).toUpperCase()===t))))};
+// a task marked working that nobody works on: 'finished' (it had agent runs, all over), 'quiet' (no run, and its line has not changed for QUIET days,
+// or not at all in a git history that reaches further back than that), else ''
+const QUIET=2*864e5,staleOf=(x,now)=>{if(!x||!x.p||x.d)return'';const r=rpRunsOf(x);if(r.some(a=>a.source!=='history'&&a.endTime==null))return'';if(r.length)return'finished';if(!CHG)return'';const n=now||Date.now(),t=tag(x),ch=(Array.isArray(CHG.changes)?CHG.changes:[]).filter(e=>e&&+e.at>0),at=Math.max(0,...ch.filter(e=>x.lab?String(e.label||'').toUpperCase()===t:e.title===x.t).map(e=>+e.at));
+  if(at)return n-at>QUIET?'quiet':'';const oldest=Math.min(...ch.map(e=>+e.at));return CHG.history&&ch.length&&n-oldest>QUIET?'quiet':''};
 function rpTaskHtml(x){const b=rpTask(x),sh=rpShared(x),ms=b?num(b.durationMs):null,last=Math.max(b?num(b.lastRunAt)||0:0,sh?num(sh.lastRunAt)||0:0);
   const shl=sh&&Array.isArray(sh.labels)?sh.labels.map(String).filter(l=>l.toUpperCase()!==tag(x)):[],sms=sh?num(sh.durationMs):null;
   const shared=sh?`<p class="row"><span class="eyebrow">Shared</span><span>${num(sh.runs)??0} run${num(sh.runs)===1?'':'s'} that also covered ${esc(shl.slice(0,6).join(', ')||'other tasks')}${shl.length>6?' +'+(shl.length-6):''} · ${rpTok(sh.tokens&&sh.tokens.total)} tokens${sms?' · '+dur(sms):''}</span></p><p class="row mute">Its cost stays in the sprint's overhead.</p>`:'';
   const nums=b?`<div class="rnums"><span><b>${num(b.runs)??0}</b>runs</span><span><b>${rpTok(b.tokens&&b.tokens.total)}</b>tokens</span><span><b>${ms?dur(ms):'—'}</b>agent time</span><span><b>${num(b.costUsd)!=null?fmtUsd(num(b.costUsd)):'—'}</b>cost</span></div>`:sh?'':`<p class="row mute">${S&&S.available?`No agent run named ${x.lab?esc(tag(x)):'this task'} yet. An agent's description must name the task's label to count here.`:'No usage reported yet.'}</p>`;
-  const runs=rpRunsOf(x),idle=x.p&&runs.length>0&&!runs.some(a=>a.source!=='history'&&a.endTime==null);
-  const stale=idle?`<p class="row s-doing">${ico('doing')}<span>Marked working, but its agents have finished. If the work is in, mark it Done.</span></p>${B.writable?'<p class="row"><button class="btn sm" type="button" data-markdone>Mark done</button></p>':''}`:'';
+  const st=staleOf(x);
+  const stale=st?`<p class="row s-doing">${ico('doing')}<span>${st==='finished'?'Marked working, but its agents have finished. If the work is in, mark it Done.':'Marked working, but no agent has run on it and its line has not changed for days. Mark it Done if the work is in, or set it back to Ready.'}</span></p>${B.writable?'<p class="row"><button class="btn sm" type="button" data-markdone>Mark done</button></p>':''}`:'';
   return `<div class="row"><span class="eyebrow">Report</span></div>${stale}${nums}${shared}${last?`<p class="row mute">Last run ${esc(new Date(last).toLocaleString())}</p>`:''}${x.ev?`<p class="row"><span class="eyebrow">Evidence</span><span>${esc(clip(x.ev,160))}</span></p>`:''}<p class="row mute">${esc(x.g)}${x.lab?' · '+esc(x.lab.toUpperCase()):''}</p>`}
 function showInReport(id){const x=byId.get(id);if(!x)return;const from=tab;RPG=x.g;setTab('report');renderReportTab();SEL=id;markSel();openDrawer();
   const tr=$('p-report').querySelector(`tr[data-id="${id}"]`);if(tr)tr.scrollIntoView({block:'center',behavior:RM.matches?'auto':'smooth'});
@@ -1762,7 +1766,7 @@ function ceoModel(now){now=now||Date.now();
   const agents=S&&Array.isArray(S.agents)?S.agents:[],running=agents.filter(a=>a&&a.source!=='history'&&a.endTime==null);
   const lastRuns=agents.filter(a=>a&&a.endTime!=null).sort((a,b)=>(+b.endTime||0)-(+a.endTime||0)).slice(0,3);
   // marked working, but every agent run on it has finished: the board has not caught up (Mark done in its drawer)
-  const stale=T.filter(x=>x.p&&!x.d&&(r=>r.length&&!r.some(a=>a.source!=='history'&&a.endTime==null))(rpRunsOf(x)));
+  const stale=T.filter(x=>staleOf(x,now));
   const mine=T.filter(x=>!x.d&&x.o==='ceo'),blocked=T.filter(x=>vs(x)==='blocked'),unowned=T.filter(x=>!x.d&&x.o==='unassigned');
   // the verdict and its reasons, worst first
   const why=[];let v='ok';const pl=(n,w)=>n+' '+w+(n===1?'':'s');
@@ -1776,19 +1780,19 @@ function ceoModel(now){now=now||Date.now();
       if(!c.doing&&!running.length){if(v==='ok')v='idle';why.push(`${pl(c.todo,'task')} ${c.todo===1?'is':'are'} ready, but nobody is working.`)}
     }
     if(mine.length)why.push(`${pl(mine.length,'task')} ${mine.length===1?'waits':'wait'} on you.`);
-    if(stale.length)why.push(`${pl(stale.length,'task')} still marked working after ${stale.length===1?'its':'their'} agents finished.`);
+    if(stale.length)why.push(`${pl(stale.length,'task')} marked working, but nobody is on ${stale.length===1?'it':'them'}.`);
     const live=c.doing-stale.length;
     if(v==='ok')why.unshift(live>0?`${pl(live,'task')} in progress, ${c.blocked?c.blocked+' blocked':'none blocked'}.`:'Work is moving.');
   }
   // what needs a decision: the owner's own tasks, then blocked ones (those waiting on something not on the board first), then tasks with no owner
   const dec=[...mine.map(x=>({x,why:'yours to decide',c:'var(--acc)'})),
-    ...stale.filter(x=>!mine.includes(x)).map(x=>({x,why:'agents finished · check it, then mark done',c:'var(--doing)'})),
+    ...stale.filter(x=>!mine.includes(x)).map(x=>({x,why:staleOf(x,now)==='finished'?'agents finished · check it, then mark done':'nobody on it for days · done, or back to ready?',c:'var(--doing)'})),
     ...blocked.filter(x=>!mine.includes(x)).sort((a,b)=>(a.deps.length?1:0)-(b.deps.length?1:0)||a.id-b.id).map(x=>({x,why:waits(x)+' · '+nameOf(x.o),c:'var(--blocked)'})),
     ...unowned.filter(x=>!mine.includes(x)&&vs(x)!=='blocked').map(x=>({x,why:'no owner',c:'var(--warn)'}))];
   const has=!!S&&S.available!==false;
   const cost=has?num(S.allTime&&S.allTime.costUsd)??num(S.totals&&S.totals.costUsd):null;
   const runs=has?num(S.allTime&&S.allTime.runs)??(agents.length||null):null;
-  return{all,c,open,pct,cur,sprints,cards,days,week,rate,today,added,eta,known,has,running,lastRuns,mine,blocked,unowned,v,why,dec,cost,runs,
+  return{stale,all,c,open,pct,cur,sprints,cards,days,week,rate,today,added,eta,known,has,running,lastRuns,mine,blocked,unowned,v,why,dec,cost,runs,
     perTask:cost!=null&&c.done?cost/c.done:null,next:runOrder(cur)[0]||null}}
 function ceoDonut(m){const R=44,C=2*Math.PI*R,parts=[['done','var(--ready)'],['doing','var(--warn)'],['todo','var(--acc2)'],['blocked','var(--blocked)']];let off=0;
   const arcs=m.all?parts.map(([k,col])=>{const f=m.c[k]/m.all,a=`<circle r="${R}" cx="56" cy="56" fill="none" stroke="${col}" stroke-width="11" stroke-dasharray="${(f*C).toFixed(2)} ${C.toFixed(2)}" stroke-dashoffset="${(-off*C).toFixed(2)}" transform="rotate(-90 56 56)"/>`;off+=f;return f?a:''}).join(''):'';
@@ -1808,7 +1812,7 @@ function renderCeo(){
   const m=ceoModel(),c=m.c,s1=n=>n===1?'':'s';
   const kpi=(cls,icon,n,label,sub)=>`<div class="cp ck ${cls}"><span class="ki">${icon}</span><b>${n}</b><span>${label}${sub?` <em>${sub}</em>`:''}</span></div>`;
   const k=kpi('k-all',ico('todo'),m.all,'Tasks',m.added?'+'+m.added+' this week':'')+kpi('k-pct',ico('reopen'),m.pct+'%','Done',m.v==='done'?'':CEOV[m.v])+
-    kpi('k-doing',ico('doing'),c.doing,'Working',m.running.length?m.running.length+' agent'+s1(m.running.length)+' live':'')+
+    kpi('k-doing',ico('doing'),c.doing-m.stale.length,'Working',[m.running.length?m.running.length+' agent'+s1(m.running.length)+' live':'',m.stale.length?m.stale.length+' idle':''].filter(Boolean).join(' · '))+
     kpi('k-done',ico('done'),c.done,'Completed',m.today?'+'+m.today+' today':m.week?'+'+m.week+' this week':'')+
     kpi('k-blocked'+(c.blocked?'':' zero'),ico('blocked'),c.blocked,'Blocked',m.dec.length?m.dec.length+' to decide':'');
   const eta=m.v==='done'?'':!m.known?'Reading the pace…':m.eta?`At <b>${m.rate.toFixed(1)}</b> tasks a day, the <b>${m.open}</b> open tasks finish around <b>${ceoDate(m.eta)}</b>.`:m.open?'No task was finished this week, so there is no finish date yet.':'';

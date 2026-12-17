@@ -571,3 +571,12 @@ test('a run that names several tasks of a sprint shows on each, and its cost sta
   assert.equal(out.overhead.bySprint['Sprint 1'].costUsd, 1);
   assert.equal(out.sharedByTask['4'], undefined);
 });
+
+test('a run for a code-named sprint ("RD plan", "Sprint RD review") goes to that sprint', async () => {
+  const { sprintOf } = await model();
+  const T = [{ id: 1, label: 'rd-01', title: 'RD-01 Scenes', group: 'Sprint RD' }];
+  assert.strictEqual(sprintOf('RD plan: split sprint RD into tasks', T), 'Sprint RD');
+  assert.strictEqual(sprintOf('Sprint RD review', T), 'Sprint RD');
+  assert.strictEqual(sprintOf('RD-01 scenes', T), null);
+  assert.strictEqual(sprintOf('UX fixes plan', T), null);
+});

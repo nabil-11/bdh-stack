@@ -547,6 +547,7 @@ export function mergeRuns(live, history) {
 // ---------- Where each run belongs: a task, a sprint's overhead, or nothing ----------
 
 const SPRINT_RE = /\bsprint\s*#?(\d{1,3})\b|(?<![a-z0-9#_-])s(\d{1,3})(?![a-z0-9_]|-\d)/i
+const SPRINT_CODE_RE = /\b[Ss]print\s+([A-Za-z][A-Za-z0-9]{0,5})\b|(?<![A-Za-z0-9-])([A-Z][A-Z0-9]{0,5})\s+(?:plan|planning|review|retro|kickoff)\b/
 
 /**
  * The sprint a description names ("Plan Sprint 4: ...", "Sprint 4 review", "S4
@@ -558,12 +559,18 @@ const SPRINT_RE = /\bsprint\s*#?(\d{1,3})\b|(?<![a-z0-9#_-])s(\d{1,3})(?![a-z0-9
  */
 export function sprintOf(description, tasks) {
   const d = String(description ?? '')
-  const m = SPRINT_RE.exec(d)
-  if (!m) return null
   const onBoard = new Set(tasks.map(t => String(t.label || '').toLowerCase()).filter(Boolean))
   if (labelsIn(d).some(l => onBoard.has(l))) return null
-  const name = `Sprint ${Number(m[1] ?? m[2])}`
-  return tasks.some(t => (t.group ?? GROUP) === name) ? name : null
+  const has = (/** @type {string} */ name) => tasks.some(t => (t.group ?? GROUP) === name)
+  const m = SPRINT_RE.exec(d)
+  if (m) {
+    const name = `Sprint ${Number(m[1] ?? m[2])}`
+    if (has(name)) return name
+  }
+  // A sprint named by a code: "Sprint RD ...", "sprint RD", "RD plan", "RD review".
+  const c = SPRINT_CODE_RE.exec(d)
+  const code = c ? (c[1] ?? c[2] ?? '').toUpperCase() : ''
+  return code && has(`Sprint ${code}`) ? `Sprint ${code}` : null
 }
 
 const GROUP = 'Tasks'
