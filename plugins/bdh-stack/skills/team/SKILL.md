@@ -34,7 +34,7 @@ Label first: when you launch an agent for a board task, its `description` starts
 
 One task per run. If one agent must do several tasks, its `description` names every one of them, as a range or a list: "S4-01..S4-04 server tasks" or "S4-01 S4-03 S4-07 fixes". A run that names only the first task is never linked to the others.
 
-Keep the board current as you go, not only at the end: mark a task `[~]` when you launch its agent, and `[x]` as soon as that agent reports it finished, before you launch the next one. If a later check sends it back, set it to `[~]` again. The Team map shows the board live, so a task left at `[~]` looks like work still running.
+Keep the board current as you go, not only at the end. The plugin does most of it: when an agent whose description starts with a task label starts, its task becomes `[~]`, and when it completes, `[x]` (only the owner's own run, and only when no other run on that task is still going). Check the board after each agent anyway, before you launch the next one: mark `[~]` and `[x]` yourself where it did not, such as a run that failed or a run that named no label. If a later check sends a task back, set it to `[~]` again. The Team map shows the board live, so a task left at `[~]` looks like work still running.
 
 ## The board
 

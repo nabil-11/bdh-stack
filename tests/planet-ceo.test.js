@@ -16,6 +16,7 @@ const SRC = [
   between('const esc=s=>', 'const NARROW=', 'helpers'),
   between('let T=[],GR=[]', '// ---- header ----', 'board data'),
   lineOf('const num=v=>', 'num'),
+  lineOf('const rpRunsOf=', 'rpRunsOf'),
   between('// ---- CEO tab', 'function ceoDonut', 'ceo model'),
 ].join('\n').replace("let PICK='';try{PICK=localStorage.getItem('bdh-planet-sprint')||''}catch{}", "let PICK='';");
 
@@ -107,4 +108,17 @@ test('Project is the second tab, key 2, read from /project.json', () => {
   assert.match(html, /if\(t==='project'\)pjLoad\(\)/);
   // text from the file is escaped before code and bold are marked up
   assert.match(html, /const pjMd=s=>esc\(String\(s\|\|''\)\)/);
+});
+
+test('a task marked working whose agents all finished is called out and put up for a decision', () => {
+  const m = load({
+    tasks: [{ l: 'A-1', doing: true }, { l: 'A-2', doing: true }, { l: 'A-3' }],
+    agents: [
+      { id: 'a', taskId: 1, endTime: NOW - DAY, source: 'live' },
+      { id: 'b', taskId: 2, endTime: null, source: 'live' },
+    ],
+  });
+  assert.ok(m.why.some(w => /1 task still marked working after its agents finished/.test(w)), m.why.join(' | '));
+  assert.ok(m.why.some(w => /^1 task in progress/.test(w)), 'the stale task is not counted as in progress: ' + m.why.join(' | '));
+  assert.deepEqual(m.dec.map(d => d.x.lab), ['a-1']);
 });

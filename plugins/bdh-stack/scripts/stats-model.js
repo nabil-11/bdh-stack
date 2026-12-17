@@ -6,7 +6,7 @@
 // what comes out is the JSON of GET /stats.json. Costs are Claude Code's /cost
 // estimates, not the bill. Times are milliseconds since the epoch.
 
-import { MAX_BOARD_BYTES, diffBoard, labelsIn, labelsNamed, leadingLabel, parse } from './board-model.js'
+import { MAX_BOARD_BYTES, diffBoard, labelsIn, labelsNamed, leadingLabel, parse, setTaskStatus } from './board-model.js'
 
 export { MAX_BOARD_BYTES, diffBoard }
 
@@ -1126,3 +1126,128 @@ export function createNotifier(options = {}) {
   }
   return { tick }
 }
+
+// ---------- Board sync: a task's mark follows its agent (pure) ----------
+//
+// The board used to move only when the main session remembered to edit it, and a
+// long session forgets: a task stayed "working" after its agent had finished. The
+// hooks module now moves the mark itself, on what it sees happen to a run:
+//   - a run for a task starts:        [ ] becomes [~]
+//   - that run completes, and no other run on the task is still going: [ ] or [~] becomes [x]
+//   - a run that failed or was stopped moves nothing (the task stays working, and the
+//     planet says its agents have finished, with a Mark done button).
+// Only a change seen between two readings moves a mark, so a task reopened by hand
+// is never ticked again by an old run. A done task is never touched. A run moves a
+// task only when it names it (its label, or a range of labels for a shared run; else
+// a clear title match) and is the owner's run: a reviewer (QA on the designer's task)
+// moves nothing. Off with a line `Board sync: off` in project.md, or BDH_BOARD_SYNC=0.
+
+// Agent types that may do any role's task: specialists, and agents with no role.
+const ANY_ROLE = new Set(['maker', 'general-purpose', 'unknown', 'claude', 'fork', 'teammate'])
+
+/** @param {string} role @param {string} owner */
+const ownersRun = (role, owner) => !owner || owner === 'unassigned' || role === owner || ANY_ROLE.has(role)
+
+/**
+ * The board tasks a run names: every label of a shared run ("AX-01..AX-04"), else
+ * the one task its description clearly names.
+ * @param {Run} run
+ * @param {ReturnType<typeof parse>['tasks']} tasks
+ */
+function tasksNamed(run, tasks) {
+  const text = run.full ?? run.description
+  const labels = labelsNamed(text, tasks.map(t => String(t.label || '').toLowerCase()))
+  if (labels.length > 1) {
+    const out = []
+    for (const l of labels) {
+      const t = pick(tasks.filter(x => String(x.label || '').toLowerCase() === l))
+      if (t) out.push(t)
+    }
+    return /** @type {typeof tasks} */ (out)
+  }
+  const one = matchTask(text, tasks)
+  return one ? [/** @type {(typeof tasks)[number]} */ (one)] : []
+}
+
+const going = (/** @type {Run | undefined} */ r) => !!r && !FINISHED.has(r.status)
+
+/**
+ * What the runs' changes since the last reading do to the board: the marks to set,
+ * each with the line and rev it was read at. Never throws.
+ * @param {Record<string, Run>} prev the runs at the last reading
+ * @param {Record<string, Run>} next the runs now
+ * @param {string} text the board as it is now
+ * @returns {Array<{ label: string, title: string, line: number, rev: string, status: 'doing' | 'done', by: string }>}
+ */
+export function boardMoves(prev, next, text) {
+  try {
+    const tasks = parse(text).tasks
+    if (!tasks.length) return []
+    const all = Object.values(next ?? {})
+    /** @type {Map<number, { status: 'doing' | 'done', by: string }>} */
+    const want = new Map()
+    for (const run of all) {
+      if (run.source === 'history') continue
+      const before = prev && Object.hasOwn(prev, run.id) ? prev[run.id] : undefined
+      const started = going(run) && !before
+      const completed = run.status === 'completed' && (!before || going(before))
+      if (!started && !completed) continue
+      for (const t of tasksNamed(run, tasks)) {
+        if (!ownersRun(run.role, t.owner)) continue
+        if (completed) {
+          // Another run on the task still going keeps it working.
+          if (all.some(o => o.id !== run.id && going(o) && tasksNamed(o, tasks).includes(t))) continue
+          if (t.status !== 'done') want.set(t.id, { status: 'done', by: run.role })
+        } else if (t.status !== 'done' && !t.doing && !want.has(t.id)) want.set(t.id, { status: 'doing', by: run.role })
+      }
+    }
+    return tasks
+      .filter(t => want.has(t.id))
+      .map(t => {
+        const w = /** @type {{ status: 'doing' | 'done', by: string }} */ (want.get(t.id))
+        return { label: t.label, title: t.title, line: t.line, rev: t.rev, status: w.status, by: w.by }
+      })
+  } catch {
+    return []
+  }
+}
+
+/**
+ * The board with the moves applied, and the ones that went in. A line that changed
+ * since it was read is left as it is.
+ * @param {string} text
+ * @param {ReturnType<typeof boardMoves>} moves
+ */
+export function applyBoardMoves(text, moves) {
+  let out = String(text ?? '')
+  /** @type {typeof moves} */
+  const done = []
+  for (const m of moves) {
+    const r = setTaskStatus(out, m.line, m.rev, m.status)
+    if (r.ok && r.text !== out) {
+      out = r.text
+      done.push(m)
+    }
+  }
+  return { text: out, moves: done }
+}
+
+/**
+ * The 1-based line of `Board sync: off` in project.md, or 0 (as notificationsOffLine).
+ * @param {unknown} text
+ */
+export function boardSyncOffLine(text) {
+  if (typeof text !== 'string') return 0
+  let fenced = false
+  const lines = text.replace(/^﻿/, '').split(/\r?\n/)
+  for (let i = 0; i < lines.length; i++) {
+    const line = lines[i] ?? ''
+    if (/^[ \t]*(```|~~~)/.test(line)) fenced = !fenced
+    else if (!fenced && /^[ \t>*-]*board[ \t]+sync[ \t]*:[ \t]*off[ \t\r]*$/i.test(line)) return i + 1
+  }
+  return 0
+}
+
+/** Whether the board follows the runs: off by project.md or by BDH_BOARD_SYNC=0. @param {unknown} projectMd @param {unknown} env */
+export const boardSyncOn = (projectMd, env) => boardSyncOffLine(projectMd) === 0 && !/^(0|false|off|no)$/i.test(String(env ?? '').trim())
+

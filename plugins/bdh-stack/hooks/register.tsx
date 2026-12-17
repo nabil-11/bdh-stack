@@ -3,6 +3,9 @@ import {
   MAX_BOARD_BYTES,
   addNote,
   addTokens,
+  applyBoardMoves,
+  boardMoves,
+  boardSyncOn,
   buildStats,
   cleanNotes,
   createNotifier,
@@ -168,6 +171,39 @@ async function notify($: any, now: number, text: string, runList: Record<string,
   }
 }
 
+// Board sync: a task's mark follows its agent (the rules are boardMoves in
+// scripts/stats-model.js). A run that starts marks its task working, one that
+// completes marks it done, so the board no longer waits for the main session to
+// remember. Only the mark of the lines named changes; a line edited since it was
+// read is left alone. Off with `Board sync: off` in project.md or BDH_BOARD_SYNC=0
+// (read again at most every 30 s). Returns the board as it now is.
+let syncOn = true
+let syncCheckedAt = -Infinity
+
+async function syncBoard($: any, now: number, before: Record<string, Run>, after: Record<string, Run>, text: string): Promise<string> {
+  try {
+    // A board cut at the read cap is never written back.
+    if (!text || text.length >= MAX_BOARD_BYTES) return text
+    if (now - syncCheckedAt >= NOTIFY_CHECK_MS) {
+      syncCheckedAt = now
+      const md = await readCapped($, `${statsRoot}/${PROJECT}`, 20000).catch(() => '')
+      syncOn = boardSyncOn(md, await $.env.get('BDH_BOARD_SYNC').catch(() => undefined))
+    }
+    if (!syncOn) return text
+    const moves = boardMoves(before, after, text)
+    if (!moves.length) return text
+    const r = applyBoardMoves(text, moves)
+    if (!r.moves.length) return text
+    await $.fs.write(`${statsRoot}/${BOARD}`, r.text)
+    boardText = r.text
+    boardTasks = tasksOf(r.text)
+    return r.text
+  } catch {
+    // The board stays as it was; the planet still says when a working task's agents have finished.
+    return text
+  }
+}
+
 const recordKey = () => `${KEY_RECORD}${statsRoot}/${sessionId}`
 const runsKey = () => `${KEY_RUNS}${statsRoot}/${sessionId}`
 
@@ -222,13 +258,14 @@ async function collectStats($: any) {
       $.session.model().catch(() => null),
       readCapped($, `${statsRoot}/${BOARD}`, MAX_BOARD_BYTES).catch(() => ''),
     ])
-    const text = typeof board === 'string' ? board : ''
+    let text = typeof board === 'string' ? board : ''
     if (text !== boardText) {
       boardText = text
       boardTasks = tasksOf(text)
     }
-    const tasks = boardTasks
-    runs = updateRuns(runs, list, now, tasks)
+    const before = runs
+    runs = updateRuns(runs, list, now, boardTasks)
+    text = await syncBoard($, now, before, runs, text)
     await notify($, now, text, runs)
     const agentTokens = Object.values(runs).reduce((t, r) => addTokens(t, r.tokens), emptyTokens())
     myRecord = mergeSessionRecord(myRecord, {

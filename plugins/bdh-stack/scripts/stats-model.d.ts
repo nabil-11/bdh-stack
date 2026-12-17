@@ -113,3 +113,8 @@ export function notifyReport(r: {
 export function createNotifier(options?: { now?: () => number }): {
   tick(look: { board?: string | null; runs?: Record<string, Run> | null; on?: boolean; at?: number }): string | null
 }
+export type BoardMove = { label: string; title: string; line: number; rev: string; status: 'doing' | 'done'; by: string }
+export function boardMoves(prev: Record<string, Run> | null | undefined, next: Record<string, Run> | null | undefined, text: string): BoardMove[]
+export function applyBoardMoves(text: string, moves: BoardMove[]): { text: string; moves: BoardMove[] }
+export function boardSyncOffLine(text: unknown): number
+export function boardSyncOn(projectMd: unknown, env: unknown): boolean

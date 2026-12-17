@@ -1168,7 +1168,9 @@ function openDrawer(){const x=byId.get(SEL),d=$('drawer');if(!x||!DRAWER_TABS.in
     ${rpTaskHtml(x)}
     <div class="acts"><button class="btn ghost" type="button" data-tasks>Show in Tasks</button>${tab!=='report'?`<button class="btn ghost" type="button" data-report>Report</button>`:''}</div>`;
   d.hidden=false}
-$('drawer').addEventListener('click',e=>{if(e.target.closest('[data-x]'))closeDrawer();else if(e.target.closest('[data-tasks]'))showInTasks(SEL);else if(e.target.closest('[data-report]'))showInReport(SEL)});
+$('drawer').addEventListener('click',e=>{const md=e.target.closest('[data-markdone]');if(md){const x=byId.get(SEL);if(!x)return;md.disabled=true;
+    write('/task/status',{line:x.line,rev:x.rev,status:'done'}).then(async r=>{if(r.s===200&&r.j.ok){await load(true);render();openDrawer();toast(`${tag(x)} marked done`)}else{md.disabled=false;await afterFail(r,null)}});return}
+  if(e.target.closest('[data-x]'))closeDrawer();else if(e.target.closest('[data-tasks]'))showInTasks(SEL);else if(e.target.closest('[data-report]'))showInReport(SEL)});
 function closeDrawer(){const d=$('drawer');if(d.hidden)return false;d.hidden=true;if(drawerFrom&&drawerFrom.isConnected)drawerFrom.focus();return true}
 function showInTasks(id){const x=byId.get(id);if(!x)return;const from=tab,back=TNAME[from];if(fon()&&!fmatch(x)){FIL={s:[],r:''};fsave();toast('Filter cleared to show this task')}openG.set(x.g,true);$('p-tasks')._h='';setTab('tasks');render();
   const li=$('p-tasks').querySelector(`li[data-id="${id}"]`);if(li){li.scrollIntoView({block:'center',behavior:RM.matches?'auto':'smooth'});if(!RM.matches)go(li,[{background:'rgba(56,214,245,.25)'},{background:'transparent'}],{duration:1200})}
@@ -1328,7 +1330,7 @@ function rpTaskHtml(x){const b=rpTask(x),sh=rpShared(x),ms=b?num(b.durationMs):n
   const shared=sh?`<p class="row"><span class="eyebrow">Shared</span><span>${num(sh.runs)??0} run${num(sh.runs)===1?'':'s'} that also covered ${esc(shl.slice(0,6).join(', ')||'other tasks')}${shl.length>6?' +'+(shl.length-6):''} · ${rpTok(sh.tokens&&sh.tokens.total)} tokens${sms?' · '+dur(sms):''}</span></p><p class="row mute">Its cost stays in the sprint's overhead.</p>`:'';
   const nums=b?`<div class="rnums"><span><b>${num(b.runs)??0}</b>runs</span><span><b>${rpTok(b.tokens&&b.tokens.total)}</b>tokens</span><span><b>${ms?dur(ms):'—'}</b>agent time</span><span><b>${num(b.costUsd)!=null?fmtUsd(num(b.costUsd)):'—'}</b>cost</span></div>`:sh?'':`<p class="row mute">${S&&S.available?`No agent run named ${x.lab?esc(tag(x)):'this task'} yet. An agent's description must name the task's label to count here.`:'No usage reported yet.'}</p>`;
   const runs=rpRunsOf(x),idle=x.p&&runs.length>0&&!runs.some(a=>a.source!=='history'&&a.endTime==null);
-  const stale=idle?`<p class="row s-doing">${ico('doing')}<span>Marked working, but its agents have finished. If the work is in, mark it Done.</span></p>`:'';
+  const stale=idle?`<p class="row s-doing">${ico('doing')}<span>Marked working, but its agents have finished. If the work is in, mark it Done.</span></p>${B.writable?'<p class="row"><button class="btn sm" type="button" data-markdone>Mark done</button></p>':''}`:'';
   return `<div class="row"><span class="eyebrow">Report</span></div>${stale}${nums}${shared}${last?`<p class="row mute">Last run ${esc(new Date(last).toLocaleString())}</p>`:''}${x.ev?`<p class="row"><span class="eyebrow">Evidence</span><span>${esc(clip(x.ev,160))}</span></p>`:''}<p class="row mute">${esc(x.g)}${x.lab?' · '+esc(x.lab.toUpperCase()):''}</p>`}
 function showInReport(id){const x=byId.get(id);if(!x)return;const from=tab;RPG=x.g;setTab('report');renderReportTab();SEL=id;markSel();openDrawer();
   const tr=$('p-report').querySelector(`tr[data-id="${id}"]`);if(tr)tr.scrollIntoView({block:'center',behavior:RM.matches?'auto':'smooth'});
@@ -1741,6 +1743,8 @@ function ceoModel(now){now=now||Date.now();
   const eta=open&&rate>0?now+Math.ceil(open/rate)*DAY:null;
   const agents=S&&Array.isArray(S.agents)?S.agents:[],running=agents.filter(a=>a&&a.source!=='history'&&a.endTime==null);
   const lastRuns=agents.filter(a=>a&&a.endTime!=null).sort((a,b)=>(+b.endTime||0)-(+a.endTime||0)).slice(0,3);
+  // marked working, but every agent run on it has finished: the board has not caught up (Mark done in its drawer)
+  const stale=T.filter(x=>x.p&&!x.d&&(r=>r.length&&!r.some(a=>a.source!=='history'&&a.endTime==null))(rpRunsOf(x)));
   const mine=T.filter(x=>!x.d&&x.o==='ceo'),blocked=T.filter(x=>vs(x)==='blocked'),unowned=T.filter(x=>!x.d&&x.o==='unassigned');
   // the verdict and its reasons, worst first
   const why=[];let v='ok';const pl=(n,w)=>n+' '+w+(n===1?'':'s');
@@ -1754,10 +1758,13 @@ function ceoModel(now){now=now||Date.now();
       if(!c.doing&&!running.length){if(v==='ok')v='idle';why.push(`${pl(c.todo,'task')} ${c.todo===1?'is':'are'} ready, but nobody is working.`)}
     }
     if(mine.length)why.push(`${pl(mine.length,'task')} ${mine.length===1?'waits':'wait'} on you.`);
-    if(v==='ok')why.unshift(c.doing?`${pl(c.doing,'task')} in progress, ${c.blocked?c.blocked+' blocked':'none blocked'}.`:'Work is moving.');
+    if(stale.length)why.push(`${pl(stale.length,'task')} still marked working after ${stale.length===1?'its':'their'} agents finished.`);
+    const live=c.doing-stale.length;
+    if(v==='ok')why.unshift(live>0?`${pl(live,'task')} in progress, ${c.blocked?c.blocked+' blocked':'none blocked'}.`:'Work is moving.');
   }
   // what needs a decision: the owner's own tasks, then blocked ones (those waiting on something not on the board first), then tasks with no owner
   const dec=[...mine.map(x=>({x,why:'yours to decide',c:'var(--acc)'})),
+    ...stale.filter(x=>!mine.includes(x)).map(x=>({x,why:'agents finished · check it, then mark done',c:'var(--doing)'})),
     ...blocked.filter(x=>!mine.includes(x)).sort((a,b)=>(a.deps.length?1:0)-(b.deps.length?1:0)||a.id-b.id).map(x=>({x,why:waits(x)+' · '+nameOf(x.o),c:'var(--blocked)'})),
     ...unowned.filter(x=>!mine.includes(x)&&vs(x)!=='blocked').map(x=>({x,why:'no owner',c:'var(--warn)'}))];
   const has=!!S&&S.available!==false;
