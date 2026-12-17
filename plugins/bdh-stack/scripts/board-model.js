@@ -108,9 +108,54 @@ export function parse(text) {
     current.tasks.push(task)
     tasks.push(task)
   }
+  regroup(groups)
   link(tasks)
   settle(tasks)
   return { updated, groups, tasks }
+}
+
+/**
+ * The sprint group a label names: "s5-03" is "Sprint 5" (or "Sprint S5"), "ps-09" is
+ * "Sprint PS", the same codes nextLabel() writes. Empty when the label names none.
+ * @param {string} label lower-case
+ * @param {Set<string>} sprints the names of the sprint groups on the board
+ * @returns {string[]} the sprint names it may belong to, best first
+ */
+function sprintsNamed(label, sprints) {
+  const code = /^([a-z][a-z0-9]{0,5})-\d{1,4}/.exec(label)?.[1]
+  if (!code) return []
+  const num = /^s(\d{1,4})$/.exec(code)?.[1]
+  const names = [num ? `Sprint ${num}` : '', `Sprint ${code.toUpperCase()}`]
+  return names.filter(n => n && sprints.has(n))
+}
+
+// A labelled task sits in the sprint its label names ("PS-09" in "Sprint PS"), even
+// when it was written under another heading (another sprint, the backlog, any group):
+// its `group` and its place in that group's `tasks` follow. Without such a sprint on
+// the board it stays where it is. The task's `line` is untouched: every writer finds
+// a task by its line, never by its group.
+/** @param {Group[]} groups */
+function regroup(groups) {
+  const byName = new Map(groups.filter(g => g.kind === 'sprint').map(g => [g.name, g]))
+  if (byName.size === 0) return
+  const names = new Set(byName.keys())
+  /** @type {Array<[Task, Group]>} */
+  const moves = []
+  for (const g of groups) {
+    for (const t of g.tasks) {
+      const named = t.label ? sprintsNamed(t.label, names) : []
+      const to = named.includes(g.name) ? undefined : byName.get(named[0] ?? '')
+      if (to) moves.push([t, to])
+    }
+  }
+  if (moves.length === 0) return
+  const gone = new Set(moves.map(m => m[0]))
+  for (const g of groups) g.tasks = g.tasks.filter(t => !gone.has(t))
+  for (const [t, to] of moves) {
+    t.group = to.name
+    to.tasks.push(t)
+  }
+  for (const [, to] of moves) to.tasks.sort((x, y) => x.line - y.line)
 }
 
 // ---------- Task labels: "T12", "S4-01", "BE-3", "#12" ----------
@@ -686,13 +731,18 @@ export function addTaskLine(text, change) {
   const raw = `- [ ] ${label ? label + ' ' : ''}${/** @type {string} */ (title).trim()} — owner: ${owner} — evidence: ${ADDED_EVIDENCE} — blocked by: ${/** @type {string} */ (blocked).trim()}`
   if (raw.length > MAX_LINE) return { ok: false, error: 'bad-title' }
   // After the group's last task; in a group with none, after its heading (and the blank line under it).
-  let at = g.tasks.length ? Math.max(...g.tasks.map(t => t.line)) : g.at
-  if (!g.tasks.length && file.lines[at] === '') at++
+  // The tasks written under its own heading, whatever group they now display in: a
+  // task regrouped here from another heading lives elsewhere in the file, and one
+  // regrouped away from here still sits above the new line.
+  const end = model.groups.filter(x => x.at > g.at).reduce((m, x) => Math.min(m, x.at), Infinity)
+  const own = model.tasks.filter(t => t.line > g.at && t.line < end)
+  let at = own.length ? Math.max(...own.map(t => t.line)) : g.at
+  if (!own.length && file.lines[at] === '') at++
   insertLines(file, at, [raw])
   const next = joinText(file)
-  // Belt and braces: the new line must read back as one open task of that group.
+  // Belt and braces: the new line must read back as one open task, in the group (or in the sprint its label names).
   const added = parse(next).tasks.find(t => t.line === at + 1)
-  if (!added || added.group !== g.name || added.status === 'done' || added.owner !== owner || added.title !== raw.slice(6).split(FIELD_SPLIT)[0]) return { ok: false, error: 'bad-title' }
+  if (!added || (added.group !== g.name && !added.label) || added.status === 'done' || added.owner !== owner || added.title !== raw.slice(6).split(FIELD_SPLIT)[0]) return { ok: false, error: 'bad-title' }
   return { ok: true, text: next, raw, line: at + 1 }
 }
 

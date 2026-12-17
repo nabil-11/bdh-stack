@@ -140,3 +140,13 @@ Ships: a Timeline tab, a Gantt on a step axis across every sprint (summary bars,
 - [x] S8-03 Test the timeline model and markup; browser check at 1400 and 440 — owner: qa — evidence: tests/ — blocked by: S8-02
 - [x] S8-05 One planet window per project: Open again focuses the open window, no duplicate; /team-planet new forces one — owner: backend — evidence: owner: every click opens a window — blocked by: S8-02
 - [x] S8-04 README Timeline text, keys 1-7, version 0.24.0 — owner: release — evidence: README.md, plugin.json — blocked by: S8-03
+
+## Sprint 12: First specialist reviews, then real-machine proof
+Ships: findings fixed for Timeline and Bus readability and for the plugin and upgrade path, plus bring-to-front tested again, after Sprint 11
+- [x] S12-01 Review Timeline, Bus and Workflow for colour-only cues, WCAG 2.2 AA 1.4.1/1.4.11 contrast, arrows and critical path; list fixes — owner: schedule-dataviz — evidence: Timeline tab, 0.24.0 — blocked by: nothing
+- [x] S12-02 Review plugin.json, marketplace entry, hooks module on the undocumented mods API; list install and upgrade checks — owner: claude-code-platform — evidence: `claude plugin validate plugins/bdh-stack` — blocked by: nothing
+- [x] S12-03 Harden register.tsx: guard session.start and loadStats, read files without {offset,length} on old builds — owner: backend — evidence: register.tsx:162,510 — blocked by: S12-02
+- [x] S12-06 Contrast and cues: solid lines in both themes, done bars 3:1, CP marker, Bus titles on 2 lines, done bars stacked — owner: designer — evidence: S12-01 review — blocked by: S12-01
+- [x] S12-04 Test bring-to-front again: minimised window, two projects open; clean-profile install and upgrade — owner: qa — evidence: `planet.js` --focus-window — blocked by: S12-03
+- [x] S12-05 Browser check at 1400 and 440 after the fixes, then version, CI and licence list — owner: release — evidence: `node --test && claude plugin validate plugins/bdh-stack` — blocked by: S12-03, S12-04
+- [x] S12-07 README for Sprint 12: update steps, minimum version and fallback, Bus and Timeline markers, minimised window; version 0.26.0 — owner: docs — evidence: S12-05 README gaps — blocked by: S12-05
