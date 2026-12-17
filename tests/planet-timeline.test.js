@@ -227,7 +227,7 @@ test('classes: everything the timeline adds or styles is tl- prefixed or panel s
 test('Timeline is the eighth tab, key 8, in the tab list, name table and drawer tabs', () => {
   assert.match(html, /id="t-timeline"[^>]*aria-keyshortcuts="8"/);
   assert.match(html, /id="p-timeline"/);
-  assert.match(html, /TABS=\['ceo','team','flow','bus','tasks','cost','report','timeline'\]/);
+  assert.match(html, /TABS=\['ceo','project','flow','bus','tasks','cost','report','timeline'\]/);
   assert.match(html, /timeline:'Timeline'/);
   assert.match(html, /DRAWER_TABS=\['flow','bus','report','timeline'\]/);
   assert.match(html, /'12345678'/);

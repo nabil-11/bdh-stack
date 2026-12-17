@@ -91,10 +91,20 @@ test('sprint cards: the one on the planet first, then open ones after it, then f
   assert.equal(m.perTask, null, 'no stats, no cost a task');
 });
 
-test('CEO is the first tab, key 1, and the 3D world moves into its centre', () => {
+test('CEO is the first tab, key 1, and holds the 3D world; the Team tab is gone', () => {
   assert.match(html, /id="t-ceo"[^>]*aria-keyshortcuts="1"/);
   assert.match(html, /<section role="tabpanel" id="p-ceo"/);
   assert.match(html, /let tab='ceo'/);
-  assert.match(html, /home=inCeo\?\$\('cc'\):\$\('p-team'\)/);
-  assert.match(html, /W3\.active\(show&&\(tab==='team'\|\|inCeo\)/);
+  assert.match(html, /<div class="ccen" id="cc"[^>]*>\s*<div class="world" id="world"/);
+  assert.match(html, /W3\.active\(show&&tab==='ceo'&&!document\.hidden\)/);
+  assert.ok(!/id="t-team"|id="p-team"|renderTeam|id="wview"/.test(html));
+});
+
+test('Project is the second tab, key 2, read from /project.json', () => {
+  assert.match(html, /id="t-project"[^>]*aria-keyshortcuts="2"/);
+  assert.match(html, /<section role="tabpanel" id="p-project"[^>]*><div class="proj" id="pj"><\/div><\/section>/);
+  assert.match(html, /api\('\/project\.json',pjTag\)/);
+  assert.match(html, /if\(t==='project'\)pjLoad\(\)/);
+  // text from the file is escaped before code and bold are marked up
+  assert.match(html, /const pjMd=s=>esc\(String\(s\|\|''\)\)/);
 });

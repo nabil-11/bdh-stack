@@ -69,6 +69,10 @@
 //                header: $PLANET_READ_KEY, given by the module that started the
 //                server. The page gets it by trading the link's one-time code (#c=, see /pair). Without
 //                that variable (a dev run) they are open, and a warning is printed.
+//   /project.json  { missing, title, facts, sections } from <projectRoot>/.bdh-stack/project.md
+//                (project-model.js): facts are its "Key: value" lines before the first
+//                "## " heading, sections its headings with their points ({ key, text }).
+//                { missing: true } when there is no file. Same read key and ETag rules.
 //   /changes.json  { changes, history } the board's recent changes, newest first, at most 120
 //                (changes-model.js): { at (ms), kind: added | removed | status | owner | renamed,
 //                label, title, owner, from?, to?, group?, source: live | uncommitted | git, commit? }.
@@ -123,6 +127,7 @@ import { existsSync } from 'node:fs'
 import { basename, dirname, join, resolve, win32 } from 'node:path'
 import { tmpdir } from 'node:os'
 import { fileURLToPath } from 'node:url'
+import { parseProject } from './project-model.js'
 import { MAX_BOARD_BYTES, addDeleted, addTaskLine, deleteTaskLine, editTaskLine, nextLabel, parse, removeDeleted, restoreTaskLine, setTaskStatus } from './board-model.js'
 import { checkToken, MAX_BODY, parsePosted, withHistory } from './stats-model.js'
 import { createHistory } from './history.js'
@@ -130,6 +135,7 @@ import { MAX_CHANGES, MAX_COMMITS, gitChanges, mergeChanges, taskChanges, uncomm
 
 const HERE = fileURLToPath(new URL('.', import.meta.url))
 const BOARD = join('.bdh-stack', 'tasks.md')
+const PROJECT = join('.bdh-stack', 'project.md')
 const ARCHIVE = join('.bdh-stack', 'archive.md')
 // The largest body a task change may carry.
 export const MAX_WRITE_BODY = 16 * 1024
@@ -794,7 +800,7 @@ export function makeServer(root, { token = '', readKey = '', history = null, his
         })
         return res.end(req.method === 'HEAD' ? undefined : body)
       }
-      if ((path === '/board.json' || path === '/stats.json' || path === '/changes.json') && !readAllowed(req)) return send(res, 401, 'text/plain; charset=utf-8', 'Unauthorized')
+      if ((path === '/board.json' || path === '/stats.json' || path === '/changes.json' || path === '/project.json') && !readAllowed(req)) return send(res, 401, 'text/plain; charset=utf-8', 'Unauthorized')
       if (path === '/board.json') {
         // Only with a read key: a dev run with no key never counts a window as open.
         if (readKey) lastView = clock()
@@ -814,6 +820,15 @@ export function makeServer(root, { token = '', readKey = '', history = null, his
           body = { missing: true, writable }
         }
         return tagged(req, res, JSON.stringify(body), { 'x-planet-focus': String(focusSeq) })
+      }
+      if (path === '/project.json') {
+        let body
+        try {
+          body = { missing: false, ...parseProject(await readBoardText(join(root, PROJECT))) }
+        } catch {
+          body = { missing: true }
+        }
+        return tagged(req, res, JSON.stringify(body))
       }
       if (path === '/changes.json') return tagged(req, res, JSON.stringify(await changes()))
       if (path === '/stats.json') {

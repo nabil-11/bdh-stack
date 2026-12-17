@@ -137,7 +137,7 @@ test('source: wiring that cannot be unit-run', () => {
   // S8-01
   assert.match(html, /cv\.addEventListener\('webglcontextlost',e=>\{e\.preventDefault\(\);WS\.lost=true;/);
   assert.match(html, /setTimeout\(w3fail,8000\)/);
-  assert.match(html, /webglcontextrestored[\s\S]*?clearTimeout\(lostT\)[\s\S]*?tex\.needsUpdate=true;size\(\)/);
+  assert.match(html, /webglcontextrestored[\s\S]*?clearTimeout\(lostT\)[\s\S]*?tex\.needsUpdate=true;landTex\.needsUpdate=true;size\(\)/);
   assert.match(html, /catch\{w3fail\(\)\}/, 'a failed restore falls back to the chart');
   assert.match(html, /function wloop\(t\)\{[^\n]*WS\.lost\)return/, 'the loop stops while lost');
   assert.match(html, /function w3fail\(\)\{[^\n]*W3=null;render\(\)\}/);

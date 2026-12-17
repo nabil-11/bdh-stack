@@ -125,30 +125,11 @@ h2:first-child{margin-top:0}
 .empty{padding:28px 0;color:var(--ink2)}
 
 /* team: the status line, the org chart (Chart view and fallback) and the run order */
-.status{display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px;margin:0 0 18px;padding:10px 16px;font-size:13.5px;color:var(--ink2)}
-.status .big{font:600 22px var(--disp);color:var(--ink);font-variant-numeric:tabular-nums}
-.status b{color:var(--ink);font-weight:600}
-.status .sep{width:1px;height:16px;background:var(--line2)}
-.stage{position:relative;padding-top:12px}
-.stage+.stage{margin-top:12px}
-.stage+.stage::before{content:"";position:absolute;left:50%;top:-12px;height:24px;border-left:1px dashed var(--line2)}
-.stage>h3{font:600 10.5px var(--font);letter-spacing:.16em;text-transform:uppercase;color:var(--mute);margin-bottom:8px;text-align:center}
-.nodes{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,230px));gap:10px;justify-content:center}
-.node{background:var(--card);border:1px solid var(--line);border-left:3px solid var(--c);border-radius:var(--r2);padding:10px 12px;display:flex;flex-direction:column;gap:3px;backdrop-filter:blur(10px)}
-.node .top{display:flex;align-items:center;gap:8px}
-.node .top b{flex:1;font:600 14.5px var(--disp)}
 .num{font-size:11px;font-weight:600;background:var(--card2);border:1px solid var(--line2);border-radius:99px;padding:0 7px;color:var(--ink2);flex:none}
 .node .state{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--ink2)}
 .node .job{font-size:13px;color:var(--ink);display:-webkit-box;-webkit-line-clamp:2;line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .node .cnt{font:500 11.5px var(--mono);color:var(--mute)}
 .idle{display:flex;justify-content:center;margin-top:16px}
-.order{border-radius:var(--r2);overflow:hidden}
-.order li{display:flex;gap:10px;align-items:center;padding:10px 14px;border-bottom:1px solid var(--line)}
-.order li:last-child{border-bottom:0}
-.order .t{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:500}
-.order .t .id{font:500 11.5px var(--mono);color:var(--mute);margin-right:8px}
-.order .w{font-size:12px;color:var(--ink2);flex:none;display:flex;align-items:center;gap:6px}
-.vt{display:flex;justify-content:flex-end;margin-bottom:10px}
 
 /* workflow: one column per stage, tasks as nodes, dependency edges behind them */
 .flow{position:relative;display:grid;grid-template-columns:repeat(5,minmax(170px,1fr));gap:14px;overflow-x:auto;padding:2px 2px 8px}
@@ -328,7 +309,7 @@ h2:first-child{margin-top:0}
 .fempty{display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px;padding:14px 16px;margin-bottom:12px}
 .fempty p{flex:1 1 220px;color:var(--ink)}
 summary .fcnt{color:var(--ink2)}
-.flow.fa .fn.f0,.node.f0,.order li.f0{opacity:.25}
+.flow.fa .fn.f0{opacity:.25}
 .flow.fa .fn.f1{opacity:.6}
 .flow.fa .fe{opacity:.12}.flow.fa .fe.fm{opacity:1}
 .bus.fa .chipg.f0{opacity:.25}.bus.fa .chipg.f1{opacity:.6}
@@ -337,7 +318,7 @@ summary .fcnt{color:var(--ink2)}
 .bus.fa .crit{opacity:.3}.bus.fa.fcp .crit{opacity:1}
 .bus.fa.hl .chipg{opacity:.25}.bus.fa.hl .chipg.on{opacity:1}
 .bcard li.f0{opacity:.25}.bcard li.f1{opacity:.6}
-.node,.order li,.bcard li{transition:opacity .25s var(--ease)}
+.bcard li{transition:opacity .25s var(--ease)}
 .whud .wfi{color:var(--acc);font-weight:600}
 
 /* the detail drawer of a selected task (Workflow and Bus): a side drawer when wide, a bottom sheet when narrow */
@@ -407,14 +388,13 @@ dialog .acts{display:flex;gap:8px;justify-content:flex-end}
 .toast .btn{min-height:28px}
 @keyframes in{from{opacity:0;transform:translateY(8px)}}
 /* motion: only transform and opacity (plus the ring fill and one canvas); the page code plays the changes, this is the calm idle state */
-#p-team,.rows>li,.order li,.node{position:relative}
+.rows>li{position:relative}
 .fx,.pulse{position:absolute;pointer-events:none}
 .fx{inset:0;border-radius:inherit;background:var(--c)}
 .pulse{left:0;top:0;width:10px;height:10px;margin:-5px;border-radius:50%;background:var(--acc);box-shadow:0 0 12px 3px var(--acc);z-index:2}
 .fgh{position:fixed;margin:0;pointer-events:none;background:var(--solid);z-index:5}
 .old{position:absolute;pointer-events:none}
 .fxc{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:9}
-.node.s-doing::after{content:"";position:absolute;inset:-1px;border-radius:inherit;box-shadow:0 0 14px var(--c);opacity:0;pointer-events:none;animation:br 3.6s ease-in-out infinite}
 .rows li.s-doing .ico{animation:bi 2.4s ease-in-out infinite}
 @keyframes br{50%{opacity:.55}}
 @keyframes bi{50%{transform:scale(1.18)}}
@@ -509,7 +489,7 @@ kbd{font:500 11px var(--mono);padding:1px 6px;border-radius:6px;border:1px solid
 .wcard li{display:flex;gap:6px;align-items:center}.wcard li span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 
 /* ceo: the whole project round the planet, for the owner. Always a dark space deck, like the world, in either theme. */
-.ceo{--bg:#070A10;--card2:rgba(34,46,70,.55);--line:rgba(120,160,220,.14);--line2:rgba(120,200,255,.28);--ink:#E8EEF8;--ink2:#B4BFD4;--mute:#8392AB;--acc:#38D6F5;--acc2:#8B7CFF;
+.ceo,.proj{--bg:#070A10;--card2:rgba(34,46,70,.55);--line:rgba(120,160,220,.14);--line2:rgba(120,200,255,.28);--ink:#E8EEF8;--ink2:#B4BFD4;--mute:#8392AB;--acc:#38D6F5;--acc2:#8B7CFF;
   --doing:#7AA2FF;--ready:#4ADE80;--blocked:#FF6B7A;--done:#7F8AA0;--warn:#FBBF24;--solid:#0E1420;--onacc:#04141A;
   position:relative;width:100vw;margin:-12px 0 0 calc(50% - 50vw);padding:14px clamp(10px,2vw,22px) 22px;color:var(--ink);display:grid;gap:12px;
   background:radial-gradient(70% 60% at 50% 40%,#0d1c3c 0%,#071024 45%,#03050b 80%,#020308 100%)}
@@ -539,7 +519,7 @@ kbd{font:500 11px var(--mono);padding:1px 6px;border-radius:6px;border:1px solid
 .cdo li i{width:10px;height:10px;border-radius:50%;background:var(--c)}.cdo li b{font:500 12px var(--mono);color:var(--ink2)}
 .ccen{position:relative;min-width:0;border-radius:18px;overflow:hidden;isolation:isolate;min-height:420px}
 .ccen .world{position:absolute;inset:0 0 66px 0;width:auto;height:auto;margin:0;border:0;background:transparent;-webkit-mask-image:radial-gradient(80% 78% at 50% 46%,#000 62%,transparent 100%);mask-image:radial-gradient(80% 78% at 50% 46%,#000 62%,transparent 100%)}
-.ccen .world .whud,.ccen .world .lg,.ccen .world .whint,.ccen .world #wview{display:none}
+.ccen .world .whud,.ccen .world .lg,.ccen .world .whint{display:none}
 .ccen .world .wtools{top:auto;bottom:8px;right:10px}
 .cov{position:absolute;inset:0;z-index:5;pointer-events:none}
 .corb{position:absolute;left:50%;top:44%;translate:-50% -50%;width:min(52%,300px);aspect-ratio:1;border-radius:50%;display:grid;place-items:center;
@@ -600,6 +580,39 @@ kbd{font:500 11px var(--mono);padding:1px 6px;border-radius:6px;border:1px solid
 @media (max-width:719px){.ceo{padding:10px 10px 90px}.cmid,.cbot{grid-template-columns:minmax(0,1fr)}.ckpis{grid-template-columns:repeat(2,minmax(0,1fr))}.ckpis>:last-child{grid-column:1/-1}.ck b{font-size:22px}.ck .ki{width:34px;height:34px}
   .ccen{min-height:360px}.csp{width:44%}.csp.p2,.csp.p3{display:none}.cpipe{gap:0;padding:6px 8px}.cpipe .pl small{display:none}.cpipe .ar{display:none}}
 @media (prefers-reduced-motion:reduce){.cag .bar i,.clive i{animation:none}.csp{transition:none}}
+
+/* project: .bdh-stack/project.md as a briefing, on the same dark deck as the CEO tab */
+.pjh{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:18px 28px;align-items:center;padding:22px 26px;overflow:hidden}
+.pjh::before,.pjh::after{z-index:1}
+.pjh .eyebrow{color:var(--acc);letter-spacing:.2em}
+.pjh h2{margin:4px 0 10px;font:600 clamp(26px,3.4vw,40px)/1.05 var(--disp);letter-spacing:-.01em;color:#f2f8ff;text-shadow:0 0 22px rgba(56,214,245,.45)}
+.pjh .pjc{margin:0;font-size:clamp(14px,1.4vw,17px);line-height:1.55;color:var(--ink);max-width:80ch}
+.pjh .pjk{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.pjh .pjk span{display:inline-flex;align-items:center;gap:6px;padding:4px 11px;border-radius:99px;font:500 12px var(--mono);color:var(--ink2);background:rgba(120,160,220,.08);border:1px solid var(--line)}
+.pjh .pjk b{color:var(--ink);font-weight:600}
+.pjo{position:relative;width:clamp(120px,14vw,170px);aspect-ratio:1;border-radius:50%;display:grid;place-items:center;
+  background:radial-gradient(circle at 35% 30%,rgba(56,214,245,.32),rgba(8,20,48,.92) 62%),conic-gradient(var(--ready) calc(var(--p)*1%),rgba(120,160,220,.14) 0);
+  box-shadow:0 0 50px rgba(56,214,245,.3),inset 0 0 30px rgba(139,124,255,.28)}
+.pjo::before{content:"";position:absolute;inset:-14px;border-radius:50%;border:1px dashed rgba(120,200,255,.35);animation:pjspin 40s linear infinite}
+.pjo b{font:600 30px var(--disp);color:#f2f8ff;text-shadow:0 0 14px rgba(56,214,245,.7)}.pjo small{display:block;text-align:center;font:500 10px var(--font);letter-spacing:.14em;color:var(--mute)}
+@keyframes pjspin{to{rotate:360deg}}
+.pjf{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px}
+.pjf .cp{display:grid;grid-template-columns:auto 1fr;grid-template-rows:auto 1fr;column-gap:12px;align-items:start}
+.pjf .fi{grid-row:1/span 2;display:grid;place-items:center;width:36px;height:36px;border-radius:50%;color:var(--fc,var(--acc));background:color-mix(in srgb,var(--fc,var(--acc)) 14%,transparent);box-shadow:inset 0 0 0 1.5px var(--fc,var(--acc)),0 0 14px color-mix(in srgb,var(--fc,var(--acc)) 35%,transparent);font:600 13px var(--disp)}
+.pjf h3{margin:0 0 4px;font:600 11px var(--font);letter-spacing:.14em;text-transform:uppercase;color:var(--mute)}
+.pjf p{margin:0;font-size:13.5px;line-height:1.55;color:var(--ink)}
+.pjs{columns:2 380px;column-gap:12px}
+.pjs>.cp{break-inside:avoid;margin:0 0 12px;display:block}
+.pjs h2 .n{display:grid;place-items:center;min-width:22px;height:22px;padding:0 6px;border-radius:99px;font:600 11px var(--mono);color:var(--onacc);background:var(--sc,var(--acc));box-shadow:0 0 10px var(--sc,var(--acc))}
+.pjp{margin:0;padding:0;list-style:none;display:grid;gap:9px}
+.pjp li{display:grid;grid-template-columns:auto minmax(0,1fr);gap:10px;align-items:baseline;font-size:13px;line-height:1.55;color:var(--ink)}
+.pjp li::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--sc,var(--acc));box-shadow:0 0 8px var(--sc,var(--acc));translate:0 -1px}
+.pjp .pk{display:inline-block;margin-right:8px;padding:0 7px;border-radius:6px;font:600 11px/1.7 var(--mono);color:var(--sc,var(--acc));background:color-mix(in srgb,var(--sc,var(--acc)) 13%,transparent);border:1px solid color-mix(in srgb,var(--sc,var(--acc)) 35%,transparent)}
+.proj code{font:500 12px var(--mono);color:#bfefff;background:rgba(56,214,245,.1);border:1px solid rgba(56,214,245,.2);border-radius:5px;padding:0 5px;overflow-wrap:anywhere}
+.pjs .c0{--sc:var(--acc)}.pjs .c1{--sc:var(--acc2)}.pjs .c2{--sc:var(--ready)}.pjs .c3{--sc:var(--warn)}.pjs .c4{--sc:#F472B6}.pjs .c5{--sc:#5EEAD4}
+.pjn{text-align:center;padding:40px 20px}.pjn p{margin:6px 0 0;color:var(--ink2)}
+@media (max-width:719px){.proj{padding:10px 10px 90px}.pjh{grid-template-columns:minmax(0,1fr);padding:18px}.pjo{display:none}.pjs{columns:1}}
+@media (prefers-reduced-motion:reduce){.pjo::before{animation:none}}
 
 /* report: the project in numbers; tables scroll sideways when narrow */
 .rtw{overflow-x:auto;padding:4px 8px}
@@ -689,8 +702,8 @@ kbd{font:500 11px var(--mono);padding:1px 6px;border-radius:6px;border:1px solid
   <symbol id="i-reset" viewBox="0 0 16 16"><circle cx="8" cy="8" r="5.2" fill="none" stroke="currentColor" stroke-width="1.6"/><circle cx="8" cy="8" r="1.6" fill="currentColor"/><path d="M8 1v2.4M8 12.6V15M1 8h2.4M12.6 8H15" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></symbol>
   <symbol id="i-search" viewBox="0 0 16 16"><circle cx="7" cy="7" r="4.6" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M10.4 10.4L14 14" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
   <symbol id="i-x" viewBox="0 0 16 16"><path d="M4 4l8 8M12 4l-8 8" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
+  <symbol id="ti-project" viewBox="0 0 24 24"><path d="M6 2.8h12v18.4H6z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><path d="M9 7.5h6M9 11.5h6M9 15.5h3.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/><circle cx="18" cy="18" r="3.4" fill="var(--bg,#070A10)" stroke="currentColor" stroke-width="1.6"/><circle cx="18" cy="18" r="1.1" fill="currentColor"/></symbol>
   <symbol id="ti-ceo" viewBox="0 0 24 24"><path d="M3 20.5h18" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/><path d="M5 17V11M10 17V7M15 17v-4M20 17V4" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/><circle cx="20" cy="4" r="1.6" fill="currentColor"/></symbol>
-  <symbol id="ti-team" viewBox="0 0 24 24"><circle cx="12" cy="12" r="5.5" fill="none" stroke="currentColor" stroke-width="1.6"/><ellipse cx="12" cy="12" rx="10.5" ry="3.6" fill="none" stroke="currentColor" stroke-width="1.6" transform="rotate(-20 12 12)"/><circle cx="20.2" cy="8.6" r="1.4" fill="currentColor"/></symbol>
   <symbol id="ti-flow" viewBox="0 0 24 24"><rect x="2" y="9.5" width="5" height="5" rx="1.3" fill="none" stroke="currentColor" stroke-width="1.6"/><rect x="17" y="3" width="5" height="5" rx="1.3" fill="none" stroke="currentColor" stroke-width="1.6"/><rect x="17" y="16" width="5" height="5" rx="1.3" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M7 12h4c1.5 0 2-1 2-2.5V7.5C13 6 13.6 5.5 15 5.5h2M11 12c1.5 0 2 1 2 2.5v1c0 1.5.6 2 2 2h2" fill="none" stroke="currentColor" stroke-width="1.6"/></symbol>
   <symbol id="ti-bus" viewBox="0 0 24 24"><path d="M2 6h6l2 3h12M2 18h6l2-3h12M4 6v12" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/><rect x="13" y="7" width="6" height="4" rx="1" fill="currentColor"/><circle cx="4" cy="12" r="1.6" fill="currentColor"/></symbol>
   <symbol id="ti-tasks" viewBox="0 0 24 24"><path d="M3.5 6l1.8 1.8L8.5 4.5M3.5 13l1.8 1.8 3.2-3.3" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/><path d="M11.5 6.5h9M11.5 13.5h9M4 20h16.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></symbol>
@@ -707,7 +720,7 @@ kbd{font:500 11px var(--mono);padding:1px 6px;border-radius:6px;border:1px solid
 <p class="lost" id="lost" role="status">Can't reach the board. Trying again.</p>
 <nav aria-label="Views"><div class="rail" role="tablist" aria-label="Views">
   <button role="tab" id="t-ceo" aria-controls="p-ceo" aria-keyshortcuts="1"><svg class="ti" aria-hidden="true"><use href="#ti-ceo"/></svg><span>CEO</span></button>
-  <button role="tab" id="t-team" aria-controls="p-team" aria-keyshortcuts="2"><svg class="ti" aria-hidden="true"><use href="#ti-team"/></svg><span>Team</span></button>
+  <button role="tab" id="t-project" aria-controls="p-project" aria-keyshortcuts="2"><svg class="ti" aria-hidden="true"><use href="#ti-project"/></svg><span>Project</span></button>
   <button role="tab" id="t-flow" aria-controls="p-flow" aria-keyshortcuts="3"><svg class="ti" aria-hidden="true"><use href="#ti-flow"/></svg><span>Workflow</span></button>
   <button role="tab" id="t-bus" aria-controls="p-bus" aria-keyshortcuts="4"><svg class="ti" aria-hidden="true"><use href="#ti-bus"/></svg><span>Bus</span></button>
   <button role="tab" id="t-tasks" aria-controls="p-tasks" aria-keyshortcuts="5"><svg class="ti" aria-hidden="true"><use href="#ti-tasks"/></svg><span>Tasks</span></button>
@@ -731,25 +744,24 @@ kbd{font:500 11px var(--mono);padding:1px 6px;border-radius:6px;border:1px solid
       <div class="ckpis" id="ck" role="group" aria-label="The project in five numbers"></div>
       <div class="cmid">
         <div class="cside" id="cl"></div>
-        <div class="ccen" id="cc" role="group" aria-label="The planet: the sprint on screen, its sprints round it"><div class="cov" id="cov"></div></div>
+        <div class="ccen" id="cc" role="group" aria-label="The planet: the sprint on screen, its sprints round it">
+        <div class="world" id="world" role="group" aria-label="3D team map" hidden>
+          <canvas id="wcv" aria-hidden="true"></canvas>
+          <svg class="wlead" id="wlead" aria-hidden="true"></svg>
+          <div class="wlab" id="wlab"></div>
+          <div class="whud" id="whud" aria-hidden="true"></div>
+          <div class="wtools"><button class="wbtn sq" type="button" id="wspin" aria-label="Pause the motion"></button><button class="wbtn sq" type="button" id="wreset" aria-label="Reset the camera"><svg class="ico" aria-hidden="true"><use href="#i-reset"/></svg></button></div>
+          <p class="lg" aria-hidden="true"><span class="s-doing"><svg class="ico"><use href="#i-doing"/></svg>Working</span><span class="s-todo"><svg class="ico"><use href="#i-todo"/></svg>Ready</span><span class="s-blocked"><svg class="ico"><use href="#i-blocked"/></svg>Blocked</span><span class="s-idle"><svg class="ico"><use href="#i-done"/></svg>Done</span><span><i class="nxi"></i>Next</span><span><i class="mo"><i></i><i></i><i></i></i>Tasks (lit = done)</span><span><i class="ln"></i>Hand-off</span><span><i class="ln r"></i>Waiting</span></p>
+          <p class="whint" aria-hidden="true">Drag to tilt · scroll to zoom · double-click to reset</p>
+          <div class="wcard" id="wcard" hidden></div>
+        </div>
+          <div class="cov" id="cov"></div></div>
         <div class="cside" id="cr"></div>
       </div>
       <div class="cbot" id="cb"></div>
     </div>
   </section>
-  <section role="tabpanel" id="p-team" aria-labelledby="t-team" tabindex="-1">
-    <div class="world" id="world" role="group" aria-label="3D team map" hidden>
-      <canvas id="wcv" aria-hidden="true"></canvas>
-      <svg class="wlead" id="wlead" aria-hidden="true"></svg>
-      <div class="wlab" id="wlab"></div>
-      <div class="whud" id="whud" aria-hidden="true"></div>
-      <div class="wtools"><button class="wbtn sq" type="button" id="wspin" aria-label="Pause the motion"></button><button class="wbtn sq" type="button" id="wreset" aria-label="Reset the camera"><svg class="ico" aria-hidden="true"><use href="#i-reset"/></svg></button><button class="wbtn" type="button" id="wview">Chart view</button></div>
-      <p class="lg" aria-hidden="true"><span class="s-doing"><svg class="ico"><use href="#i-doing"/></svg>Working</span><span class="s-todo"><svg class="ico"><use href="#i-todo"/></svg>Ready</span><span class="s-blocked"><svg class="ico"><use href="#i-blocked"/></svg>Blocked</span><span class="s-idle"><svg class="ico"><use href="#i-done"/></svg>Done</span><span><i class="nxi"></i>Next</span><span><i class="mo"><i></i><i></i><i></i></i>Tasks (lit = done)</span><span><i class="ln"></i>Hand-off</span><span><i class="ln r"></i>Waiting</span></p>
-      <p class="whint" aria-hidden="true">Drag to tilt · scroll to zoom · double-click to reset</p>
-      <div class="wcard" id="wcard" hidden></div>
-    </div>
-    <div id="tb"></div>
-  </section>
+  <section role="tabpanel" id="p-project" aria-labelledby="t-project" tabindex="-1"><div class="proj" id="pj"></div></section>
   <section role="tabpanel" id="p-flow" aria-labelledby="t-flow" tabindex="-1"></section>
   <section role="tabpanel" id="p-bus" aria-labelledby="t-bus" tabindex="-1"></section>
   <section role="tabpanel" id="p-tasks" aria-labelledby="t-tasks" tabindex="-1"></section>
@@ -812,7 +824,7 @@ async function write(path,body){
 let T=[],GR=[],B={missing:false,writable:false,project:''},byId=new Map(),loaded=false,lastText='',busy=false,down=false;
 let tab='ceo',editId=0,addG='',pending=null,SEL=0;const openG=new Map();
 // tab names for "Back to …" and the tabs that show a selected task's drawer
-const TNAME={ceo:'CEO',team:'Team',flow:'Workflow',bus:'Bus',tasks:'Tasks',cost:'Cost',report:'Report',timeline:'Timeline'},DRAWER_TABS=['flow','bus','report','timeline'];
+const TNAME={ceo:'CEO',project:'Project',flow:'Workflow',bus:'Bus',tasks:'Tasks',cost:'Cost',report:'Report',timeline:'Timeline'},DRAWER_TABS=['flow','bus','report','timeline'];
 const vs=x=>x.d?'done':x.p?'doing':x.st==='blocked'?'blocked':'todo';
 const bare=x=>x.lab&&x.t.toUpperCase().startsWith(x.lab.toUpperCase())?(x.t.slice(x.lab.length).replace(/^[\s:.\-–]+/,'')||x.t):x.t;
 const tag=x=>x.lab?x.lab.toUpperCase():clip(bare(x),20);
@@ -869,28 +881,13 @@ function renderHead(){
 }
 $('now').addEventListener('click',()=>{const id=+$('now').dataset.id;if(!id)return;select(id);setTab('flow')});
 
-// ---- Team tab ----
-// Who works on the sprint, with their state, current task and step number: the org chart and the 3D world both draw this.
+// ---- the planet's model ----
+// Who works on the sprint, with their state, current task and step number: the 3D world draws this.
 function teamModel(){
   const g=curGroup(),ord=runOrder(g),num=new Map(ord.map((x,i)=>[x.id,i+1])),L=T.filter(x=>x.g===g),owners=[...new Set(L.map(x=>x.o))];
   const agents=owners.map(o=>{const mine=L.filter(x=>x.o===o),open=ord.filter(x=>x.o===o),cur=open[0];
     return{o,mine,open,cur,v:!open.length?'idle':vs(cur),done:mine.filter(x=>x.d).length,st:stageOf(o),n:cur?num.get(cur.id):0}});
   return{g,ord,num,L,agents,rest:CORE.filter(r=>!owners.includes(r)),pct:L.length?L.filter(x=>x.d).length/L.length:0}}
-const use3d=()=>!!W3&&VIEW==='3d';
-function renderTeam(){
-  const{g,ord,num,L,agents,rest,pct}=teamModel();
-  if(!L.length)return `<p class="empty">No tasks in this sprint yet.</p>`;
-  const work=agents.filter(a=>a.v==='doing').length,blk=L.filter(x=>vs(x)==='blocked').length,nx=ord[0];
-  // The three-second line: how far, who is working, what is stuck, what comes next.
-  let h=`<p class="status glass" role="status"><span class="big">${Math.round(pct*100)}%</span><span>${esc(g)}</span><span class="sep"></span><span><b>${work}</b> working</span><span><b>${blk}</b> blocked</span>${nx?`<span class="sep"></span><span>${vs(nx)==='doing'?'Now':'Next'}: <b class="mono">${esc(tag(nx))}</b> · ${esc(nameOf(nx.o))}</span>`:''}</p>`;
-  const stages=STAGES.map(()=>[]);for(const a of agents)stages[a.st].push(a);
-  h+=use3d()?'':(W3?`<div class="vt"><button class="btn sm ghost" type="button" data-view="3d">3D view</button></div>`:'')+STAGES.map((s,i)=>!stages[i].length?'':`<div class="stage"><h3>${s[0]}</h3><div class="nodes">${stages[i].sort((a,b)=>(num.get(a.cur&&a.cur.id)||99)-(num.get(b.cur&&b.cur.id)||99)).map(n=>{
-    const w=n.v==='idle'?'Idle':n.v==='doing'?'Working':n.v==='todo'?'Ready':'Blocked';
-    return `<div class="node s-${n.v}" data-k="o:${esc(n.o)}" data-v="${n.v}" data-c="${n.cur?n.cur.id:0}" data-d="${n.done}"><div class="top">${av(n.o)}<b>${esc(nameOf(n.o))}</b>${n.cur?`<span class="num" aria-label="Step ${num.get(n.cur.id)}">${num.get(n.cur.id)}</span>`:''}</div>
-    <div class="state">${ico(n.v)}${w}</div><div class="job">${n.cur?esc(tag(n.cur)+' '+bare(n.cur)):'Nothing left'}</div><div class="cnt"><span class="cn">${n.done}</span> of ${n.mine.length} done</div></div>`}).join('')}</div></div>`).join('');
-  if(rest.length&&!use3d())h+=`<div class="idle"><span class="chip" title="${esc(rest.map(nameOf).join(', '))}" aria-label="${esc(rest.length+' idle: '+rest.map(nameOf).join(', '))}">+${rest.length} idle</span></div>`;
-  if(ord.length)h+=`<h2>Run order</h2><ol class="order glass">${ord.slice(0,12).map((x,i)=>{const v=vs(x);return `<li class="s-${v}" data-id="${x.id}" data-k="${esc(K(x))}"><span class="num">${i+1}</span>${ico(v)}<span class="t"><span class="id">${esc(tag(x))}</span>${esc(bare(x))}</span><span class="w">${v==='blocked'?esc(waits(x)):av(x.o)+esc(nameOf(x.o))}</span></li>`}).join('')}</ol>${ord.length>12?`<p class="note">+${ord.length-12} more in Tasks</p>`:''}`;
-  return h}
 
 // ---- Workflow tab: what blocks what. One column per stage, every task of the sprint as a node, its dependencies as edges. ----
 function renderFlow(){
@@ -1217,7 +1214,7 @@ function flevels(L,f=FIL){const lv=new Map(),ids=new Set(L.map(x=>x.id));
   return lv}
 const fnames=(f=FIL)=>f.s.map(k=>FLAB[k]).join(', ');
 const fsave=()=>{try{if(fon())localStorage.setItem(FKEY,JSON.stringify(FIL));else localStorage.removeItem(FKEY)}catch{}};
-function fRender(){const bar=$('fbar'),show=tab!=='ceo'&&tab!=='cost'&&tab!=='report'&&loaded&&!expired&&!B.missing&&T.length>0;bar.hidden=!show;if(!show)return;
+function fRender(){const bar=$('fbar'),show=tab!=='ceo'&&tab!=='project'&&tab!=='cost'&&tab!=='report'&&loaded&&!expired&&!B.missing&&T.length>0;bar.hidden=!show;if(!show)return;
   const g=curGroup(),L=T.filter(x=>x.g===g),cn=fcount(L);
   for(const b of bar.querySelectorAll('.fc')){const s=b.dataset.st;b.setAttribute('aria-pressed',s?FIL.s.includes(s):!FIL.s.length);b.querySelector('.fcn').textContent=s?cn[s]:cn.all}
   const ow=[...new Set([...L.map(x=>x.o),FIL.r].filter(Boolean))].sort((a,b)=>stageOf(a)-stageOf(b)||nameOf(a).localeCompare(nameOf(b))),
@@ -1235,9 +1232,7 @@ function fApply(){const act=fon()&&loaded&&!B.missing&&!expired,L=act?T.filter(x
   for(const e of document.querySelectorAll('#p-bus .bcard li'))set(e,e.dataset.id);
   {const tp=$('p-timeline'),TL=act?flevels(T):null,tv=id=>TL?(TL.get(+id)??0):2;tp.classList.toggle('tl-fa',!!TL);
     for(const e of tp.querySelectorAll('[data-id]')){const v=tv(e.dataset.id);e.classList.toggle('f0',v===0);e.classList.toggle('f1',v===1)}
-    for(const p of tp.querySelectorAll('.tl-e'))p.classList.toggle('fm',!!TL&&(tv(p.dataset.a)===2||tv(p.dataset.b)===2))}
-  for(const e of document.querySelectorAll('#tb .node[data-k^="o:"]'))e.classList.toggle('f0',!!FLV&&!L.some(x=>x.o===e.dataset.k.slice(2)&&fmatch(x)));
-  for(const e of document.querySelectorAll('#tb .order li[data-id]'))e.classList.toggle('f0',!!FLV&&lv(e.dataset.id)!==2)}
+    for(const p of tp.querySelectorAll('.tl-e'))p.classList.toggle('fm',!!TL&&(tv(p.dataset.a)===2||tv(p.dataset.b)===2))}}
 function fsync3d(){if(!W3)return;const L=fon()?T.filter(x=>x.g===curGroup()):[],by=new Map();for(const x of L)if(fmatch(x))by.set(x.o,(by.get(x.o)||0)+1);
   W3.filter(L.length?{roles:by,n:L.filter(x=>fmatch(x)).length,label:[fnames(),FIL.r?nameOf(FIL.r):''].filter(Boolean).join(' · ')||'All'}:null)}
 function fchange(){fsave();fRender();if(!loaded||B.missing||expired)return;
@@ -1358,11 +1353,12 @@ $('p-report').addEventListener('click',async e=>{
   const n=e.target.closest('[data-id]');if(n)select(+n.dataset.id,n)});
 $('p-report').addEventListener('keydown',e=>{if(e.key!=='Enter'&&e.key!==' ')return;const n=e.target.closest('[data-id],[data-rg]');if(n&&n.getAttribute('role')==='button'){e.preventDefault();n.click()}});
 
-// ---- 3D Team view (three.js and its bloom add-ons, served from /vendor, never a CDN). The planet is the sprint: its sea of done work rises from the south.
+// ---- 3D Team view (three.js and its bloom add-ons, served from /vendor, never a CDN). The planet is the sprint, drawn as a holographic Earth: its real continents
+// as a neon hex grid, city lights that brighten as the sea of done work rises from the south, two orbits with satellites and a platform of rings under it.
 // Its face holds the five stages as sectors, Decide on the left to Ship on the right, and each role is a hub on its stage that shows its state by its shape,
 // its tasks as moons round it. Glowing tubes are the hand-offs between roles: a meteor runs down them when work can move, and stalls half way when it is blocked.
 // One gold ring marks the next task. Done bursts, start flares, blocked shocks and a sprint-done wave play the board's changes. Drag tilts it, the wheel or a pinch zooms. ----
-let W3=null,VIEW='3d';try{if(localStorage.getItem('bdh-planet-view')==='chart')VIEW='chart'}catch{}
+let W3=null;
 const WS={on:false,raf:0,frame:null,lost:false};
 // three r187 needs WebGL2.
 function hasGL(){try{const c=document.createElement('canvas'),g=c.getContext('webgl2');if(!g)return false;const x=g.getExtension('WEBGL_lose_context');if(x)x.loseContext();return true}catch{return false}}
@@ -1410,25 +1406,44 @@ function world(THREE,FX3){
   const PR=2.2,core=new THREE.Group();S3.add(core);
   const LON=i=>(-62+i*31)*Math.PI/180;
   const halo=glow(C.acc,12,.16);S3.add(halo);
-  const bodyU={uT:{value:0},uA:{value:C.acc},uB:{value:C.acc2},uF:{value:0},uNow:{value:-1},uUsed:{value:[0,0,0,0,0]}};
+  // The continents are the Earth's, as rough outlines (lon, lat) drawn once into a soft land mask; the shader lights them as a neon hex grid, never a photo.
+  const LAND=[[-168,66,-162,70,-156,71.5,-141,69.6,-128,70,-115,68,-95,72,-82,73,-80,63,-92,57,-82,52,-78,58,-70,60,-64,60,-56,52,-60,47,-66,44,-70,42,-74,40,-76,35,-81,31,-80,25.5,-82,27,-84,30,-89,30,-94,29.5,-97,26,-97,21,-95,18.5,-91,18.5,-87,21,-88,16,-83,15,-83.5,11,-79.5,9,-77.5,8,-80,7.5,-85,10,-87,13,-92,14.5,-96,16,-105,20,-109.5,23,-112,27,-114.8,31.8,-117.1,32.5,-120.5,34.5,-124,40,-124,46,-123,49,-128,51,-133,56,-137,59,-146,61,-152,59,-158,57,-163,55,-158,58.5,-162,60,-165,62.5,-166,64.5],[-73,78,-60,82,-30,83.5,-18,81,-20,75,-22,70,-32,68,-40,65,-43,60,-48,61,-52,65,-54,69,-58,75,-66,76.5],[-90,69,-80,74,-68,70.5,-62,66.5,-66,62.5,-76,64,-82,67],[-122,71.5,-112,73.5,-100,74,-95,72,-105,69,-117,69],[-92,77,-76,80,-62,82.5,-75,83,-95,81],[-24,65.5,-22,66.4,-15,66.5,-13.5,65,-18,63.4,-22.5,63.8],[-80,-2,-80.5,1,-78,2.5,-77,7,-74,11,-71.5,12.3,-68,10.6,-63,10.7,-60,8.5,-57,6,-52,5,-50,1.5,-48,-1,-44,-2.5,-38,-4,-35,-7,-35,-9,-37,-12,-39,-15,-39,-18,-40.5,-21.5,-42,-23,-45,-23.7,-48,-26,-48.6,-28.5,-51,-31,-53,-34,-57,-35,-56.5,-36.5,-57.5,-38.2,-62,-39,-62.5,-41,-65,-42,-64,-44,-66.5,-46,-67.5,-48.5,-69,-51,-68.5,-52.5,-70.5,-54,-74,-52.5,-75.5,-48,-74,-44,-73.5,-40,-73.5,-37,-71.5,-32,-71.5,-28,-70.5,-24,-70.2,-18.5,-72,-17,-76,-14,-78,-11,-79.5,-7,-81,-5.5,-80,-3.5],[-85,21.8,-82,23.2,-77,22,-74.2,20.2,-77.5,19.8,-80,21.6],[-74.4,18.4,-72.8,19.9,-68.4,18.6,-71.5,17.6],[-9.5,43,-9,39,-9,37,-6,36.2,-2,36.7,0,38.8,3,42,3.5,43.3,6,43,8.5,44.3,10.5,43,12.5,41.5,15.5,40,16,38,17,39,18.5,40.2,16,41.5,13.5,43.6,12.3,45.3,13.7,45.6,15,44.5,17,43,19.5,41.8,19.5,40,21,38,22.5,36.5,23.5,38,23,40.5,26,40.8,27,37,30,36.3,36,36.5,36,34.5,35,32.5,34.5,31.5,34.9,29.5,35,28,39,22,42.5,16,43.5,12.7,45,13,52,16,55,17.5,57,18.8,59.8,22.5,56.5,24.5,56,26,54,24.2,51.5,24.5,51,26,50,26.5,48,29.5,50,30,51.5,27.9,54,26.7,57,25.7,61.5,25.2,66.5,25.4,67.5,24,68.5,23.5,70,21,72.8,21,73,19,74,15.5,76,10,77.5,8,78.2,8.9,80,10,80.2,13.5,81,16,84,18.5,87,21.5,89,22,91.5,22.5,92.5,21,94.5,17,97.5,16.5,98.5,13,98.5,9.5,100.5,6.5,101,3,103.5,1.3,104,2,103,5.5,100.5,13.5,102,12.5,105,8.6,106.5,10.3,109,11.5,109,15,106.5,18,106.5,20.5,108,21.5,111,21.5,113.5,22.3,117,23.5,119.5,25.5,121.5,28.5,122,31,121,32.5,120,34.5,119,35,122.5,37,121.5,37.5,118,38,117.5,39,119,39.5,121.5,40.8,122,40,124.5,40,126.5,37.5,126.5,35,129,35.2,129.5,36.5,128.5,38.5,127.5,39.8,129.7,41,131,42.7,133,42.8,135.5,43.7,138.5,47,140.5,50,141.5,53,137,54,135,54.5,138,56.5,143,59.3,148,59.4,152,59,155,59.5,156.5,61.6,160,61.7,163,62.5,163,60,160.5,58,156.5,57,156,51,158,52,160,54,162,56.2,163,57.8,164,59.8,170,60,172,61,178,62.5,179.9,64.5,179.9,69,176,69.8,170,70.1,160,70.8,152,70.9,145,72.3,140,72.5,132,71.3,128,72.8,121,73,113,73.7,110,76.7,104,77.7,98,76,94,76,88,75.2,80,73.5,74,72.8,70,73,68,69,66,69.5,60,69,55,68.3,50,67.5,44,68.5,40,67.5,41,66,36,66.5,33,69,28,71,24,71,18,69.8,14,68,12.5,65.5,10.5,63.5,5,62,5,59,6,58,8,58,10.5,59.2,11.5,58.5,12.5,56.5,12.5,55.5,10,55,8.5,57,8.2,55.5,9,54,6,53.5,4.5,52.5,3.5,51.5,1.5,51,-1.5,49.7,-4.5,48.5,-1.5,46.5,-1.8,43.5,-8,43.7],[-5.7,50,1.4,51.2,1.7,52.7,0,53.5,-.5,54.5,-2,55.8,-2,57.6,-3.3,58.6,-5,58.6,-6.2,57.5,-5.6,56,-4.8,54.8,-3,54,-3,53.3,-4.7,52.8,-5.2,51.7,-3,51.3],[-6,52,-6,54,-7.5,55.3,-10,54.2,-10,51.7,-8,51.6],[52,71,58,75.5,68,77,55,73],[11,78,20,80.5,27,79.5,18,76.6],[130,31,131.5,31.4,132,33.8,135,33.5,136.8,34.5,139.8,35,140.8,36,141,38.5,142,39.5,141.4,41.4,140,40.5,139.8,38.5,137.5,37,136,36,133,35.5,131,34.3],[140,41.5,141.8,42.6,143.3,42,145.5,43.3,144,44.2,141.8,45.4,141.5,43.5,140,42.8],[120.2,22.5,121,21.9,122,25,121.3,25.2],[79.8,6,81.8,6.5,81.3,8.5,80,9.8],[120,18.5,122.3,18.5,122,14,124,12.5,126.5,7.5,125.5,6,122,7,123,10,120.5,14.5],[95.3,5.6,98,4,103.8,-1,106,-3,105.8,-5.8,104,-5,101,-2.5,98.5,1.5],[105.5,-6.8,108,-6.3,111,-6.6,114.5,-7.7,114.4,-8.7,111,-8.2,106.5,-7.4],[109,1.5,110.5,-1.5,111,-3,114.5,-4,116.5,-3,117.6,.5,119,1,118,4.8,119,5.3,117,7,115.5,5,113,3.2,111,1.8],[119,-5.5,120.5,-5.5,121,-2,123.3,-1,121,1,124.8,1.5,120,.5,119.5,-3],[131,-1.3,134,-.8,138,-1.5,141,-2.6,145,-4.2,148,-6,150.8,-10.5,147,-10,144,-7.7,142.5,-9.2,141,-9.1,138,-8.2,137,-5,133,-4,132,-2.8],[-17,21,-16,24,-13,27.6,-10,29.5,-9.5,32.5,-6.8,34,-5.5,35.8,-2,35.1,1,36.5,5,36.8,9.5,37.3,11,37,10.2,34.2,11.5,33,15,32.3,19,30.3,20.5,32,23,32.6,25,31.8,29,30.9,32.3,31.3,34,31.2,34.5,29.5,33.5,28,35,24,37.5,18.5,39,15.5,42.8,12.5,43.4,11.5,44.5,10.5,51,11.8,51,10.5,48,5,46,2,42,-1,40,-3.5,39.2,-6.5,39.5,-10,40.5,-15,37,-17.5,35.3,-21.5,35.5,-24,33,-26,32.5,-28.5,30,-31.5,27.5,-33.5,25,-34,22,-34.2,20,-34.8,18.4,-34,18,-32,16.5,-28.6,15,-27,14.5,-23,13.2,-20,11.8,-17,12.2,-14,13.6,-12,13.2,-9,12,-6,12.2,-5,9.5,-2,9.3,.5,9.5,3.5,8.5,4.5,6,4.3,4.5,6.3,2,6.3,-2,4.8,-4.5,5.2,-7.5,4.4,-9.5,5.5,-11.5,6.9,-13.2,8.8,-15,11,-16.7,12.5,-17.4,14.7,-16.5,16.5,-16.2,19.5],[44,-25,47,-25,49.5,-15.5,49.3,-12,47,-14,44.2,-16.5,43.5,-22],[113.5,-22,114,-26.5,115,-30.5,115,-34,118,-35,123,-33.8,126,-32.3,131,-31.5,134.5,-32.8,137.5,-35.5,138.5,-34,140,-37.7,143.5,-38.8,146.5,-39,150,-37.5,151.2,-34,153,-31,153.5,-28,153,-25.3,150.8,-22.5,149,-20.5,146.3,-18.8,145.3,-15,143.5,-14,142.5,-10.8,141.5,-13.5,141.5,-16.5,140.5,-17.5,139,-17,136.5,-15.5,136,-12.2,132.5,-11.4,130,-13,129.5,-15,127,-14,125,-15,122.2,-17.3,121,-19.5,117,-20.6],[144.6,-40.7,148.3,-40.9,148,-43.2,146,-43.6],[172.7,-34.5,174.5,-36.5,178.5,-37.7,176.8,-40,175,-41.6,173,-40.6,174.5,-39,173.8,-37.5],[172.7,-40.5,174.3,-41.7,172.7,-43.5,171,-44.5,169,-46.6,166.5,-46,168,-44,170.5,-42.5],[-180,-90,180,-90,180,-78,160,-70,120,-66,90,-66,60,-67,30,-69,0,-70,-30,-75,-60,-74,-58,-64,-64,-66,-75,-72,-100,-73,-140,-75,-180,-78]];
+  const landTex=(()=>{const c=document.createElement('canvas');c.width=2048;c.height=1024;const g=c.getContext('2d');g.fillStyle='#000';g.fillRect(0,0,2048,1024);g.filter='blur(3px)';g.fillStyle='#fff';
+    for(const p of LAND){g.beginPath();for(let i=0;i<p.length;i+=2){const x=(p[i]+180)/360*2048,y=(90-p[i+1])/180*1024;if(i)g.lineTo(x,y);else g.moveTo(x,y)}g.closePath();g.fill()}
+    const t=new THREE.CanvasTexture(c);t.wrapS=THREE.RepeatWrapping;t.colorSpace=THREE.NoColorSpace;t.generateMipmaps=false;t.minFilter=THREE.LinearFilter;return t})();
+  const bodyU={uT:{value:0},uA:{value:C.acc},uB:{value:C.acc2},uF:{value:0},uNow:{value:-1},uUsed:{value:[0,0,0,0,0]},uLand:{value:landTex}};
   core.add(new THREE.Mesh(new THREE.SphereGeometry(PR,128,80),shader({uniforms:bodyU,
-    fragmentShader:NOISE+'uniform float uT;uniform float uF;uniform float uNow;uniform float uUsed[5];uniform vec3 uA;uniform vec3 uB;varying vec3 vN;varying vec3 vV;varying vec3 vP;'+
+    fragmentShader:NOISE+'uniform float uT;uniform float uF;uniform float uNow;uniform float uUsed[5];uniform vec3 uA;uniform vec3 uB;uniform sampler2D uLand;varying vec3 vN;varying vec3 vV;varying vec3 vP;'+
       'void main(){vec3 n=normalize(vP);float fr=pow(1.-max(dot(vN,vV),0.),2.6);'+
       'float ca=cos(uT*.015),sa=sin(uT*.015);vec3 m=vec3(ca*n.x-sa*n.z,n.y,sa*n.x+ca*n.z);'+
-      'float f=fbm(m*2.3);float land=smoothstep(.47,.55,f);float coast=smoothstep(.02,0.,abs(f-.51));'+
+      'float lt=texture2D(uLand,vec2(atan(m.x,m.z)/6.28318+.5,asin(clamp(m.y,-1.,1.))/3.14159+.5)).r;float land=smoothstep(.35,.65,lt);float coast=smoothstep(.15,.5,lt)*smoothstep(.85,.5,lt);'+
+      'float day=smoothstep(-.2,.45,dot(vN,normalize(vec3(-.55,.4,.75))));'+
       'vec2 uv=vec2(atan(m.z,m.x)/6.28318+.5,acos(clamp(m.y,-1.,1.))/3.14159);vec2 g=uv*vec2(72.,36.);vec2 r=vec2(1.,1.732),hh=r*.5;vec2 a=mod(g,r)-hh,b=mod(g-hh,r)-hh;vec2 gv=dot(a,a)<dot(b,b)?a:b;'+
       'vec2 q=abs(gv);float hex=smoothstep(.40,.48,max(dot(q,normalize(vec2(1.,1.732))),q.x))*sqrt(1.-n.y*n.y);'+
       'float lat=n.y*.5+.5;float filled=step(lat,uF);float tint=mix(.4,1.,filled);'+
-      'float city=step(.986,h3(floor(m*150.)))*land*filled;'+
+      'float city=step(.958,h3(floor(m*170.)))*land*(.3+.7*smoothstep(.4,.6,fbm(m*5.5+3.)))*(.35+.65*filled)*(1.3-.7*day);'+
       'float scan=exp(-pow((n.y-(fract(uT*.07)*2.6-1.3))*16.,2.));'+
       'float lo=degrees(atan(n.x,n.z)),la=degrees(asin(clamp(n.y,-1.,1.)));float band=smoothstep(-62.,-55.,la)*smoothstep(70.,62.,la);'+
       'float wall=0.;for(int k=0;k<6;k++){wall+=smoothstep(.55,0.,abs(lo-(-77.5+31.*float(k))));}wall*=band*step(.45,fract(la*.42));'+
       'float sec=floor((lo+77.5)/31.);float inS=step(0.,sec)*step(sec,4.);float used=0.;for(int k=0;k<5;k++){if(abs(sec-float(k))<.5)used=uUsed[k];}'+
       'float act=inS*band*step(abs(sec-uNow),.5);'+
-      'vec3 c=vec3(.006,.016,.04)+uA*(land*.13*tint+hex*(.03+land*.3)*tint+coast*.38*tint)+uA*fr*1.25+uB*fr*fr*.8+uA*scan*(.22+land*1.0);'+
+      'vec3 c=vec3(.004,.012,.035)*(1.-land)+vec3(.0,.02,.06)*day*(1.-land)+uA*(land*(.26+.3*day)*tint+hex*(.012*(1.-land)+land*(.45+.3*day))*tint+coast*.9*tint)+uA*fr*1.2+uB*fr*fr*.8+uA*scan*(.12+land*.8);'+
       'c+=filled*land*vec3(.02,.06,.05)+vec3(1.,.85,.5)*city*2.2+uA*wall*.55*(.5+.5*used)+uA*act*(.035+hex*.25);gl_FragColor=vec4(c,1.);//OUT\n}'})));
   core.add(new THREE.Mesh(new THREE.SphereGeometry(PR*1.3,64,40),shader({uniforms:{uA:{value:C.acc}},side:THREE.BackSide,...ADD,
     fragmentShader:'uniform vec3 uA;varying vec3 vN;void main(){float i=pow(clamp(-dot(vN,vec3(0.,0.,1.)),0.,1.),1.8);gl_FragColor=vec4(uA*i*1.5,i);//OUT\n}'})));
+  // Two tilted orbits, each with a comet of light and a small satellite riding it, and a holographic platform of rings under the planet.
+  const ORB=[];
+  for(const[r,ax,az,hue,sp,ph]of[[PR*1.45,1.2,.34,0x38d6f5,.03,0],[PR*1.68,1.38,-.44,0x8b7cff,-.022,.5]]){
+    const piv=new THREE.Group();piv.rotation.set(ax,0,az);S3.add(piv);
+    piv.add(new THREE.Mesh(new THREE.TorusGeometry(r,.008,4,256),shader({uniforms:{uT:bodyU.uT,uC:{value:col(hue)}},...ADD,vertexShader:QVS,
+      fragmentShader:'uniform float uT;uniform vec3 uC;varying vec2 vUv;void main(){float h=pow(fract(vUv.x-uT*('+sp.toFixed(3)+')+'+ph.toFixed(2)+'),12.);float a=.14+h*1.6;gl_FragColor=vec4(uC*a*1.4,a);//OUT\n}'})));
+    const sat=new THREE.Group(),body=new THREE.MeshBasicMaterial({color:hdr(0xdff6ff,1.3)}),pan=new THREE.MeshBasicMaterial({color:hdr(hue,1.8),side:THREE.DoubleSide});
+    sat.add(new THREE.Mesh(new THREE.BoxGeometry(.07,.05,.05),body));for(const sx of[-1,1]){const q=new THREE.Mesh(new THREE.PlaneGeometry(.13,.05),pan);q.position.x=sx*.11;sat.add(q)}
+    sat.add(glow(col(hue),.4,.55));sat.position.x=r;const arm=new THREE.Group();arm.rotation.z=ph*6.28318+1;arm.add(sat);piv.add(arm);ORB.push({arm,sat,sp:sp*9})}
+  const plat=new THREE.Mesh(new THREE.CircleGeometry(PR*1.55,96),shader({uniforms:{uT:bodyU.uT,uA:{value:C.acc},uB:{value:C.acc2}},...ADD,side:THREE.DoubleSide,vertexShader:QVS,
+    fragmentShader:'uniform float uT;uniform vec3 uA;uniform vec3 uB;varying vec2 vUv;void main(){vec2 p=vUv*2.-1.;float r=length(p);float rings=smoothstep(.07,0.,abs(fract(r*8.-uT*.1)-.5));'+
+      'float edge=smoothstep(.025,0.,abs(r-.62))+smoothstep(.02,0.,abs(r-.97))*.8;float a=(rings*.22+edge*.6)*smoothstep(1.,.92,r)*smoothstep(.36,.6,r);gl_FragColor=vec4(mix(uA,uB,r)*a*1.3,a);//OUT\n}'}));
+  plat.rotation.x=-Math.PI/2;plat.position.y=-PR*1.18;S3.add(plat);
   const OH=[0xa78bfa,0x7dd3fc,0x38d6f5,0x5eead4,0xc4b5fd];
   const STG=STAGES.map((s,i)=>{const el=document.createElement('span');el.className='wst';el.innerHTML=`<b>${i+1}</b>${s[0]}`;el.style.color='#'+col(OH[i]).getHexString(THREE.SRGBColorSpace);lab.append(el);
     return{el}});const BOT=V();
@@ -1652,7 +1667,7 @@ function world(THREE,FX3){
     px+=(tx-px)*Math.min(1,dt*2);py+=(ty-py)*Math.min(1,dt*2);
     const sw=mov&&spinOn?.13*Math.sin(sway*.16):0;
     cam.position.setFromSphericalCoords(fitR*zoom*(1.5-.5*ie),Math.min(2.2,Math.max(.7,ph+py*.05+(mov&&spinOn?.04*Math.sin(sway*.11):0))),th+sw+px*.06);cam.lookAt(0,0,0);
-    if(mov){stars.rotation.y+=dt*.003;bodyU.uT.value=s;nxU.uT.value=s;starU.uT.value=s}
+    if(mov){stars.rotation.y+=dt*.003;bodyU.uT.value=s;nxU.uT.value=s;starU.uT.value=s;for(const o of ORB){o.arm.rotation.z+=dt*o.sp;o.sat.rotation.y+=dt*.6}}
     fill=mov?fill+(tFill-fill)*Math.min(1,dt*2.5):tFill;bodyU.uF.value=fill*ie;
     const hp=(NARROW.matches?34:44)/H*2*Math.tan(21*Math.PI/180);
     for(const a of A.values()){a.home.lerp(a.tgt,mov?Math.min(1,dt*2.5):1);a.g.position.copy(a.home);
@@ -1697,7 +1712,7 @@ function world(THREE,FX3){
   let lostT=0;
   cv.addEventListener('webglcontextlost',e=>{e.preventDefault();WS.lost=true;if(WS.raf){cancelAnimationFrame(WS.raf);WS.raf=0}clearTimeout(lostT);lostT=setTimeout(w3fail,8000)});
   cv.addEventListener('webglcontextrestored',()=>{clearTimeout(lostT);
-    try{if(R.getContext().isContextLost())throw 0;tex.needsUpdate=true;size();warm=performance.now()+2000;last=0;WS.lost=false;WS.frame(performance.now());wkick()}catch{w3fail()}});
+    try{if(R.getContext().isContextLost())throw 0;tex.needsUpdate=true;landTex.needsUpdate=true;size();warm=performance.now()+2000;last=0;WS.lost=false;WS.frame(performance.now());wkick()}catch{w3fail()}});
   return{update,fx,close,filter(i){FI=i;hudF();wkick()},runs(l){RL=Array.isArray(l)?l:[];apply()},active(on){if(WS.on===on)return;WS.on=on;if(on){last=0;warm=performance.now()+2000;wkick()}else if(WS.raf){cancelAnimationFrame(WS.raf);WS.raf=0}}}
 }
 
@@ -1806,39 +1821,60 @@ $('p-ceo').addEventListener('click',e=>{
   const st=e.target.closest('[data-cst]');if(st){FIL={s:[st.dataset.cst],r:''};fsave();setTab('tasks');render();return}
   const go=e.target.closest('[data-cgo]');if(go){const id=+go.dataset.cgo,x=byId.get(id);if(!x)return;if(x.g!==curGroup()){showInTasks(id);return}select(id,go);setTab('flow')}});
 $('p-ceo').addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.matches('[data-cgo]')){e.preventDefault();e.target.click()}});
+// ---- Project tab: .bdh-stack/project.md (/project.json, parsed by project-model.js) as a briefing: the title and concept
+// with the board's progress, the other facts as cards, and each section's points. Read when the tab opens and every 30 s while it shows. ----
+let PJ=null,pjTag='',pjT=0;
+async function pjLoad(){if(expired)return;pjT=Date.now();
+  try{const r=await api('/project.json',pjTag);if(denied(r)){expire();return}
+    if(r.ok){pjTag=r.headers.get('etag')||'';const j=await r.json();PJ=j&&typeof j==='object'?j:{missing:true}}else if(r.status!==304&&!PJ)PJ={missing:true}}catch{if(!PJ)PJ={missing:true}}
+  renderProjectTab()}
+setInterval(()=>{if(tab==='project'&&!document.hidden&&Date.now()-pjT>30000)pjLoad()},5000);
+// project.md text: escaped first, then `code` and **bold**; a [link](url) keeps only its words
+const pjMd=s=>esc(String(s||'')).replace(/\[([^\]]+)\]\([^)]*\)/g,'$1').replace(/`([^`]+)`/g,'<code>$1</code>').replace(/\*\*([^*]+)\*\*/g,'<b>$1</b>');
+const PJI={concept:'◎',audience:'◉',stack:'▤','language and tone':'❝',goal:'◆',users:'◉',status:'●'};
+function renderProject(){
+  if(expired)return EXPIRED;
+  if(!PJ)return '<p class="empty">Reading project.md…</p>';
+  if(PJ.missing)return `<section class="cp pjn"><h2 style="justify-content:center">No project.md yet</h2><p><code>/bdh-stack:start</code> writes <code>.bdh-stack/project.md</code>: what the project is, who it is for, its stack, rules and checks.</p></section>`;
+  const facts=Array.isArray(PJ.facts)?PJ.facts:[],secs=Array.isArray(PJ.sections)?PJ.sections:[];
+  const concept=facts.find(f=>/^concept$/i.test(f.key)),rest=facts.filter(f=>f!==concept);
+  const all=T.length,done=T.filter(x=>x.d).length,pct=all?Math.round(done/all*100):0,open=all-done,g=loaded&&!B.missing?curGroup():'';
+  const sp=GR.filter(y=>y.kind==='sprint'&&T.some(x=>x.g===y.name)),closed=sp.filter(y=>T.filter(x=>x.g===y.name).every(x=>x.d)).length,roles=new Set(T.filter(x=>!x.d).map(x=>x.o)).size;
+  const chips=all?`<div class="pjk"><span><b>${pct}%</b> done</span><span><b>${open}</b> open tasks</span>${g?`<span>now <b>${esc(g)}</b></span>`:''}<span><b>${closed}</b> of ${sp.length} sprints closed</span>${roles?`<span><b>${roles}</b> role${roles===1?'':'s'} with open work</span>`:''}</div>`:'';
+  let h=`<section class="cp pjh" aria-label="The project"><div><p class="eyebrow">Project</p><h2>${esc(PJ.title||B.project||'This project')}</h2>${concept?`<p class="pjc">${pjMd(concept.text)}</p>`:''}${chips}</div>${all?`<div class="pjo" style="--p:${pct}" role="img" aria-label="${pct}% of all tasks done"><div><b>${pct}%</b><small>DONE</small></div></div>`:''}</section>`;
+  if(rest.length)h+=`<div class="pjf">${rest.map((f,i)=>{const k=String(f.key||'');return `<section class="cp" style="--fc:var(${['--acc2','--acc','--ready','--warn'][i%4]})"><span class="fi" aria-hidden="true">${esc(PJI[k.toLowerCase()]||k.slice(0,1).toUpperCase()||'•')}</span><h3>${esc(k)}</h3><p>${pjMd(f.text)}</p></section>`}).join('')}</div>`;
+  if(secs.length)h+=`<div class="pjs">${secs.map((x,i)=>{const pts=Array.isArray(x.points)?x.points:[];return `<section class="cp c${i%6}" aria-label="${esc(x.name||'Notes')}"><h2>${esc(x.name||'Notes')}<span class="n" aria-label="${pts.length} points">${pts.length}</span></h2><ul class="pjp">${pts.map(q=>`<li><span>${q.key?`<span class="pk">${esc(q.key)}</span>`:''}${pjMd(q.text)}</span></li>`).join('')}</ul></section>`}).join('')}</div>`;
+  if(!concept&&!rest.length&&!secs.length)h+=`<section class="cp pjn"><p>project.md has no points yet.</p></section>`;
+  return h}
+function renderProjectTab(){put($('pj'),renderProject())}
 // ---- render ----
 function renderCostTab(){$('p-cost').innerHTML=expired?EXPIRED:renderCost();renderReportTab();renderCeoTab()}
 function renderReportTab(){const el=$('p-report');if(expired){el.innerHTML=EXPIRED;el._h='';return}if(!loaded||B.missing){put(el,!loaded?'<p class="empty">Reading the board…</p>':'<p class="empty">No board yet. It is read from <code>.bdh-stack/tasks.md</code>.</p>');return}if(put(el,renderReport()))markSel()}
-const PANES=()=>[$('tb'),$('p-flow'),$('p-bus'),$('p-tasks'),$('p-timeline')];
+const PANES=()=>[$('p-flow'),$('p-bus'),$('p-tasks'),$('p-timeline')];
 function render(){
   renderHead();syncWorld();fRender();
   if(expired){for(const el of[...PANES(),$('p-cost')]){el.innerHTML=EXPIRED;el._h=''}renderCeoTab();return}
   if(!loaded||B.missing){const msg=!loaded?'<p class="empty">Reading the board…</p>':'<p class="empty">No board yet. It is read from <code>.bdh-stack/tasks.md</code>.</p>';
     for(const el of PANES()){el.innerHTML=msg;el._h=''}renderCeoTab();return}
-  const th=renderTeam(),tk=!editId&&!addG?renderTasks():null,fresh=th!==$('tb')._h||(tk!==null&&tk!==$('p-tasks')._h),old=CH&&fresh?snap():null;
-  put($('tb'),th);if(tk!==null)put($('p-tasks'),tk);
+  const tk=!editId&&!addG?renderTasks():null,fresh=tk!==null&&tk!==$('p-tasks')._h,old=CH&&fresh?snap():null;
+  if(tk!==null)put($('p-tasks'),tk);
   const fl=put($('p-flow'),renderFlow());put($('p-bus'),renderBus());if(put($('p-timeline'),renderTimeline()))tlHot='';
   fApply();
   if(fl||tab==='flow')drawEdges();
-  renderReportTab();renderCeoTab();
+  renderReportTab();renderCeoTab();renderProjectTab();
   markSel();if(!$('drawer').hidden)openDrawer();
   if(W3){fsync3d();W3.update(teamModel())}
-  if(CH){const c=CH;CH=null;if(W3&&use3d())W3.fx(c);if(fresh)play(old,c)}
+  if(CH){const c=CH;CH=null;if(W3)W3.fx(c);if(fresh)play(old,c)}
   if($('sdlg').open){if($('sq').value.trim())skDraw();else skChanges()}
 }
-// The 3D world shows when three.js loaded and the owner did not pick the chart; it draws only while the Team tab is on screen.
-function syncWorld(){const w=$('world'),inCeo=tab==='ceo',home=inCeo?$('cc'):$('p-team');
-  if(w.parentNode!==home)home.insertBefore(w,home.firstChild);
-  const show=!expired&&(inCeo?!!W3:use3d());w.hidden=!show;if(W3)W3.active(show&&(tab==='team'||inCeo)&&!document.hidden)}
-function setView(v){VIEW=v;try{localStorage.setItem('bdh-planet-view',v)}catch{}$('tb')._h='';render()}
-$('wview').addEventListener('click',()=>setView('chart'));
-$('tb').addEventListener('click',e=>{if(e.target.closest('[data-view]'))setView('3d')});
+// The 3D world lives in the CEO tab's centre: it shows when three.js loaded and draws only while that tab is on screen.
+function syncWorld(){const show=!!W3&&!expired;$('world').hidden=!show;if(W3)W3.active(show&&tab==='ceo'&&!document.hidden)}
 const put=(el,h)=>{if(el._h!==h){el.innerHTML=h;el._h=h;return true}return false};
 function expire(){if(expired)return;expired=true;render();renderCostTab()}
-const TABS=['ceo','team','flow','bus','tasks','cost','report','timeline'];
+const TABS=['ceo','project','flow','bus','tasks','cost','report','timeline'];
 function setTab(t,focus){tab=t;try{localStorage.setItem('bdh-planet-tab',t)}catch{}
   for(const k of TABS){const on=k===t;$('t-'+k).setAttribute('aria-selected',on);$('t-'+k).tabIndex=on?0:-1;$('p-'+k).hidden=!on}
-  syncWorld();fRender();if(t==='flow')drawEdges();if(t==='ceo')ceoPoll(true);if(DRAWER_TABS.includes(t))openDrawer();else $('drawer').hidden=true;
+  syncWorld();fRender();if(t==='flow')drawEdges();if(t==='ceo')ceoPoll(true);if(t==='project')pjLoad();if(DRAWER_TABS.includes(t))openDrawer();else $('drawer').hidden=true;
   if(focus)$('t-'+t).focus()}
 document.querySelector('nav').addEventListener('click',e=>{const b=e.target.closest('[role=tab]');if(b)setTab(b.id.slice(2))});
 document.querySelector('nav').addEventListener('keydown',e=>{const i=TABS.indexOf(tab),d=e.key==='ArrowRight'?1:e.key==='ArrowLeft'?-1:0;if(d){e.preventDefault();setTab(TABS[(i+d+TABS.length)%TABS.length],true)}});
@@ -1938,7 +1974,7 @@ function morph(e,from,to){const ic=e.querySelector('.ico');if(!ic)return;
     go(o,[{transform:'none',opacity:1},{transform:'scale(.4)',opacity:0}],{duration:300}).finished.then(()=>o.remove(),()=>o.remove())}
   const f=mk('span','fx',e);go(f,[{opacity:.2},{opacity:0}],{duration:700}).finished.then(()=>f.remove(),()=>f.remove());
   if(to==='blocked')go(ic,[0,-3,3,-3,3,0].map(x=>({transform:`translateX(${x}px)`})),{duration:360})}
-function pulse(a,b){const root=$('p-team'),R=root.getBoundingClientRect(),A=a.getBoundingClientRect(),Z=b.getBoundingClientRect(),dn=Z.top>A.top+2,
+function pulse(a,b){const root=$('p-'+tab),R=root.getBoundingClientRect(),A=a.getBoundingClientRect(),Z=b.getBoundingClientRect(),dn=Z.top>A.top+2,
     x0=A.left+A.width/2,x1=Z.left+Z.width/2,y0=dn?A.bottom:A.top,y1=dn?Z.top:Z.bottom,cx=R.left+R.width/2,same=Math.abs(Z.top-A.top)<2,
     p=(x,y,o)=>({transform:`translate(${x-R.left}px,${y-R.top}px)`,opacity:o}),d=mk('i','pulse',root);
   go(d,same?[p(x0,A.top+A.height/2,0),p(x0,A.top+A.height/2,1),p(x1,A.top+A.height/2,1),p(x1,A.top+A.height/2,0)]:[p(x0,A.top+A.height/2,0),p(x0,y0,1),p(cx,y0+(y1-y0)*.2,1),p(cx,y0+(y1-y0)*.8,1),p(x1,y1,1),p(x1,Z.top+Z.height/2,0)],{duration:700}).finished.then(()=>d.remove(),()=>d.remove())}
@@ -1953,7 +1989,7 @@ function play(old,ch){if(RM.matches||document.hidden)return;
     if(node){const v=e.dataset.v;if(o.v===v&&o.c===e.dataset.c&&o.d===+e.dataset.d)continue;
       if(o.v!==v)morph(e,o.v,v);
       go(e,[{transform:'scale(1)'},{transform:'scale(1.04)'},{transform:'scale(1)'}],{duration:500,composite:'add'});
-      if(+e.dataset.d>o.d){src=e;count(e.querySelector('.cn'),o.d,+e.dataset.d);if(tab==='team'&&n++<3)burst(e.querySelector('.ico'),18)}}
+      if(+e.dataset.d>o.d){src=e;count(e.querySelector('.cn'),o.d,+e.dataset.d)}}
     else if(c&&c.from){morph(e,c.from,c.to);if(c.to==='done'&&e.closest('.rows')&&n++<3)burst(e.querySelector('.ico'),18)}}
   const nx=src&&runOrder(curGroup())[0],dst=nx&&els.get('o:'+nx.o);
   if(dst&&dst!==src){pulse(src,dst);if(!dst.getAnimations().length){go(dst,[{transform:'scale(1)'},{transform:'scale(1.04)'},{transform:'scale(1)'}],{duration:500});const f=mk('span','fx',dst);go(f,[{opacity:.2},{opacity:0}],{duration:700}).finished.then(()=>f.remove(),()=>f.remove())}}

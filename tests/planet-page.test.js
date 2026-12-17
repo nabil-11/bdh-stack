@@ -62,10 +62,10 @@ test('the fonts and three.js come only from /vendor on this server', () => {
   assert.deepEqual([...s.matchAll(/import\('([^']+)'\)/g)].map(m => m[1]), ['/vendor/three.module.js', '/vendor/three-bloom.js']);
 });
 
-test('tabs CEO/Team/Workflow/Bus/Tasks/Cost/Report/Timeline with keys 1 to 8 and arrow keys', () => {
+test('tabs CEO/Project/Workflow/Bus/Tasks/Cost/Report/Timeline with keys 1 to 8 and arrow keys', () => {
   const s = scripts[1][1];
-  for (const t of ['ceo', 'team', 'flow', 'bus', 'tasks', 'cost', 'report']) assert.match(html, new RegExp(`id="t-${t}"`)), assert.match(html, new RegExp(`id="p-${t}"`));
-  assert.match(s, /TABS\s*=\s*\['ceo','team','flow','bus','tasks','cost','report','timeline'\]/);
+  for (const t of ['ceo', 'project', 'flow', 'bus', 'tasks', 'cost', 'report']) assert.match(html, new RegExp(`id="t-${t}"`)), assert.match(html, new RegExp(`id="p-${t}"`));
+  assert.match(s, /TABS\s*=\s*\['ceo','project','flow','bus','tasks','cost','report','timeline'\]/);
   assert.match(s, /'12345678'\.indexOf\(e\.key\)/);
   assert.match(s, /TABS\[\(i\+d\+TABS\.length\)%TABS\.length\]/);
   assert.match(s, /ArrowRight/);
