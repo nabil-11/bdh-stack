@@ -122,3 +122,17 @@ test('a task marked working whose agents all finished is called out and put up f
   assert.ok(m.why.some(w => /^1 task in progress/.test(w)), 'the stale task is not counted as in progress: ' + m.why.join(' | '));
   assert.deepEqual(m.dec.map(d => d.x.lab), ['a-1']);
 });
+
+test('the sprint shown is where the agents running now work, not an old sprint with a stale working task', () => {
+  const groups = [{ name: 'Sprint RC', kind: 'sprint' }, { name: 'Sprint PS', kind: 'sprint' }];
+  const tasks = [
+    { l: 'RC-05', doing: true, g: 'Sprint RC' },
+    { l: 'PS-01', doing: true, g: 'Sprint PS' },
+    { l: 'PS-02', doing: true, g: 'Sprint PS' },
+    { l: 'PS-03', g: 'Sprint PS' },
+  ];
+  const live = [{ id: 'a', taskId: null, labels: ['PS-01', 'PS-02'], endTime: null, source: 'live' }, { id: 'b', taskId: 1, endTime: NOW - DAY, source: 'live' }];
+  assert.equal(load({ tasks, groups, agents: live }).cur, 'Sprint PS');
+  // no agent running: the first task marked working decides, as before
+  assert.equal(load({ tasks, groups, agents: [] }).cur, 'Sprint RC');
+});

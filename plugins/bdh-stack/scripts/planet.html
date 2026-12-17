@@ -841,7 +841,14 @@ function build(j){
 const isOpen=x=>!x.d;
 // The sprint the team is in: where the work in progress is, else the first sprint with an open task.
 let PICK='';try{PICK=localStorage.getItem('bdh-planet-sprint')||''}catch{}
-function autoGroup(){const d=T.find(x=>x.p);if(d)return d.g;
+// The sprint on the planet: where the agents running now work (the one with the most of their tasks),
+// else the first task marked working, else the first open sprint. A task left at [~] after its agents
+// finished must not hold the planet on an old sprint while the team works on another.
+function liveGroup(){let ag=[];try{ag=S&&Array.isArray(S.agents)?S.agents.filter(a=>a&&a.source!=='history'&&a.endTime==null):[]}catch{}
+  if(!ag.length)return'';const n=new Map();
+  for(const x of T){const t=tag(x);if(ag.some(a=>+a.taskId===x.id||(x.lab&&Array.isArray(a.labels)&&a.labels.some(l=>String(l).toUpperCase()===t))))n.set(x.g,(n.get(x.g)||0)+1)}
+  let best='',bn=0;for(const g of GR){const k=n.get(g.name)||0;if(k>bn){bn=k;best=g.name}}return best}
+function autoGroup(){const lg=liveGroup();if(lg)return lg;const d=T.find(x=>x.p);if(d)return d.g;
   const g=GR.find(g=>g.kind==='sprint'&&T.some(x=>x.g===g.name&&isOpen(x)))||GR.find(g=>T.some(x=>x.g===g.name&&isOpen(x)));
   return g?g.name:(GR.length?GR[GR.length-1].name:'')}
 // A sprint the owner picked in the header wins while it still exists.
@@ -856,7 +863,7 @@ const waits=x=>{const w=x.deps.map(i=>byId.get(i)).filter(a=>a&&!a.d);
 const unlocks=x=>T.filter(y=>y.deps.includes(x.id));
 
 // ---- header ----
-let pickHtml='';
+let pickHtml='',gSeen='';
 function renderPick(){const el=$('pick'),sp=GR.filter(g=>g.kind==='sprint'),has=g=>T.some(x=>x.g===g.name&&isOpen(x)),o=sp.filter(has),d=sp.filter(g=>!has(g));
   el.hidden=B.missing||sp.length<2;
   const opt=g=>`<option value="${esc(g.name)}">${esc(g.name)}</option>`;
@@ -866,7 +873,7 @@ function renderPick(){const el=$('pick'),sp=GR.filter(g=>g.kind==='sprint'),has=
 $('pick').addEventListener('change',e=>{PICK=e.target.value;try{if(PICK)localStorage.setItem('bdh-planet-sprint',PICK);else localStorage.removeItem('bdh-planet-sprint')}catch{}render()});
 function renderHead(){
   renderPick();
-  const g=curGroup(),L=T.filter(x=>x.g===g),done=L.filter(x=>x.d).length,pct=L.length?Math.round(done/L.length*100):0;
+  const g=curGroup();gSeen=g;const L=T.filter(x=>x.g===g),done=L.filter(x=>x.d).length,pct=L.length?Math.round(done/L.length*100):0;
   const grp=GR.find(a=>a.name===g),ord=runOrder(g),now=ord[0],nb=$('now');
   $('eyebrow').textContent=[B.project,grp&&grp.kind==='sprint'?`${done} of ${L.length} done`:''].filter(Boolean).join(' · ')||'Team planet';
   $('sprint').textContent=B.missing?'No board yet':g||'Team planet';
@@ -1271,7 +1278,7 @@ function renderCost(){
   <h2>Running now</h2><div class="panel glass">${run.length?`<ul class="agents">${run.map(a=>`<li>${av(a.role||a.type||'agent')}<b>${esc(nameOf(a.role||a.type||'agent'))}</b><span>${esc(String(a.description||'').trim()||'Working')}</span><span class="mono">${a.startTime?dur(Date.now()-a.startTime):''}</span></li>`).join('')}</ul>`:'<p class="mute">No agents running.</p>'}</div>
   <h2>Context and limits</h2><div class="panel glass">${lim.length?lim.map(([n,p])=>`<div class="bar"><span>${esc(n)}</span><span class="track" role="img" aria-label="${esc(n)} ${p}% used"><i style="width:${Math.min(100,p)}%"></i></span><span class="v">${p}%</span></div>`).join(''):'<span class="mute">Not reported yet.</span>'}</div>`}
 async function fetchStats(){if(sBusy||expired||document.hidden)return;sBusy=true;
-  try{const r=await api('/stats.json',sTag);if(denied(r))expire();else if(r.ok){const tx=await r.text();sTag=r.headers.get('etag')||'';if(tx!==sText||!sTried){sText=tx;S=JSON.parse(tx);sTried=true;renderCostTab();if(W3)W3.runs(S.agents);{const k=busRunKey();{const t=tlRunKey();if(t!==tlK){tlK=t;if(loaded&&!expired&&!B.missing){if(put($('p-timeline'),renderTimeline()))tlHot='';fApply();markSel()}}}if(k!==busKey){busKey=k;if(loaded&&!expired&&!B.missing){put($('p-bus'),renderBus());fApply();markSel()}}}}}}catch{}
+  try{const r=await api('/stats.json',sTag);if(denied(r))expire();else if(r.ok){const tx=await r.text();sTag=r.headers.get('etag')||'';if(tx!==sText||!sTried){sText=tx;S=JSON.parse(tx);sTried=true;if(loaded&&!expired&&!B.missing&&curGroup()!==gSeen)render();renderCostTab();if(W3)W3.runs(S.agents);{const k=busRunKey();{const t=tlRunKey();if(t!==tlK){tlK=t;if(loaded&&!expired&&!B.missing){if(put($('p-timeline'),renderTimeline()))tlHot='';fApply();markSel()}}}if(k!==busKey){busKey=k;if(loaded&&!expired&&!B.missing){put($('p-bus'),renderBus());fApply();markSel()}}}}}}catch{}
   sBusy=false}
 
 // ---- Report tab: the project and its tasks in numbers, for the owner or to paste into a status update. Pure reads of T, GR and S (stats.json);
